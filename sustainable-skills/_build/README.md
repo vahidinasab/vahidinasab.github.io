@@ -20,7 +20,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step for the app itsel
 | The roadmap's logo, and the app icons made from it | `assets/logo.svg`, `assets/icon-*.png` |
 | The QR code picture, in the brand colours with the logo at its centre (written by a script, see below) | `assets/qr.svg` |
 | The banner at the top of the designed email | `assets/email-banner.png` |
-| The picture shown when the tool's link is shared (1200 x 630). To remake it, open `_build/og-image.html` in Chrome at 1200 x 630 and take a screenshot | `og-image.png` |
+| The picture shown when the tool's link is shared (1200 x 630), from `_build/og-image.html` (see "The sharing picture" below) | `og-image-2026-11.png`, and `og-image.png` for old links |
 | The home picture: one small file for phones, one large file for tablets and laptops, each in a day and a night version | `images/home-scene-*.jpg` |
 | Offline use and "add to home screen" | `sw.js`, `manifest.webmanifest`, `assets/icon-*.png` |
 | Teacher pack, privacy and accessibility pages | `teachers.html`, `slides.html`, `worksheet.html`, `poster.html`, `privacy.html`, `accessibility.html` |
@@ -65,6 +65,10 @@ PY
 ## The QR code
 
 `node _build/build-pages.mjs` also writes `assets/qr.svg` from `D.qr` in `data/guide.js`, with `assets/logo.svg` at its centre. The app, the teacher pack and the PDFs all use it. It only needs remaking if the tool's public address changes: `_build/make-qr.mjs` explains how.
+
+## The sharing picture
+
+Social media sites show a picture when someone shares the tool's link. To remake it, open `_build/og-image.html` in Chrome at 1200 x 630 and take a screenshot. Save it under a new file name (for example `og-image-2027-03.png`), because LinkedIn, WhatsApp and others keep the picture they saved for an address for days. Then change `OG_IMAGE` near the top of `_build/build-pages.mjs` and the `og:image` lines in `index.html`, `teachers.html`, `slides.html`, `worksheet.html`, `poster.html`, `privacy.html` and `accessibility.html`, and run `node _build/build-pages.mjs`. Copy the new picture over `og-image.png` too, for old links.
 
 ## The designed email
 

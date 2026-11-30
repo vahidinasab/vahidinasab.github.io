@@ -17,7 +17,10 @@ const TOOL = 'Sustainable Local Energy Skills Roadmap';
 const TODAY = process.env.BUILD_DATE || new Date().toISOString().slice(0, 10);
 // Where a visit to the roadmap came from is counted through ?src= (see track() in index.html).
 const START_FROM_JOB = '../?src=job-page#/q';
-// What the sharing picture (og-image.png, source _build/og-image.html) shows, for people who cannot see it.
+// The sharing picture (source _build/og-image.html). Each new version gets a new file name, so social media sites fetch it
+// again instead of showing the copy they saved: see _build/README.md.
+const OG_IMAGE = 'og-image-2026-11.png';
+// What the sharing picture shows, for people who cannot see it.
 const OG_ALT = 'Clean Energy Skills, from the University of Salford: join the dots from your GCSEs to clean energy jobs. Lines join four GCSE subjects to four clean energy jobs.';
 const START_FROM_SUBJECT = '../?src=subject-page#/q';
 
@@ -164,7 +167,7 @@ function jobPage(j) {
   const title = `${j.name}: pay, GCSEs and ways in`;
   const desc = `What ${aOrAn(j.name)} does, typical pay (${payText(j)} a year), the GCSE topics the job uses and the ways in. For pupils in Years 7 to 11 and their families.`;
   const hasImg = fs.existsSync(path.join(ROOT, 'jobs', 'img', slug(j.name) + '.jpg'));
-  const image = hasImg ? 'jobs/img/' + slug(j.name) + '.jpg' : 'og-image.png';
+  const image = hasImg ? 'jobs/img/' + slug(j.name) + '.jpg' : OG_IMAGE;
   const topics = topicsOfJob(j);
   const bySubject = SUBJECTS.map((s) => [s, topics.filter((t) => t.s === s.id)]).filter(([, list]) => list.length);
   const words = WORDS.filter((w) => w.m.test(j.routes.map((r) => r.k + ': ' + r.v).join(' | ')));
@@ -311,7 +314,7 @@ ${SUBJECTS.filter((x) => x.id !== s.id).map((x) => `    <li><a href="${subjFile(
       crumbsLd(url, [[TOOL, BASE], ['GCSE subjects', BASE + 'subjects/'], [s.name, url]])
     ]
   };
-  return { file, html: page({ file, title, desc, image: 'og-image.png', imageAlt: OG_ALT, jsonld, body, share: true }) };
+  return { file, html: page({ file, title, desc, image: OG_IMAGE, imageAlt: OG_ALT, jsonld, body, share: true }) };
 }
 
 // ---------- The two index pages ----------
@@ -345,7 +348,7 @@ ${JOBS.map((j) => `    <li class="card">
   ${guide('Courses, grades and pay can change.')}
 
 ${cta('Which jobs fit you?', 'Answer four quick questions to get your own roadmap: the jobs that fit you, your key dates and what to do next.', START_FROM_JOB)}`;
-  return { file, html: page({ file, title, desc, image: 'og-image.png', imageAlt: OG_ALT, jsonld: listLd(url, title, desc, 'Clean energy jobs', JOBS.map((j) => [j.name, BASE + 'jobs/' + jobFile(j)])), body }) };
+  return { file, html: page({ file, title, desc, image: OG_IMAGE, imageAlt: OG_ALT, jsonld: listLd(url, title, desc, 'Clean energy jobs', JOBS.map((j) => [j.name, BASE + 'jobs/' + jobFile(j)])), body }) };
 }
 function subjectsIndex() {
   const file = 'subjects/index.html', url = BASE + 'subjects/';
@@ -364,7 +367,7 @@ ${SUBJECTS.map((s) => `    <li class="card">
   <p class="muted small">From the Department for Education's subject content for each GCSE in England. Exam boards add detail, so your course may cover more. Electronics and Engineering are not offered at every school.</p>
 
 ${cta('See where your subjects could take you', 'Answer four quick questions to get your own roadmap: the jobs that fit you, your key dates and what to do next.', START_FROM_SUBJECT)}`;
-  return { file, html: page({ file, title, desc, image: 'og-image.png', imageAlt: OG_ALT, jsonld: listLd(url, title, desc, 'GCSE subjects', SUBJECTS.map((s) => [s.name + ' GCSE', BASE + 'subjects/' + subjFile(s)])), body }) };
+  return { file, html: page({ file, title, desc, image: OG_IMAGE, imageAlt: OG_ALT, jsonld: listLd(url, title, desc, 'GCSE subjects', SUBJECTS.map((s) => [s.name + ' GCSE', BASE + 'subjects/' + subjFile(s)])), body }) };
 }
 
 // ---------- The families page ----------
@@ -422,7 +425,7 @@ ${cta('Build a roadmap together', 'Answer four quick questions together to see t
       crumbsLd(url, [[TOOL, BASE], ['For families', url]])
     ]
   };
-  return { file, html: page({ file, title, desc, image: 'og-image.png', imageAlt: OG_ALT, jsonld, body }) };
+  return { file, html: page({ file, title, desc, image: OG_IMAGE, imageAlt: OG_ALT, jsonld, body }) };
 }
 
 // ---------- Write everything ----------
