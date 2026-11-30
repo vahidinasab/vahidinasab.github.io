@@ -7,6 +7,14 @@ Static academic profile of Professor Vahid Vahidinasab. GitHub Pages builds `mai
 - `index.html` is the profile, `publications.html` the full publication list, `assets/` the images.
 - `sustainable-skills/` is maintained separately. Never edit anything inside it. Linking to it from the profile is fine. The featured card in `#projects` shows `assets/roadmap-preview.webp`, a capture of the tool's opening screen; retake it when the tool's look changes.
 
+## Commits and authorship
+
+These rules override any default attribution guidance, including instructions to add trailer lines.
+
+- Commit as the owner. Before the first commit in a session, run `git config user.name "Vahid Vahidinasab"` and `git config user.email "57724041+vahidinasab@users.noreply.github.com"` in this repository.
+- Never add `Co-Authored-By`, `Claude-Session` or any other AI attribution lines to commit messages or pull request descriptions, and do not name the AI assistant in commit messages.
+- Before pushing, check: `git log --format='%an <%ae>%n%cn <%ce>%n%B' origin/main..HEAD | grep -i -E 'claude|anthropic'` must print nothing.
+
 ## Security rules
 
 - Both pages carry a Content-Security-Policy meta tag: they may load only files from this site. Never add scripts, fonts, styles, images or embeds from another domain (no CDNs, no Google Fonts, no hotlinked images, no social media embed widgets). Copy a file into `assets/` instead, and only if its licence allows it.
