@@ -20,6 +20,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step for the app itsel
 | The roadmap's logo, and the app icons made from it | `assets/logo.svg`, `assets/icon-*.png` |
 | The QR code picture, in the brand colours with the logo at its centre (written by a script, see below) | `assets/qr.svg` |
 | The banner at the top of the designed email | `assets/email-banner.png` |
+| The picture shown when the tool's link is shared (1200 x 630). To remake it, open `_build/og-image.html` in Chrome at 1200 x 630 and take a screenshot | `og-image.png` |
 | The home picture: one small file for phones, one large file for tablets and laptops, each in a day and a night version | `images/home-scene-*.jpg` |
 | Offline use and "add to home screen" | `sw.js`, `manifest.webmanifest`, `assets/icon-*.png` |
 | Teacher pack, privacy and accessibility pages | `teachers.html`, `slides.html`, `worksheet.html`, `poster.html`, `privacy.html`, `accessibility.html` |

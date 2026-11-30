@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- The roadmap's sharing picture (og-image.png). Open this file in Chrome at 1200 x 630 and take a screenshot to remake it.
+     The figure is copied from the welcome screen (index.html, between hero:start and hero:end). -->
+<html lang="en-GB"><head><meta charset="utf-8"><title>Sharing picture</title>
+<style>
+@font-face{font-family:Archivo;font-weight:800;src:url(../fonts/archivo-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Plex;font-weight:400;src:url(../fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Plex;font-weight:600;src:url(../fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Plex;font-weight:700;src:url(../fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2")}
+:root{--navy:#032A3B;--red:#D71A20;--stone:#D8D2C4;--bg:#EEF1F3;--surface:#FFFFFF;--line:#D5DDE4;--line-2:#8E9BA8;--muted:#55626E;--text:#1D3542;--tint:#ECE9E1}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{width:1200px;height:630px;overflow:hidden;position:relative;background:var(--bg);font-family:Plex,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+.top{height:88px;display:flex;align-items:center;gap:20px;padding:0 64px;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .uos{height:48px;width:auto}
+.top .logo{width:46px;height:46px;border-radius:10px}
+.top .div{width:1px;height:42px;background:var(--line)}
+.top .name{font-family:Archivo;font-weight:800;font-size:28px;letter-spacing:-.005em;color:var(--navy)}
+.top .tag{margin-left:auto;font-weight:600;font-size:18px;color:var(--muted)}
+.main{display:grid;grid-template-columns:586px 1fr;gap:44px;align-items:center;padding:34px 64px 0;height:486px}
+.kicker{display:flex;align-items:center;gap:10px;margin:0;font-weight:700;font-size:20px;color:var(--navy)}
+.kicker svg{width:28px;height:18px;flex:none}
+h1{margin:14px 0 0;font-family:Archivo;font-weight:800;font-size:58px;line-height:1.04;letter-spacing:-.012em;color:var(--navy)}
+.lead{margin:18px 0 0;font-size:23px;line-height:1.4}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0;padding:0;list-style:none}
+.facts li{padding:8px 16px;border-radius:999px;font-weight:700;font-size:17px;color:var(--navy);background:var(--surface);border:1.5px solid var(--line)}
+.hero-map{padding:22px 24px 26px;border-radius:26px;background:var(--surface);border:1.5px solid var(--line);border-top:4px solid var(--red);color:var(--muted);box-shadow:0 18px 40px rgba(3,42,59,.10)}
+.hm-head{display:flex;justify-content:space-between;gap:1rem;margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.hm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(2.5rem,.42fr) minmax(0,1fr)}
+.hm-col{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:1fr}
+.hm-col li{display:flex;align-items:center;gap:8px;min-height:64px;font-size:17px;line-height:1.2;color:var(--muted)}
+.hm-left li{flex-direction:row-reverse;text-align:right}
+.hm-col li::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:3px solid var(--navy);background:var(--surface)}
+.hm-right li::before{background:var(--navy);border:2px solid var(--surface)}
+.hm-col li.is-on{color:var(--navy);font-weight:700}
+.hm-right li.is-on::before{background:var(--red);box-shadow:0 0 0 5px var(--tint)}
+.hm-mid{position:relative;display:block;margin:0 3px}
+.hm-lines{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.hm-lines path{fill:none;stroke:var(--line-2);stroke-width:1.5px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hm-lines path.hot{stroke:var(--red);stroke-width:3.5px}
+.foot{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:12px;padding:0 64px;font-weight:600;font-size:19px;color:#FFFFFF;background:var(--navy)}
+.foot .url{margin-left:auto;font-weight:700;color:#FFFFFF}
+.foot .slash{width:22px;height:14px}
+</style></head>
+<body>
+<header class="top">
+  <img class="uos" src="../assets/uos-logo.png" alt="University of Salford"><span class="div"></span><img class="logo" src="../assets/logo.svg" alt="">
+  <span class="name">Clean Energy Skills</span>
+  <span class="tag">Free for schools and families</span>
+</header>
+<main class="main">
+  <div>
+    <p class="kicker"><svg viewBox="0 0 28 18" aria-hidden="true"><path d="M7 0h7L7 18H0zM19 0h7l-7 18h-7z" fill="#D71A20"/></svg>For pupils in Years 7 to 11 and their families</p>
+    <h1>Join the dots from<br>your GCSEs to<br>clean energy jobs</h1>
+    <p class="lead">Four quick questions. One personal roadmap.</p>
+    <ul class="facts"><li>19 clean energy jobs</li><li>Pay and ways in</li><li>GCSE topics they use</li></ul>
+  </div>
+  <div class="hero-map" role="img" aria-label="An example of joining the dots. Lines join the GCSE subjects Combined science, Maths, Geography and Design and technology to the jobs Solar panel installer, Building services engineer, Heat pump engineer and Renewable energy engineer.">
+          <p class="hm-head"><span>GCSE subjects</span><span>Clean energy jobs</span></p>
+          <div class="hm-grid">
+            <ul class="hm-col hm-left"><li class="is-on"><span>Combined science</span></li><li class="is-on"><span>Maths</span></li><li><span>Geography</span></li><li class="is-on"><span>Design and technology</span></li></ul>
+            <span class="hm-mid"><svg class="hm-lines" viewBox="0 0 100 1200" preserveAspectRatio="none" focusable="false"><path d="M0 150 C50 150 50 450 100 450"/><path d="M0 150 C50 150 50 750 100 750"/><path d="M0 150 C50 150 50 1050 100 1050"/><path d="M0 450 C50 450 50 1050 100 1050"/><path d="M0 750 C50 750 50 1050 100 1050"/><path d="M0 1050 C50 1050 50 450 100 450"/><path d="M0 1050 C50 1050 50 750 100 750"/><path d="M0 1050 C50 1050 50 1050 100 1050"/><path class="hot" d="M0 150 C50 150 50 150 100 150"/><path class="hot" d="M0 450 C50 450 50 150 100 150"/><path class="hot" d="M0 1050 C50 1050 50 150 100 150"/></svg></span>
+            <ul class="hm-col hm-right"><li class="is-on"><span>Solar panel installer</span></li><li><span>Building services engineer</span></li><li><span>Heat pump engineer</span></li><li><span>Renewable energy engineer</span></li></ul>
+          </div>
+        </div>
+</main>
+<footer class="foot">Sustainable Local Energy Skills Roadmap, University of Salford<span class="url">vahidinasab.github.io/sustainable-skills</span></footer>
+</body></html>
