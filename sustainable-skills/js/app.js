@@ -10,7 +10,7 @@
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function ic(name) { return '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>'; }
-  var ui = { part: null, moving: !C.reducedMotion(), email: false, card: 0, last: 'welcome', focus: null, q: '', rich: false };
+  var ui = { part: null, moving: !C.reducedMotion(), email: false, card: 0, last: 'welcome', focus: null, q: '', rich: false, chat: [] };
   var route = { name: 'welcome', arg: '', arg2: '' };
   var QUESTIONS = [
     { title: 'Which year are you in?' },
@@ -70,10 +70,12 @@
   var mqDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function themeChoice() { var c = document.documentElement.getAttribute('data-theme'); return c === 'light' || c === 'dark' ? c : 'system'; }
   function isDark() { var c = themeChoice(); return c === 'system' ? !!(mqDark && mqDark.matches) : c === 'dark'; }
+  // The button in the top bar always switches what is on screen, light to dark or dark to light, and its icon shows
+  // what it will switch to. "Same as this device" is chosen under More, Appearance.
   function showTheme() {
-    var c = themeChoice(), use = document.getElementById('bar-theme-ic'), lab = document.getElementById('bar-theme-t');
-    if (use) use.setAttribute('href', c === 'light' ? '#i-sun' : c === 'dark' ? '#i-moon' : '#i-auto');
-    if (lab) lab.textContent = 'Appearance: ' + THEME_NAMES[c].toLowerCase() + '. Change';
+    var c = themeChoice(), dark = isDark(), use = document.getElementById('bar-theme-ic'), lab = document.getElementById('bar-theme-t');
+    if (use) use.setAttribute('href', dark ? '#i-sun' : '#i-moon');
+    if (lab) lab.textContent = dark ? 'Switch to light mode' : 'Switch to dark mode';
     $all('meta[name="theme-color"]').forEach(function (m) { var dark = c === 'system' ? /dark/.test(m.getAttribute('media') || '') : c === 'dark'; m.setAttribute('content', dark ? '#032A3B' : '#FFFFFF'); });
     $all('input[name="theme"]').forEach(function (r) { r.checked = r.value === c; });
   }
@@ -84,7 +86,43 @@
     if ($all('.scene', view).length) render(true);   // the home picture has a day and a night version
     announce('Appearance: ' + THEME_NAMES[c].toLowerCase() + '.');
   }
-  if (mqDark) { var onScheme = function () { if (themeChoice() === 'system' && $all('.scene', view).length) render(true); }; if (mqDark.addEventListener) mqDark.addEventListener('change', onScheme); else if (mqDark.addListener) mqDark.addListener(onScheme); }
+  if (mqDark) { var onScheme = function () { showTheme(); if (themeChoice() === 'system' && $all('.scene', view).length) render(true); }; if (mqDark.addEventListener) mqDark.addEventListener('change', onScheme); else if (mqDark.addListener) mqDark.addListener(onScheme); }
+
+  // ---------- Ask a question ----------
+  // Answers come from js/ask.js, which reads only this guide's data on the device. The conversation is kept in
+  // memory while the page is open, and is never saved or sent. Every piece of text is escaped before it is shown.
+  function chatLink(l) { return '<a class="tag tag-link" href="' + esc(l.href) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(l.label) + (l.ext ? '<span class="vh"> (opens in a new tab)</span>' : '') + '</a>'; }
+  function chatChips(list) { return list && list.length ? '<div class="chat-chips">' + list.map(function (c) { return '<button type="button" class="chip" data-askq="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' : ''; }
+  function botHtml(a, tag) {
+    return '<div class="msg bot"><img class="msg-av" src="assets/logo.svg" width="32" height="32" alt=""><div class="msg-b">' +
+      '<span class="vh">The roadmap: </span>' + (tag ? '<p class="msg-tag">' + esc(tag) + '</p>' : '') +
+      a.blocks.map(function (b) {
+        if (b.t === 'list') return '<ul>' + b.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>';
+        return '<p' + (b.t === 'note' ? ' class="msg-note"' : '') + '>' + esc(b.text) + '</p>';
+      }).join('') +
+      (a.links && a.links.length ? '<div class="tags msg-links">' + a.links.map(chatLink).join('') + '</div>' : '') + chatChips(a.chips) + '</div></div>';
+  }
+  function chatHtml() {
+    var hello = { blocks: [{ t: 'p', text: 'Hello. Ask me about the clean energy jobs in this guide: what they involve, the pay, the GCSE topics they use and the ways in.' }], links: [], chips: S.ask.examples };
+    return botHtml(hello) + ui.chat.map(function (m) {
+      if (m.me) return '<div class="msg me"><p><span class="vh">You asked: </span>' + esc(m.me) + '</p></div>';
+      return botHtml(m.a, m.tag);
+    }).join('');
+  }
+  function showChat(scroll) {
+    var box = document.getElementById('chat');
+    if (!box) return;
+    box.innerHTML = chatHtml();
+    var clear = document.getElementById('chat-clear'); if (clear) clear.hidden = !ui.chat.length;
+    if (scroll) { var last = box.lastElementChild; if (last && last.scrollIntoView) last.scrollIntoView({ block: 'start', behavior: C.reducedMotion() ? 'auto' : 'smooth' }); }
+  }
+  function ask(question) {
+    question = String(question || '').trim().slice(0, 300);
+    if (!question) return;
+    ui.chat.push({ me: question });
+    ui.chat.push({ a: S.ask.answer(question) });
+    showChat(true);
+  }
 
   // ---------- Search ----------
   // Looks through the jobs, GCSE topics and subjects, the parts of the home, the words explained and the screens.
@@ -98,7 +136,7 @@
     D.parts.forEach(function (x) { add('The home', x.name, x.what + ' ' + (x.short || ''), { href: '#/home/' + x.id, sub: 'A part of the home picture' }); });
     D.words.forEach(function (w) { add('Words explained', w.t, '', { sub: w.d }); });
     [['Your timeline', 'key dates options deadlines when', '#/dates', 'Key dates for your year group'], ['What to do next', 'steps parents carers', '#/next', 'Steps for this school year'], ['Near you', 'local area colleges greater manchester scotland wales northern ireland england', '#/near', 'Courses and help where you live'],
-      ['Good to know', 'education until 18 new courses v levels vocational', '#/gtk', 'Staying in education until 18, and new courses'], ['Official careers advice', 'careers adviser help advice', '#/advice', 'Free services in each UK nation'], ['Teacher mode', 'classroom activity lesson slides worksheet poster teachers', '#/teacher', 'Run the 20-minute activity'],
+      ['Good to know', 'education until 18 new courses v levels vocational', '#/gtk', 'Staying in education until 18, and new courses'], ['Official careers advice', 'careers adviser help advice', '#/advice', 'Free services in each UK nation'], ['Teacher mode', 'classroom activity lesson slides worksheet poster teachers', '#/teacher', 'Run the 20-minute activity'], ['Ask a question', 'ask question help answer', '#/ask', 'About the jobs, pay, topics and ways in'],
       ['For families', 'parents carers pay ways in', '#/families', 'Pay, ways in and what to ask the school'], ['All the jobs', 'jobs list pay compare', '#/jobs', 'Every job, with pay'], ['Share this tool', 'qr code link', '#/share', 'QR code and link'], ['About this guide and sources', 'sources research article', '#/about', ''],
       ['Privacy', 'privacy data cookies', 'privacy.html', ''], ['Accessibility statement', 'accessibility', 'accessibility.html', '']].forEach(function (s) { add('Screens', s[0], s[1], { href: s[2], sub: s[3] }); });
     return (searchItems = items);
@@ -112,7 +150,7 @@
     var words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
     if (String(q || '').trim().length < 2) return { n: -1, html: '<p class="muted">Type two or more letters. Try solar, maths or apprenticeship.</p>' };
     var hits = searchIndex().filter(function (it) { return words.every(function (w) { return it.k.indexOf(w) !== -1; }); });
-    if (!hits.length) return { n: 0, html: '<div class="note"><p><strong>Nothing found for \u201c' + esc(q.trim()) + '\u201d.</strong> Try a shorter word, or look through <a href="#/jobs">all the jobs</a> and the <a href="#/words">words explained</a>.</p></div>' };
+    if (!hits.length) return { n: 0, html: '<div class="note"><p><strong>Nothing found for \u201c' + esc(q.trim()) + '\u201d.</strong> Try a shorter word, <a href="#/ask">ask a question</a>, or look through <a href="#/jobs">all the jobs</a>.</p></div>' };
     var rank = function (it) { var tl = it.t.toLowerCase(); return tl.indexOf(words[0]) === 0 ? 0 : words.every(function (w) { return tl.indexOf(w) !== -1; }) ? 1 : 2; };
     var html = GROUPS.map(function (g) {
       var list = hits.filter(function (it) { return it.g === g; }).sort(function (a, b) { return rank(a) - rank(b); }), more = Math.max(0, list.length - 8);
@@ -302,6 +340,7 @@
         '<div class="road-grid"><section class="map-card" aria-labelledby="map-h"><h2 id="map-h">How ' + (ex || sh ? 'the' : 'your') + ' subjects connect to jobs</h2><p class="muted small">Each line means the job uses at least one topic from that subject. Tap a subject or a job to trace its lines.</p>' + dotMap() + '<p class="links"><a href="#/links">See these links as a list</a></p></section>' +
         '<div class="rows">' +
         row('jobs', rest + ' more sustainable energy jobs to explore', 'All ' + C.rankJobs().length + ' jobs, with pay', '#/jobs') +
+        row('chat', 'Ask a question', 'About these jobs, the pay and the ways in', '#/ask') +
         row('cal', ex || sh ? 'Timeline for this pupil' : 'Your timeline', nextDate ? esc(nextDate.date + ': ' + nextDate.title) : 'Choose your year group to see your dates', '#/dates') +
         row('check', 'What to do next', 'Steps for this school year', '#/next') +
         row('book', 'GCSE topics to look out for', C.chosenSubjects().length + ' subjects', '#/topics') +
@@ -314,7 +353,7 @@
     families: function () { return V.roadmap('', true); },
     job: function (id) {
       var r = ranked(id) || now().top[0], j = r.job;
-      var back = ['home', 'jobs', 'topics', 'families', 'search'].indexOf(ui.last) !== -1 ? '#/' + ui.last : '#/roadmap';
+      var back = ['home', 'jobs', 'topics', 'families', 'search', 'ask'].indexOf(ui.last) !== -1 ? '#/' + ui.last : '#/roadmap';
       return { t: j.name, tab: 'roadmap', back: back, html: '<div class="job-hero"><div class="tags">' + roleTags(j) + '</div><h1 tabindex="-1">' + esc(j.name) + '</h1><p class="jh-pay"><b>' + pay(j) + '</b> a year</p><p class="jh-note">From starting pay to experienced</p></div><div class="pad flow">' + jobBody(r) + '<button type="button" class="btn btn-line" data-act="sharejob" data-arg="' + j.id + '">' + ic(navigator.share ? 'share' : 'link') + (navigator.share ? 'Share this job' : 'Copy a link to this job') + '</button><p class="status" id="job-status" role="status"></p>' + GUIDE + '</div>' };
     },
     jobs: function () {
@@ -344,13 +383,20 @@
     gtk: function () { return page('Good to know', '<ul class="ticks">' + D.goodToKnow.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'); },
     words: function () { return page('Words explained', '<p class="muted small">What the words in this roadmap mean.</p>' + wordsHtml(D.words)); },
     advice: function () { return page('Talk your choices through with an adviser', '<p>' + esc(D.adviceIntro) + '</p>' + adviceCards(), '#/more', 'Official careers advice', 'more'); },
+    ask: function () {
+      return { t: 'Ask a question', tab: '', html: '<div class="pad flow chat-page"><p class="kicker">Ask the roadmap</p><h1 tabindex="-1">Ask a question</h1>' +
+        '<p class="muted">Answers come from this guide\u2019s own information. What you type stays on this device and is not saved.</p>' +
+        '<div class="chat" id="chat" role="log" aria-live="polite" aria-label="Conversation">' + chatHtml() + '</div>' +
+        '<form class="chat-form" id="chat-form" role="search" aria-label="Ask a question"><label class="vh" for="chat-q">Your question</label><input class="field" id="chat-q" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Type your question"><button class="btn" type="submit">' + ic('send') + '<span>Ask</span></button></form>' +
+        '<p class="small muted">Please do not type your name, school or other personal details. This is a guide, not advice: for help choosing, talk to your careers adviser. <button type="button" class="link inline" id="chat-clear" data-act="askclear"' + (ui.chat.length ? '' : ' hidden') + '>Start a new conversation</button></p></div>' };
+    },
     search: function () {
       var out = searchHtml(ui.q);
       return { t: 'Search', tab: '', html: '<div class="pad flow"><h1 tabindex="-1">Search</h1><div class="search-box" role="search"><label class="vh" for="search-q">Search jobs, GCSE topics and words</label>' + ic('search') + '<input class="field search-q" id="search-q" type="search" placeholder="Search jobs, topics and words" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="' + esc(ui.q) + '"></div><p class="status" id="search-n" role="status">' + (out.n > 0 ? out.n + (out.n === 1 ? ' result' : ' results') : '') + '</p><div class="flow" id="search-out">' + out.html + '</div></div>' };
     },
     more: function () {
       var c = themeChoice();
-      return { t: 'More', tab: 'more', html: '<div class="pad flow"><h1 tabindex="-1">More</h1><div class="rows">' + row('search', 'Search', 'Jobs, GCSE topics and words', '#/search') + row('board', 'Teacher mode', 'Run the 20-minute activity', '#/teacher') + row('family', 'For families', 'Pay, ways in and what to ask the school', '#/families') + row('people', 'Official careers advice', 'Free services in each UK nation', '#/advice') + '</div>' +
+      return { t: 'More', tab: 'more', html: '<div class="pad flow"><h1 tabindex="-1">More</h1><div class="rows">' + row('chat', 'Ask a question', 'About the jobs, pay, topics and ways in', '#/ask') + row('search', 'Search', 'Jobs, GCSE topics and words', '#/search') + row('board', 'Teacher mode', 'Run the 20-minute activity', '#/teacher') + row('family', 'For families', 'Pay, ways in and what to ask the school', '#/families') + row('people', 'Official careers advice', 'Free services in each UK nation', '#/advice') + '</div>' +
         '<div class="rows">' + row('qr', 'Share this tool', 'QR code and link', '#/share') + '<button type="button" class="row" id="install-row" data-act="install"' + (canInstall() ? '' : ' hidden') + '><span class="row-ic">' + ic('down') + '</span><span class="row-t"><b>Add to your home screen</b><span>Opens like an app, and works offline</span></span></button><button type="button" class="row" data-act="reset"><span class="row-ic">' + ic('close') + '</span><span class="row-t"><b>Start again</b><span>Clears your answers from this device</span></span></button></div>' +
         '<p class="status" id="more-status" role="status"></p>' +
         '<h2 id="theme-h">Appearance</h2><div class="choices three" role="radiogroup" aria-labelledby="theme-h">' + ['system', 'light', 'dark'].map(function (v) { return '<label class="choice"><input type="radio" name="theme" value="' + v + '"' + (c === v ? ' checked' : '') + '><span class="c-body">' + ic(v === 'light' ? 'sun' : v === 'dark' ? 'moon' : 'auto') + THEME_NAMES[v] + '</span></label>'; }).join('') + '</div>' +
@@ -432,7 +478,7 @@
     if (keep === true) window.scrollTo(0, y);
     else {
       window.scrollTo(0, 0);
-      var h = r.name === 'search' ? document.getElementById('search-q') : $('h1', v ? view : welcome);   // on Search, the box is ready to type in
+      var h = r.name === 'search' ? document.getElementById('search-q') : r.name === 'ask' ? document.getElementById('chat-q') : $('h1', v ? view : welcome);   // on Search, the box is ready to type in
       if (h && started) { try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
     }
     started = true;
@@ -469,6 +515,7 @@
     },
     families: function () { A.roadmap(); },
     home: function () { loadMoving(); },
+    ask: function () { var b = document.getElementById('chat'); if (b && ui.chat.length && b.lastElementChild) b.lastElementChild.scrollIntoView({ block: 'start' }); },
     search: function () { var q = document.getElementById('search-q'); if (q && q.value) { try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) { /* not every browser allows this on a search box */ } } },
     about: function () { loadStats(); }
   };
@@ -642,7 +689,8 @@
 
   // ---------- Taps ----------
   var ACT = {
-    theme: function () { var order = ['system', 'light', 'dark'], next = order[(order.indexOf(themeChoice()) + 1) % 3]; setTheme(next); toast('Appearance: ' + THEME_NAMES[next].toLowerCase()); },
+    askclear: function () { ui.chat = []; showChat(false); var q = document.getElementById('chat-q'); if (q) q.focus(); announce('New conversation.'); },
+    theme: function () { var next = isDark() ? 'light' : 'dark'; setTheme(next); toast((next === 'dark' ? 'Dark mode on.' : 'Light mode on.') + ' To match your device again, go to More, Appearance.'); },
     example: function () { C.setView('example'); C.track('example'); go('#/roadmap'); return true; },
     mine: function () { if (C.hasAnswers(now().mine)) C.setView('mine'); go('#/roadmap'); return true; },
     useshared: function () { C.useShared(); returning = false; announce('These answers are now yours.'); go('#/roadmap'); },
@@ -764,6 +812,25 @@
   });
   window.addEventListener('afterprint', function () { var box = document.getElementById('print-all'); if (box) box.innerHTML = ''; });
 
+  // Asking: the form, and the example and follow-up buttons
+  document.addEventListener('submit', function (e) {
+    if (e.target.id === 'home-ask') {
+      e.preventDefault();
+      var h = document.getElementById('home-q'), text = h.value.trim();
+      if (!text) { h.focus(); return; }
+      h.value = ''; go('#/ask'); ask(text);
+      return;
+    }
+    if (e.target.id !== 'chat-form') return;
+    e.preventDefault();
+    var q = document.getElementById('chat-q'); ask(q.value); q.value = ''; q.focus();
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-askq]') : null;
+    if (!b) return;
+    if (route.name !== 'ask') { go('#/ask'); }
+    ask(b.getAttribute('data-askq'));
+  });
   document.addEventListener('input', function (e) {
     if (e.target.id !== 'search-q') return;
     ui.q = e.target.value;

@@ -11,6 +11,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step for the app itsel
 | The home picture: its 9 parts and where each dot sits | `data/home.js` |
 | Everything else: settings, the four questions, key dates, next steps, Near you, Good to know, Words explained, sources, teacher mode, and the "information checked" date | `data/guide.js` |
 | The screens (welcome, questions, roadmap, job, home, Near you, More, teacher mode) | `js/app.js` |
+| Ask a question: answers worked out on the device from the data files | `js/ask.js` |
 | The matching rules, saved answers, share links, the email and copied text, the visit counter | `js/core.js` |
 | The two PDFs (loaded only when someone asks for a PDF) | `js/pdf.js` and `vendor/pdf-lib-1.17.1.min.js` |
 | The page frame, the welcome screen and all the styles | `index.html` |
@@ -64,9 +65,11 @@ PY
 
 "Email it" shows a designed email: the banner, the four jobs, next steps, key dates, and links to the tool, the author's page and the University. A link can only carry plain words into an email, so the person copies the designed email and pastes it into a new message. The plain version still opens ready to send if they skip that step. Both are built from the same data, in `js/app.js` (`emailHtml`) and `js/core.js` (`emailBody`).
 
-## Search
+## Search and Ask a question
 
 Search reads the data files, so new jobs, topics and words are found without any extra step.
+
+Ask a question (`js/ask.js`) also reads only the data files, on the device. It recognises the common kinds of question (pay, ways in, GCSE topics, words, parts of the home, next steps, dates, local help, "jobs that fit me") and copies its facts from the data, so a change to the data changes its answers too. Nothing typed is saved or sent. When it does not understand, it says so and points to the closest pages and to a careers adviser. A question that suggests a pupil is upset or unsafe gets a short, kind reply pointing to a trusted adult and Childline.
 
 ## Things to keep as they are
 
