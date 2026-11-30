@@ -45,6 +45,16 @@
       links: [['business', 'Starting a business'], ['business', 'Cash flow'], ['maths', 'Percentages and growth']],
       who: [['Jobs in firms like this', ['electrician', 'heatpump', 'plumber', 'smartmeter', 'insulation']]] }
   ];
+
+  // The same "who" labels, as a job's screen and page show them: "Installs: Heat pump", not "Who installs it: Heat pump".
+  D.partDoes = {
+    'Who installs it': 'Installs',
+    'Who maintains and repairs it': 'Maintains and repairs',
+    'Who designs and plans it': 'Designs and plans',
+    'Who builds and maintains it': 'Builds and maintains',
+    'Who checks the home and advises': 'Checks and advises on',
+    'Jobs in firms like this': 'Can work for'
+  };
 })(window.SLES = window.SLES || { data: {} });
 
 /* What the picture shows, for people who cannot see it. */

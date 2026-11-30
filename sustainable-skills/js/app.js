@@ -221,7 +221,7 @@
     var j = r.job, why = whyTags(r), words = C.wordsIn(C.routeText(j));
     var tl = C.jobTopics(r).map(function (t) { return '<li><b>' + esc(C.topicSubject(t)) + '</b> ' + esc(t.t) + '</li>'; }).join('');
     var where = [];
-    D.parts.forEach(function (p) { p.who.forEach(function (w) { if (w[1].indexOf(j.id) === -1) return; var g = where.filter(function (x) { return x.k === w[0]; })[0]; if (!g) where.push(g = { k: w[0], v: [] }); g.v.push(p.name); }); });
+    D.parts.forEach(function (p) { p.who.forEach(function (w) { if (w[1].indexOf(j.id) === -1) return; var k = (D.partDoes && D.partDoes[w[0]]) || w[0], g = where.filter(function (x) { return x.k === k; })[0]; if (!g) where.push(g = { k: k, v: [] }); g.v.push(p.name); }); });
     return '<div class="job-cols' + (where.length ? '' : ' no-aside') + '"><div class="job-a flow"><p class="lead-s">' + esc(j.what) + '</p>' +
       (why ? '<h2 class="label">Why it fits</h2><div class="tags">' + why + '</div>' : '') +
       (j.day ? '<h2 class="label">A day might include</h2><p>' + esc(j.day.charAt(0).toUpperCase() + j.day.slice(1)) + '</p>' : '') +
@@ -339,7 +339,7 @@
         '<div class="carousel" id="carousel" tabindex="0" role="group" aria-label="Four jobs. Swipe, or use the arrow keys.">' + top.map(function (r, i) { return jobCard(r, i, top.length); }).join('') + '</div><div class="dots-n" aria-hidden="true">' + top.map(function (r, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' +
         '<div class="road-grid"><section class="map-card" aria-labelledby="map-h"><h2 id="map-h">How ' + (ex || sh ? 'the' : 'your') + ' subjects connect to jobs</h2><p class="muted small">Each line means the job uses at least one topic from that subject. Tap a subject or a job to trace its lines.</p>' + dotMap() + '<p class="links"><a href="#/links">See these links as a list</a></p></section>' +
         '<div class="rows">' +
-        row('jobs', rest + ' more sustainable energy jobs to explore', 'All ' + C.rankJobs().length + ' jobs, with pay', '#/jobs') +
+        row('jobs', rest + ' more clean energy jobs to explore', 'All ' + C.rankJobs().length + ' jobs, with pay', '#/jobs') +
         row('chat', 'Ask a question', 'About these jobs, the pay and the ways in', '#/ask') +
         row('cal', ex || sh ? 'Timeline for this pupil' : 'Your timeline', nextDate ? esc(nextDate.date + ': ' + nextDate.title) : 'Choose your year group to see your dates', '#/dates') +
         row('check', 'What to do next', 'Steps for this school year', '#/next') +
@@ -418,7 +418,7 @@
         (research ? '<h2>The research behind it</h2><ul class="plain">' + research + '</ul>' : '') +
         '<section class="reach" id="reach" hidden><h2>Reach so far</h2><p class="muted" id="reach-since"></p><p class="reach-n"><b id="st-visit">0</b> <span id="st-visit-label">visits</span></p></section>' +
         '<h2>Sources</h2>' + sources() +
-        '<p class="small copyright">© 2026 <a href="' + C.PROFILE_URL + '" target="_blank" rel="noopener">Professor Vahid Vahidinasab</a>, University of Salford. All rights reserved. Schools, teachers and families may print, copy and share this tool, its PDFs and teaching resources for non-commercial education.</p><p class="links"><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility statement</a><a href="https://vahidinasab.github.io/">vahidinasab.github.io</a></p>', '#/more', '', 'more');
+        '<p class="small copyright">© 2026 <a href="' + C.PROFILE_URL + '" target="_blank" rel="noopener">Professor Vahid Vahidinasab</a>, University of Salford. All rights reserved. Schools, teachers and families may print, copy and share this tool, its PDFs and teaching resources for non-commercial education. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.</p><p class="links"><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility statement</a><a href="https://vahidinasab.github.io/">vahidinasab.github.io</a></p>', '#/more', '', 'more');
     },
     teacher: function () {
       var t = D.teacher;

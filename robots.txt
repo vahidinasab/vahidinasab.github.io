@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vahidinasab.github.io/sustainable-skills/sitemap.xml
