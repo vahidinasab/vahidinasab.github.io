@@ -1,0 +1,273 @@
+/* "Ask a question": answers pupils' questions from the guide's own data (data/*.js), on the device.
+
+   Nothing typed here leaves the device, and nothing is saved: the conversation lives only while the page is open.
+   Every fact in an answer is copied from the data files, so the assistant cannot make up pay, routes or topics.
+   If it cannot find an answer it says so, and points to the screens and to a careers adviser.
+
+   S.ask.answer(question) returns { blocks, links, chips } for js/app.js to show. Text is plain (never HTML):
+   app.js escapes it. */
+(function (S) {
+  'use strict';
+  var D = S.data, C = S.core;
+
+  // ---------- Reading the question ----------
+  function norm(s) {
+    return ' ' + String(s || '').toLowerCase().replace(/[‘’]/g, "'").replace(/d\s*&\s*t|d\s*and\s*t\b|design\s*(and|&)?\s*tech(nology)?/g, ' dt ')
+      .replace(/[^a-z0-9£' ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  }
+  function has(q, words) { return words.some(function (w) { return q.indexOf(' ' + w) !== -1; }); }
+  var CUE_JOB = ['job', 'jobs', 'engineer', 'installer', 'technician', 'career', 'work as', 'become', 'earn', 'pay', 'paid', 'salary', 'wage'];
+  var INTENT = {
+    pay: ['pay', 'paid', 'earn', 'salary', 'salaries', 'wage', 'money', 'income', 'how much'],
+    route: ['become', 'get into', 'get in', 'how do i', 'how can i', 'ways in', 'way in', 'route', 'qualification', 'train', 'training', 'start as', 'need to do'],
+    topics: ['subject', 'subjects', 'gcse', 'gcses', 'topic', 'topics', 'lesson', 'lessons', 'study', 'studied', 'school', 'use'],
+    day: ['what do', 'what does', 'day', 'like', 'what is a', "what's a", 'tell me about', 'about', 'skills'],
+    fit: ['fit me', 'suit me', 'suits me', 'for me', 'my jobs', 'my roadmap', 'my four', 'best job', 'which job', 'what job', 'right job'],
+    next: ['next step', 'next steps', 'what should i do', 'what now', 'what do i do', 'options evening', 'help me choose', 'should i choose', 'should i pick'],
+    dates: ['when', 'date', 'dates', 'deadline', 'timeline', 'exams'],
+    near: ['near me', 'nearby', 'local', 'my area', 'where i live', 'greater manchester', 'manchester', 'salford', 'scotland', 'wales', 'northern ireland', 'open day'],
+    advice: ['careers adviser', 'careers advisor', 'careers advice', 'advice', 'who can help', 'talk to someone', 'official'],
+    word: ['what is', "what's", 'what are', 'what does', 'mean', 'meaning', 'explain', 'define'],
+    top: ['highest paid', 'best paid', 'most money', 'pays most', 'pay the most', 'earn the most', 'highest pay', 'highest salary'],
+    hello: ['hi', 'hello', 'hey', 'help', 'what can you do', 'how does this work'],
+    thanks: ['thanks', 'thank you', 'cheers']
+  };
+  // Questions this assistant must not try to answer: a person who may be at risk gets a kind, short answer
+  // that points to a trusted adult and Childline, and nothing else.
+  var CARE = /\b(kill (my ?self|me)|suicid|self[- ]?harm|hurt(ing)? (my ?self|me)|want to die|abus(e|ed|ing)|bull(y|ied|ying)|unsafe|scared at home|someone is hurting)/;
+  var PERSONAL = /[\w.+-]+@[\w-]+\.[\w.]+|(\+44|\b0)\s?\d{3,4}\s?\d{3}\s?\d{3,4}\b|\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i;
+
+  // ---------- Finding what the question is about ----------
+  var ROLE_WORD = /\s(engineer|technician|installer|worker|assessor|scientist|practitioner)$/;
+  var JOB_NAMES = D.jobs.map(function (j) {
+    var n = norm(j.name).trim(), alias = n.replace(ROLE_WORD, '');
+    var extra = { evtech: ['ev technician', 'electric car', 'car mechanic', 'motor mechanic'], data: ['data scientist'], sustain: ['sustainability'], grid: ['electricity network', 'power line', 'lineworker'], insulation: ['insulation installer'], refrig: ['air conditioning', 'air con'], plumber: ['plumbing'], electrician: ['electrical installer'] }[j.id] || [];
+    return { j: j, full: [n, n + 's'], alias: alias !== n ? [alias].concat(extra) : extra };
+  });
+  var SUBJ_NAMES = D.subjects.map(function (s) {
+    var names = { science: ['science', 'combined science', 'physics', 'chemistry', 'biology'], maths: ['maths', 'math', 'mathematics'], dt: ['dt'], computing: ['computer science', 'computing', 'coding', 'programming'] }[s.id] || [norm(s.name).trim()];
+    return { s: s, names: names };
+  });
+  function findJobs(q, strict) {
+    var out = [];
+    JOB_NAMES.forEach(function (x) {
+      if (x.full.some(function (n) { return q.indexOf(' ' + n + ' ') !== -1; })) out.push({ j: x.j, how: 'full' });
+      else if (!strict && x.alias.some(function (n) { return q.indexOf(' ' + n + ' ') !== -1; })) out.push({ j: x.j, how: 'alias' });
+    });
+    // "building services engineer" also contains "engineer"; keep the longest matches only
+    return out.filter(function (a) { return !out.some(function (b) { return b !== a && norm(b.j.name).indexOf(norm(a.j.name).trim()) !== -1 && b.j.name.length > a.j.name.length; }); });
+  }
+  function stripJobs(q, jobs) { jobs.forEach(function (x) { JOB_NAMES.forEach(function (y) { if (y.j === x.j) y.full.concat(y.alias).forEach(function (n) { q = q.split(' ' + n + ' ').join(' '); }); }); }); return q; }
+  function findSubjects(q) { return SUBJ_NAMES.filter(function (x) { return x.names.some(function (n) { return q.indexOf(' ' + n + ' ') !== -1; }); }).map(function (x) { return x.s; }); }
+  function findParts(q) {
+    return D.parts.filter(function (p) {
+      return [p.name, p.short || '', p.id === 'ev' ? 'charger' : '', p.id === 'battery' ? 'battery' : '', p.id === 'grid' ? 'grid' : '', p.id === 'smart' ? 'smart meter' : '', p.id === 'wind' ? 'wind turbine' : '']
+        .filter(Boolean).some(function (n) { return q.indexOf(' ' + norm(n).trim() + ' ') !== -1; });
+    });
+  }
+  function findWords(raw, q) { return D.words.filter(function (w) { return q.indexOf(' ' + norm(w.t).trim()) !== -1 || new RegExp(w.m.source, 'i').test(raw); }); }
+  // What a pupil likes, in their own words, matched to the eight interests in the first question.
+  var LIKES = { make: ['make', 'making', 'fix', 'fixing', 'build', 'building', 'hands on', 'practical', 'tools'], tech: ['computer', 'computers', 'coding', 'code', 'gadget', 'gadgets', 'tech', 'technology', 'electronics', 'programming'],
+    sci: ['science', 'experiment', 'experiments', 'how things work'], num: ['maths', 'numbers', 'data', 'statistics'], out: ['outdoors', 'outside', 'active', 'heights', 'travel'], planet: ['nature', 'climate', 'planet', 'environment', 'wildlife'],
+    biz: ['business', 'money', 'selling', 'running a business'], people: ['people', 'helping', 'customers', 'talking'] };
+  var WANT = ['i like', 'i love', 'i enjoy', 'likes', 'loves', 'enjoys', 'someone who', 'i am good at', "i'm good at", 'good at', 'interested in', 'into', 'work with', 'work outside', 'work outdoors', 'jobs for someone', 'jobs with', 'jobs where', 'i want to'];
+  function findLikes(q) { return D.interests.filter(function (i) { return (LIKES[i.id] || []).some(function (w) { return q.indexOf(' ' + w + ' ') !== -1 || q.indexOf(' ' + w + 's ') !== -1; }); }); }
+  function art(name) { return (/^[aeiou]/i.test(name) ? 'an ' : 'a ') + name.toLowerCase(); }
+  function findYear(q) { var m = / (?:year|yr|y) ?(7|8|9|10|11) /.exec(q); return m ? Number(m[1]) : null; }
+
+  // ---------- Pieces of answers, always copied from the data ----------
+  function jobLinks(j) { return [{ href: '#/job/' + j.id, label: 'See ' + j.name }, { href: j.url, label: 'Official job profile', ext: true }]; }
+  function payLine(j) { return j.name + ': ' + C.payText(j) + '.'; }
+  function topicsOfJob(j, subj) { return D.topics.filter(function (t) { return t.jobs.indexOf(j.id) !== -1 && (!subj || t.s === subj.id); }); }
+  function topicLine(t) { return C.SUBJ[t.s].name + ': ' + t.t + (t.triple ? ' (separate ' + t.triple + ' only)' : '') + '. ' + t.use; }
+  function ranked(id) { return C.rankJobs().filter(function (r) { return r.job.id === id; })[0]; }
+  function p(text) { return { t: 'p', text: text }; }
+  function list(items) { return { t: 'list', items: items }; }
+  function note(text) { return { t: 'note', text: text }; }
+  var CHECK = 'Pay and routes are from the official job profiles. Talk to your careers adviser before you choose.';
+
+  // ---------- Answering ----------
+  function answer(raw) {
+    var q = norm(raw), g = C.get(), mine = g.mine, own = C.hasAnswers(mine);
+    var out = { blocks: [], links: [], chips: [] };
+    if (!q.trim()) { out.blocks.push(p('Type a question, or pick one of the examples.')); return out; }
+
+    if (CARE.test(q)) {
+      out.blocks.push(p('I am sorry you are dealing with this. I can only help with questions about jobs and GCSEs, but you do not have to sort this out on your own.'));
+      out.blocks.push(p('Please talk to an adult you trust, such as a parent, carer or teacher. You can also contact Childline, free and confidential, at any time.'));
+      out.links.push({ href: 'https://www.childline.org.uk/', label: 'Childline', ext: true });
+      return out;
+    }
+    if (PERSONAL.test(raw)) out.blocks.push(note('You do not need to share personal details, such as an email address, phone number or postcode. Nothing you type here is saved or sent.'));
+
+    var jobs = findJobs(q, false), subjQ = stripJobs(q, jobs), subjects = findSubjects(subjQ), parts = findParts(q), words = findWords(raw, q), year = findYear(q) || mine.y || null;
+    var I = {}; Object.keys(INTENT).forEach(function (k) { I[k] = has(q, INTENT[k]); });
+    // A short name such as "heat pump" can mean the job or the part of the home: it is the job only with a job cue.
+    if (jobs.length && jobs.every(function (x) { return x.how === 'alias'; }) && !has(q, CUE_JOB) && !I.route && !I.pay && (parts.length || findSubjects(q).length)) { jobs = []; subjects = findSubjects(q); }
+    if (I.pay || I.route || I.topics) I.day = has(q, ['what do they do', 'what does it involve', 'day', 'skills', 'tell me about']);
+    var J = jobs.map(function (x) { return x.j; });
+
+    if (I.thanks && q.split(' ').length < 6) { out.blocks.push(p('You are welcome. Ask another question at any time.')); return out; }
+
+    // Highest pay
+    if (I.top && !J.length) {
+      var top = D.jobs.slice().sort(function (a, b) { return b.pay[1] - a.pay[1]; }).slice(0, 4);
+      out.blocks.push(p('In this guide, these jobs have the highest pay for experienced workers:'), list(top.map(payLine)), note('Pay depends on where you work and your experience. ' + CHECK));
+      out.links = top.slice(0, 2).map(function (j) { return { href: '#/job/' + j.id, label: 'See ' + j.name }; }).concat([{ href: '#/jobs', label: 'All the jobs, with pay' }]);
+      return out;
+    }
+
+    // About one or more jobs
+    if (J.length) {
+      if (J.length > 1 && (I.pay || !I.route)) {
+        out.blocks.push(p('Here is the typical yearly pay, from starting pay to experienced:'), list(J.map(payLine)));
+        out.links = J.slice(0, 3).map(function (j) { return { href: '#/job/' + j.id, label: 'See ' + j.name }; });
+        out.blocks.push(note(CHECK));
+        return out;
+      }
+      var j = J[0];
+      if (I.pay) out.blocks.push(p(payLine(j) + ' This is the typical yearly pay on the official job profile.'));
+      if (I.route) {
+        out.blocks.push(p('Ways to become ' + art(j.name) + ':'), list(j.routes.map(function (x) { return x.k + ': ' + x.v; })));
+        var w = C.wordsIn(C.routeText(j)).slice(0, 3);
+        if (w.length) out.blocks.push(p('What the words mean:'), list(w.map(function (x) { return x.t + ': ' + x.d; })));
+      }
+      if (I.topics || subjects.length) {
+        var ts = topicsOfJob(j, subjects[0]);
+        if (ts.length) out.blocks.push(p((subjects[0] ? 'Topics from ' + subjects[0].name + ' that ' : 'GCSE topics that ') + art(j.name) + ' uses:'), list(ts.map(topicLine)));
+        else out.blocks.push(p('This guide does not link any ' + (subjects[0] ? subjects[0].name + ' ' : '') + 'topics to ' + j.name.toLowerCase() + '.'));
+      }
+      if (!out.blocks.filter(function (b) { return b.t !== 'note'; }).length || I.day) {
+        out.blocks.push(p(j.name + ': ' + j.what));
+        if (j.day) out.blocks.push(p('A day might include ' + j.day));
+        if (j.skills) out.blocks.push(p('Skills you use: ' + j.skills.join(', ') + '.'));
+        if (!I.pay) out.blocks.push(p('Pay: ' + C.payText(j) + '.'));
+      }
+      out.links = jobLinks(j);
+      out.chips = ['How do I become ' + art(j.name) + '?', 'Which GCSE topics does ' + art(j.name) + ' use?', 'What does ' + art(j.name) + ' earn?']
+        .filter(function (c) { return !(I.route && /become/.test(c)) && !((I.topics || subjects.length) && /topics/.test(c)) && !(I.pay && /earn/.test(c)); }).slice(0, 2);
+      out.blocks.push(note(CHECK));
+      return out;
+    }
+
+    // Meaning of a word (T Level, apprenticeship...)
+    if (words.length && (I.word || q.split(' ').length <= 5)) {
+      out.blocks.push(list(words.slice(0, 3).map(function (w) { return w.t + ': ' + w.d; })));
+      out.links = [{ href: '#/words', label: 'All the words explained' }];
+      return out;
+    }
+
+    // "I like computers": the jobs that match that interest in the first question
+    var likes = findLikes(q);
+    if (likes.length && has(q, WANT)) {
+      var lj = D.jobs.filter(function (jb) { return likes.every(function (i) { return jb.interests.indexOf(i.id) !== -1; }); });
+      if (!lj.length) lj = D.jobs.filter(function (jb) { return likes.some(function (i) { return jb.interests.indexOf(i.id) !== -1; }); });
+      out.blocks.push(p('Jobs in this guide for people who like ' + likes.map(function (i) { return i.label.toLowerCase(); }).join(' and ') + ':'), list(lj.slice(0, 6).map(payLine)));
+      if (lj.length > 6) out.blocks.push(p('And ' + (lj.length - 6) + ' more.'));
+      out.links = lj.slice(0, 2).map(function (jb) { return { href: '#/job/' + jb.id, label: 'See ' + jb.name }; }).concat([{ href: '#/q/2', label: own ? 'Change what you enjoy' : 'Answer the four questions' }]);
+      out.blocks.push(note('For jobs that fit all your answers, build your roadmap. ' + CHECK));
+      return out;
+    }
+
+    // A GCSE subject
+    if (subjects.length) {
+      var s = subjects[0], tps = D.topics.filter(function (t) { return t.s === s.id; }), ids = [];
+      tps.forEach(function (t) { t.jobs.forEach(function (id) { if (ids.indexOf(id) === -1) ids.push(id); }); });
+      out.blocks.push(p(tps.length + ' topics from ' + s.name + ' are used in clean energy jobs. For example:'), list(tps.slice(0, 4).map(function (t) { return t.t + ': ' + t.use; })));
+      out.blocks.push(p('Jobs in this guide that use ' + s.name + ': ' + ids.map(function (id) { return C.JOB[id].name; }).join(', ') + '.'));
+      if (s.id === 'electronics' || s.id === 'engineering') out.blocks.push(note('Not every school offers ' + s.name + '. Ask at your school.'));
+      out.links = [{ href: 'subjects/' + C.slug(s.name) + '.html', label: s.name + ' and clean energy jobs' }].concat(ids.slice(0, 2).map(function (id) { return { href: '#/job/' + id, label: 'See ' + C.JOB[id].name }; }));
+      return out;
+    }
+
+    // A part of the home picture
+    if (parts.length) {
+      var pt = parts[0];
+      out.blocks.push(p(pt.name + ': ' + pt.what));
+      out.blocks.push(list(pt.who.map(function (w) { return w[0] + ': ' + w[1].map(function (id) { return C.JOB[id].name; }).join(', '); })));
+      out.links = [{ href: '#/home/' + pt.id, label: 'See it in The home' }];
+      return out;
+    }
+
+    // Jobs that fit me
+    if (I.fit) {
+      if (own) {
+        out.blocks.push(p('From your answers, these four jobs fit you best:'), list(g.top.map(function (r) { return payLine(r.job); })));
+        out.links = [{ href: '#/roadmap', label: 'Open my roadmap' }, { href: '#/q/1', label: 'Change my answers' }];
+      } else {
+        out.blocks.push(p('Answer four quick questions and I can show the jobs that fit you: your year, what you enjoy, your GCSE subjects and how you like to learn.'));
+        out.links = [{ href: '#/q/1', label: 'Answer the four questions' }, { href: '#/roadmap', label: 'See an example' }];
+      }
+      return out;
+    }
+
+    // What to do next, and when
+    if (I.next || I.dates) {
+      if (!year) {
+        out.blocks.push(p('Which year are you in? Tap one, or answer the first question of the roadmap.'));
+        out.chips = [7, 8, 9, 10, 11].map(function (y) { return 'What should I do next in Year ' + y + '?'; });
+        return out;
+      }
+      if (I.next && D.next[year]) out.blocks.push(p('Next steps for Year ' + year + ':'), list(D.next[year].map(C.plain)));
+      if (I.dates && mine.y === year) out.blocks.push(p('Your key dates:'), list(C.timelineItems().filter(function (t) { return !t.cls; }).map(function (t) { return t.date + ': ' + t.title; })));
+      else if (I.dates) out.blocks.push(p('Your key dates depend on your year. Choose Year ' + year + ' in the roadmap to see them.'));
+      out.links = [{ href: '#/next', label: 'What to do next' }, { href: '#/dates', label: 'Your timeline' }];
+      return out;
+    }
+
+    // Near me
+    if (I.near) {
+      var area = / (greater manchester|manchester|salford) /.test(q) ? 'gm' : / scotland /.test(q) ? 'sco' : / wales /.test(q) ? 'wal' : / northern ireland /.test(q) ? 'ni' : g.area;
+      if (!area) {
+        out.blocks.push(p('Where do you live? Choose your area in Near you to see local courses, apprenticeships and help.'));
+        out.links = [{ href: '#/near', label: 'Near you' }];
+        return out;
+      }
+      out.blocks.push(p('In ' + D.nearNames[area] + ':'), list(D.near[area].slice(0, 4).map(function (x) { return x.name + ': ' + x.what; })));
+      out.links = D.near[area].slice(0, 2).map(function (x) { return { href: x.url, label: x.name, ext: true }; }).concat([{ href: '#/near', label: 'Near you' }]);
+      return out;
+    }
+
+    // Official advice
+    if (I.advice) {
+      out.blocks.push(p(D.adviceIntro), list(D.advice.filter(function (a) { return !a.kind; }).map(function (a) { return a.where + ': ' + a.name + '. ' + a.what; })));
+      out.links = [{ href: '#/advice', label: 'Official careers advice' }];
+      return out;
+    }
+
+    if (I.hello) {
+      out.blocks.push(p('Hello. I can answer questions about the clean energy jobs in this guide: what they involve, the pay, the GCSE topics they use and the ways in. Try one of these:'));
+      out.chips = EXAMPLES.slice(0, 4);
+      return out;
+    }
+
+    // Not understood: offer the closest things in the guide
+    var close = closest(q);
+    if (close.length) {
+      out.blocks.push(p('I am not sure I understood. These parts of the guide might help:'));
+      out.links = close;
+    } else {
+      out.blocks.push(p('Sorry, I can only answer questions about the clean energy jobs in this guide, their pay, the GCSE topics they use and the ways in.'));
+      out.chips = EXAMPLES.slice(0, 3);
+    }
+    out.blocks.push(note('For anything else about your future, your school or college careers adviser is the best person to ask.'));
+    return out;
+  }
+
+  // The closest jobs, topics and words, by the words they share with the question.
+  var STOP = ' a an and are about be can do does for from get how i in is it me my of on or should the to what when where which who why will with you your job jobs work ';
+  function closest(q) {
+    var terms = q.trim().split(' ').filter(function (w) { return w.length > 2 && STOP.indexOf(' ' + w + ' ') === -1; });
+    if (!terms.length) return [];
+    var score = function (text) { var t = norm(text); return terms.filter(function (w) { return t.indexOf(' ' + w) !== -1; }).length; };
+    var items = [];
+    D.jobs.forEach(function (j) { items.push({ s: score(j.name + ' ' + j.what + ' ' + (j.day || '') + ' ' + (j.skills || []).join(' ')) + (score(j.name) * 2), href: '#/job/' + j.id, label: 'See ' + j.name }); });
+    D.words.forEach(function (w) { items.push({ s: score(w.t) * 2 + score(w.d), href: '#/words', label: 'Words explained: ' + w.t }); });
+    D.parts.forEach(function (pt) { items.push({ s: score(pt.name) * 2 + score(pt.what), href: '#/home/' + pt.id, label: 'The home: ' + pt.name }); });
+    return items.filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3).map(function (x) { return { href: x.href, label: x.label }; });
+  }
+
+  var EXAMPLES = ['What does a heat pump engineer earn?', 'Which jobs use maths?', 'What is a T Level?', 'How do I become an electrician?', 'Which jobs fit me?', 'What should I do next?'];
+
+  S.ask = { answer: answer, examples: EXAMPLES };
+})(window.SLES);
