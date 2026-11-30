@@ -28,6 +28,7 @@
     near: ['near me', 'nearby', 'local', 'my area', 'where i live', 'greater manchester', 'manchester', 'salford', 'scotland', 'wales', 'northern ireland', 'open day'],
     advice: ['careers adviser', 'careers advisor', 'careers advice', 'advice', 'who can help', 'talk to someone', 'official'],
     word: ['what is', "what's", 'what are', 'what does', 'mean', 'meaning', 'explain', 'define'],
+    entry: ['gcses do i need', 'gcses do you need', 'gcses i need', 'gcses you need', 'what gcses', 'which gcses', 'how many gcses', 'grades do i need', 'grades do you need', 'what grades', 'entry requirement', 'qualifications do i need', 'qualifications do you need'],
     top: ['highest paid', 'best paid', 'most money', 'pays most', 'pay the most', 'earn the most', 'highest pay', 'highest salary'],
     hello: ['hi', 'hello', 'hey', 'help', 'what can you do', 'how does this work'],
     thanks: ['thanks', 'thank you', 'cheers']
@@ -85,6 +86,18 @@
   function list(items) { return { t: 'list', items: items }; }
   function note(text) { return { t: 'note', text: text }; }
   var CHECK = 'Pay and routes are from the official job profiles. Talk to your careers adviser before you choose.';
+  // Entry requirements (data/entry.js): copied word for word from each job's official profile.
+  function entryBlocks(j, out) {
+    var e = D.entry && D.entry[j.id];
+    if (!e) return false;
+    if (!e.routes.length) { out.blocks.push(p('The official job profile for ' + art(j.name) + ' does not list entry requirements.')); return true; }
+    e.routes.forEach(function (r) { out.blocks.push(p(r.k + ': ' + r.lead)); if (r.items.length) out.blocks.push(list(r.items)); });
+    return true;
+  }
+  function entryFrom(j) {
+    var e = D.entry && D.entry[j.id];
+    return 'From the official ' + (e && e.profile !== j.name ? 'profile for ' + e.profile.toLowerCase() : 'job profile') + ', checked ' + D.entryChecked + '. Talk to your careers adviser before you choose.';
+  }
 
   // ---------- Answering ----------
   function answer(raw) {
@@ -106,6 +119,7 @@
     if (jobs.length && jobs.every(function (x) { return x.how === 'alias'; }) && !has(q, CUE_JOB) && !I.route && !I.pay && (parts.length || findSubjects(q).length)) { jobs = []; subjects = findSubjects(q); }
     if (I.pay || I.route || I.topics) I.day = has(q, ['what do they do', 'what does it involve', 'day', 'skills', 'tell me about']);
     var J = jobs.map(function (x) { return x.j; });
+    if (I.entry && !subjects.length) I.topics = false;   // "What GCSEs do I need?" asks for entry requirements, not topics
 
     if (I.thanks && q.split(' ').length < 6) { out.blocks.push(p('You are welcome. Ask another question at any time.')); return out; }
 
@@ -119,6 +133,12 @@
 
     // About one or more jobs
     if (J.length) {
+      if (J.length > 1 && I.entry && !I.pay) {
+        J.slice(0, 2).forEach(function (x) { out.blocks.push(p(x.name + '.')); entryBlocks(x, out); });
+        out.links = J.slice(0, 2).map(function (x) { return { href: '#/job/' + x.id, label: 'See ' + x.name }; });
+        out.blocks.push(note('From the official job profiles, checked ' + D.entryChecked + '. Talk to your careers adviser before you choose.'));
+        return out;
+      }
       if (J.length > 1 && (I.pay || !I.route)) {
         out.blocks.push(p('Here is the typical yearly pay, from starting pay to experienced:'), list(J.map(payLine)));
         out.links = J.slice(0, 3).map(function (j) { return { href: '#/job/' + j.id, label: 'See ' + j.name }; });
@@ -127,6 +147,7 @@
       }
       var j = J[0];
       if (I.pay) out.blocks.push(p(payLine(j) + ' This is the typical yearly pay on the official job profile.'));
+      if (I.entry && entryBlocks(j, out) && !I.pay && !I.route) { out.links = jobLinks(j); out.chips = ['How do I become ' + art(j.name) + '?', 'Which GCSE topics does ' + art(j.name) + ' use?']; out.blocks.push(note(entryFrom(j))); return out; }
       if (I.route) {
         out.blocks.push(p('Ways to become ' + art(j.name) + ':'), list(j.routes.map(function (x) { return x.k + ': ' + x.v; })));
       }
@@ -144,9 +165,9 @@
       out.links = jobLinks(j);
       // Ways in use words such as apprenticeship and T Level. Their meanings are one tap away, to keep the answer short.
       if (I.route && C.wordsIn(C.routeText(j)).length) out.links.push({ href: '#/words', label: 'What do these words mean?' });
-      out.chips = ['How do I become ' + art(j.name) + '?', 'Which GCSE topics does ' + art(j.name) + ' use?', 'What does ' + art(j.name) + ' earn?']
-        .filter(function (c) { return !(I.route && /become/.test(c)) && !((I.topics || subjects.length) && /topics/.test(c)) && !(I.pay && /earn/.test(c)); }).slice(0, 2);
-      out.blocks.push(note(CHECK));
+      out.chips = ['How do I become ' + art(j.name) + '?', 'What GCSEs do I need to be ' + art(j.name) + '?', 'Which GCSE topics does ' + art(j.name) + ' use?', 'What does ' + art(j.name) + ' earn?']
+        .filter(function (c) { return !(I.entry && /GCSEs do I need/.test(c)) && !(I.route && /become/.test(c)) && !((I.topics || subjects.length) && /topics/.test(c)) && !(I.pay && /earn/.test(c)); }).slice(0, 2);
+      out.blocks.push(note(I.entry ? entryFrom(j) : CHECK));
       return out;
     }
 
@@ -190,6 +211,13 @@
     }
 
     // Jobs that fit me
+    // "What GCSEs do I need?" without a job: it depends on the job.
+    if (I.entry) {
+      var ex = own ? g.top.map(function (r) { return r.job; }) : D.jobs.slice(0, 3);
+      out.blocks.push(p('It depends on the job, and on the way in: an apprenticeship, a college course or university. Ask about one job, for example:'));
+      out.chips = ex.slice(0, 3).map(function (x) { return 'What GCSEs do I need to be ' + art(x.name) + '?'; });
+      return out;
+    }
     if (I.fit) {
       if (own) {
         out.blocks.push(p('From your answers, these four jobs fit you best:'), list(g.top.map(function (r) { return payLine(r.job); })));

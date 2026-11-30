@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-11-30';
+  S.build = '2026-11-30.2';
   var TOOL = 'Sustainable Local Energy Skills Roadmap';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -137,7 +137,7 @@
   function searchIndex() {
     if (searchItems) return searchItems;
     var items = [], add = function (g, title, body, o) { o = o || {}; items.push({ g: g, t: title, sub: o.sub || '', href: o.href || '', jobs: o.jobs || null, k: (title + ' ' + (body || '') + ' ' + (o.sub || '')).toLowerCase() }); };
-    D.jobs.forEach(function (j) { add('Jobs', j.name, [j.what, j.day, (j.skills || []).join(' '), j.alt, j.routes.map(function (r) { return r.k + ' ' + r.v; }).join(' ')].join(' '), { href: '#/job/' + j.id, sub: pay(j) + ' a year' }); });
+    D.jobs.forEach(function (j) { add('Jobs', j.name, [j.what, j.day, (j.skills || []).join(' '), j.alt, j.routes.map(function (r) { return r.k + ' ' + r.v; }).join(' '), D.entry && D.entry[j.id] ? 'gcses grades entry requirements ' + D.entry[j.id].routes.map(function (r) { return r.items.join(' '); }).join(' ') : ''].join(' '), { href: '#/job/' + j.id, sub: pay(j) + ' a year' }); });
     D.topics.forEach(function (x) { add('GCSE topics', x.t, [x.q, C.SUBJ[x.s].name].join(' '), { sub: C.SUBJ[x.s].name + ': ' + x.use, jobs: x.jobs }); });
     D.subjects.forEach(function (s) { var n = D.topics.filter(function (x) { return x.s === s.id; }).length; add('GCSE subjects', s.name, s.short, { href: 'subjects/' + C.slug(s.name) + '.html', sub: n + (n === 1 ? ' topic' : ' topics') + ' that clean energy jobs use' }); });
     D.parts.forEach(function (x) { add('The home', x.name, x.what + ' ' + (x.short || ''), { href: '#/home/' + x.id, sub: 'A part of the home picture' }); });
@@ -239,6 +239,16 @@
     return '<article class="job-card"><p class="jc-n">' + (i + 1) + ' of ' + n + '</p><div class="tags">' + roleTags(j) + '</div><h3>' + esc(j.name) + '</h3><p class="jc-pay"><b>' + pay(j) + '</b> a year</p><p class="jc-what">' + esc(j.what) + '</p>' +
       (whyTags(r) ? '<div class="tags">' + whyTags(r) + '</div>' : '') + '<a class="btn btn-line" href="#/job/' + j.id + '">See this job<span class="vh">: ' + esc(j.name) + '</span></a></article>';
   }
+  // What GCSEs do I need: the entry requirements from the job's official profile (data/entry.js), word for word.
+  function entryHtml(j) {
+    var e = D.entry && D.entry[j.id];
+    if (!e) return '';
+    var from = e.profile === j.name ? 'job profile' : 'profile for ' + e.profile.charAt(0).toLowerCase() + e.profile.slice(1);
+    var body = e.routes.length ? e.routes.map(function (r) {
+      return '<p class="entry-r"><b>' + esc(r.k) + ':</b> ' + esc(r.lead) + '</p>' + (r.items.length ? '<ul class="entry-l">' + r.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : '');
+    }).join('') : '<p>The official job profile does not list entry requirements for this job.</p>';
+    return '<h2 class="label">What GCSEs do I need?</h2>' + body + '<p class="muted small">From the official ' + esc(from) + ', checked ' + esc(D.entryChecked) + '.</p>';
+  }
   function jobBody(r) {
     var j = r.job, why = whyTags(r), words = C.wordsIn(C.routeText(j));
     var tl = C.jobTopics(r).map(function (t) { return '<li><b>' + esc(C.topicSubject(t)) + '</b> ' + esc(t.t) + '</li>'; }).join('');
@@ -253,6 +263,7 @@
       '<div class="job-c flow">' + (tl ? '<h2 class="label">GCSE topics it uses</h2><ul class="plain">' + tl + '</ul>' : '') +
       '<h2 class="label">Ways in</h2><ul class="plain">' + j.routes.map(function (x) { return '<li><b>' + esc(x.k) + ':</b> ' + esc(x.v) + '</li>'; }).join('') + '</ul>' +
       (words.length ? '<details class="fold"><summary>What do these words mean?</summary>' + wordsHtml(words) + '</details>' : '') +
+      entryHtml(j) +
       '<p class="links"><a href="' + j.url + '" target="_blank" rel="noopener">Full job profile<span class="vh"> for ' + esc(j.name) + '</span></a>' + (j.alt ? ' <span class="muted small">' + esc(j.alt) + '</span>' : '') + '<a href="jobs/' + C.slug(j.name) + '.html">This job on its own page</a></p></div></div>';
   }
   function datesList() {

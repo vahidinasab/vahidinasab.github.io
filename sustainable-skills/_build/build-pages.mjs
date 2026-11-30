@@ -23,7 +23,7 @@ const START_FROM_SUBJECT = '../?src=subject-page#/q';
 const sandbox = { window: {} };
 sandbox.window.SLES = undefined;
 vm.createContext(sandbox);
-for (const f of ['guide.js', 'subjects.js', 'jobs.js', 'home.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'), sandbox, { filename: f });
+for (const f of ['guide.js', 'subjects.js', 'jobs.js', 'home.js', 'entry.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'), sandbox, { filename: f });
 const DATA = sandbox.window.SLES.data;
 const { jobs: JOBS, subjects: SUBJECTS, topics: TOPICS, interests: INTERESTS, roles: ROLES, words: WORDS, parts: PARTS, separateSrc: SEPARATE_SRC, checked } = DATA;
 if (!JOBS || !SUBJECTS || !TOPICS || !checked) throw new Error('Could not read the data files in data/');
@@ -140,6 +140,22 @@ const cta = (h, p, href) => `  <section class="cta" aria-labelledby="cta-h">
     <p><a class="btn" href="${href}">Build my roadmap</a></p>
   </section>`;
 
+// ---------- What GCSEs do I need (data/entry.js, word for word from each official profile) ----------
+function entrySection(j) {
+  const e = DATA.entry && DATA.entry[j.id];
+  if (!e) return '';
+  const from = e.profile === j.name ? 'job profile' : 'profile for ' + lower(e.profile);
+  const body = e.routes.length ? e.routes.map((r) => `  <p><b>${esc(r.k)}:</b> ${esc(r.lead)}</p>
+${r.items.length ? `  <ul>
+${r.items.map((i) => `    <li>${esc(i)}</li>`).join('\n')}
+  </ul>
+` : ''}`).join('') : '  <p>The official job profile does not list entry requirements for this job.</p>\n';
+  return `
+  <h2>What GCSEs do I need?</h2>
+${body}  <p class="muted small">From the official ${esc(from)}, checked ${esc(DATA.entryChecked)}.</p>
+`;
+}
+
 // ---------- Job pages ----------
 function jobPage(j) {
   const file = 'jobs/' + jobFile(j), url = BASE + file;
@@ -196,7 +212,7 @@ ${words.length ? `  <h3>What these words mean</h3>
   <dl class="words">
 ${words.map((w) => `    <div><dt>${esc(w.t)}</dt><dd>${esc(w.d)}</dd></div>`).join('\n')}
   </dl>
-` : ''}${home.length ? `
+` : ''}${entrySection(j)}${home.length ? `
   <h2>Around the home</h2>
   <ul class="kv">
 ${home.map((g) => `    <li><b>${esc(g.label)}:</b> ${esc(g.parts.join(', '))}</li>`).join('\n')}

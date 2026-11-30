@@ -9,7 +9,7 @@
      after the page asks, so saving them never competes with what the person is looking at.
    - It only handles this site's own files. It never touches the visit counter or any other site. */
 var CACHE = 'sles-roadmap-1';
-var CORE = ['./', 'manifest.webmanifest', 'data/guide.js', 'data/subjects.js', 'data/jobs.js', 'data/home.js', 'js/core.js', 'js/ask.js', 'js/app.js', 'js/fresh.js',
+var CORE = ['./', 'manifest.webmanifest', 'data/guide.js', 'data/subjects.js', 'data/jobs.js', 'data/home.js', 'data/entry.js', 'js/core.js', 'js/ask.js', 'js/app.js', 'js/fresh.js',
   'fonts/archivo-latin-800-normal.woff2', 'fonts/ibm-plex-sans-latin-400-normal.woff2', 'fonts/ibm-plex-sans-latin-600-normal.woff2', 'fonts/ibm-plex-sans-latin-700-normal.woff2',
   'images/home-scene-800.jpg', 'images/home-scene-night-800.jpg', 'images/home-moving.svg', 'assets/uos-logo.png', 'assets/uos-logo-white.png', 'assets/icon-192.png', 'assets/logo.svg', 'assets/qr.svg'];
 var LATER = ['js/pdf.js', 'vendor/pdf-lib-1.17.1.min.js', 'assets/pages.css', 'assets/email-banner.png', 'teachers.html', 'slides.html', 'worksheet.html', 'poster.html', 'privacy.html', 'accessibility.html', 'jobs/', 'subjects/', 'families/'];

@@ -7,6 +7,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step for the app itsel
 | What | File |
 | --- | --- |
 | The 19 jobs: pay, ways in, official profile links | `data/jobs.js` |
+| What GCSEs do I need: each job's entry requirements, word for word from its official profile | `data/entry.js` |
 | The 9 GCSE subjects and the topics, with the Department for Education wording | `data/subjects.js` |
 | The home picture: its 9 parts and where each dot sits | `data/home.js` |
 | Everything else: settings, the four questions, key dates, next steps, Near you, Good to know, Words explained, sources, teacher mode, and the "information checked" date | `data/guide.js` |
@@ -36,6 +37,8 @@ node _build/build-pages.mjs
 This rewrites the job pages, the subject pages, the families page, `sitemap.xml`, and two parts of `index.html`: the "join the dots" picture at the top of the welcome screen (the example roadmap drawn as lines) and the "Browse every job and subject" list. All of it is copied from the data files. It needs Node 18 or later and nothing else. Do not edit the pages in `jobs/` or `subjects/` by hand: the next run overwrites them.
 
 3. Commit the data file together with the pages the script rewrote.
+
+Entry requirements in `data/entry.js` are copied word for word from each job's official profile (the "How to become" section). When you re-check them, copy the wording exactly and change `D.entryChecked` at the top of that file.
 
 When you re-check the facts, change `D.checked` near the top of `data/guide.js` (for example `"October 2026"`). The screens, the PDFs and the job pages all read it from there.
 
