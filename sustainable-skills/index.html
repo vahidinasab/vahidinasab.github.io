@@ -10,6 +10,7 @@
 <script>try{var t=localStorage.getItem('gcse-clean-energy-roadmap-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>GCSEs to clean energy jobs: free roadmap for Years 7 to 11</title>
 <meta name="description" content="Free for pupils in Years 7 to 11, parents and teachers. Answer four questions to see clean energy jobs that fit you, their pay and the GCSE topics they use.">
+<meta name="sles-build" content="2026-11-30">
 <link rel="canonical" href="https://vahidinasab.github.io/sustainable-skills/">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#032A3B" media="(prefers-color-scheme: dark)">
@@ -395,7 +396,7 @@ html.immersive-on{scroll-padding-top:1rem;scroll-padding-bottom:9rem}
 .email-hint{padding:.75rem .9rem;border-left:4px solid var(--accent);border-radius:var(--r-s);background:var(--tint);color:var(--ink);font-weight:600} .email-hint:empty{display:none}
 
 /* ---------- Search, and the choice of light or dark ---------- */
-/* ---------- Ask a question ---------- */
+/* ---------- Search or ask ---------- */
 .chat{display:grid;gap:.85rem}
 .msg{display:flex;gap:.6rem;align-items:flex-start}
 .msg.me{justify-content:flex-end}
@@ -407,12 +408,18 @@ html.immersive-on{scroll-padding-top:1rem;scroll-padding-bottom:9rem}
 .msg-tag{font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-d)}
 .msg-links{padding-top:.15rem}
 .chat-chips{display:flex;flex-wrap:wrap;gap:.45rem} .chat-chips .chip{min-height:2.75rem;font-size:.875rem;text-align:left;line-height:1.25;padding:.45rem .9rem}
-.chat-form{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:.5rem;margin-inline:-1rem;padding:.6rem 1rem;background:var(--bg);border-top:1px solid var(--line)}
-.chat-form .field{flex:1;min-height:3rem;font-size:1rem} .chat-form .btn{flex:none}
+.ask-form{display:flex;gap:.5rem;align-items:stretch} .ask-form .search-box{flex:1;min-width:0} .ask-form .btn{flex:none;min-height:3.25rem}
+.ask-out:empty{display:none} .ask-try .chat-chips{margin-top:.4rem}
 .home-ask{display:grid;gap:.55rem;padding:.9rem 1rem 1rem;border:1.5px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--r);background:var(--surface)}
 .home-ask-l{display:flex;align-items:center;gap:.45rem;font-weight:700;color:var(--ink)} .home-ask-l .ic{width:1.35rem;height:1.35rem;color:var(--accent-d)}
 .home-ask-row{display:flex;gap:.5rem} .home-ask-row .field{flex:1;min-height:3rem;font-size:1rem} .home-ask-row .btn{flex:none}
-@media (min-width:900px){.chat-form{bottom:0}}
+@media (max-width:599px){
+  /* On phones the example questions sit on one line that scrolls sideways, so the box stays short. */
+  .w-top .w-intro{padding-bottom:.25rem}
+  .home-ask .chat-chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-1rem;padding:0 1rem .1rem;scrollbar-width:none}
+  .home-ask .chat-chips::-webkit-scrollbar{display:none}
+  .home-ask .chat-chips .chip{flex:none;white-space:nowrap}
+}
 .search-box{position:relative} .search-box .ic{position:absolute;left:.9rem;top:50%;margin-top:-.75rem;color:var(--muted);pointer-events:none}
 .search-q{min-height:3.25rem;padding-left:2.9rem;font-size:1.0625rem;-webkit-appearance:none;appearance:none}
 .s-group > h2{font-size:1.0625rem;margin-bottom:.5rem} .s-group .rows + p{margin-top:.5rem}
@@ -528,6 +535,7 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 <script defer src="js/core.js"></script>
 <script defer src="js/ask.js"></script>
 <script defer src="js/app.js"></script>
+<script defer src="js/fresh.js"></script>
 </head>
 <body>
 <a class="skip" href="#app">Skip to the content</a>
@@ -544,9 +552,8 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
     <header class="bar" id="bar">
       <a class="bar-back" id="bar-back" href="#/" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-back"/></svg><span class="vh">Back</span></a>
       <a class="bar-logo" id="bar-logo" href="https://www.salford.ac.uk/" target="_blank" rel="noopener" aria-label="University of Salford (opens in a new tab)"><img class="logo-light" src="assets/uos-logo.png" width="221" height="108" alt="" loading="lazy"><img class="logo-dark" src="assets/uos-logo-white.png" width="222" height="108" alt="" loading="lazy"></a>
-      <span class="bar-t" id="bar-t">Sustainable Local Energy Skills</span>
-      <a class="bar-btn" id="bar-ask" href="#/ask"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg><span class="vh">Ask a question</span></a>
-      <a class="bar-btn" id="bar-search" href="#/search"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="vh">Search</span></a>
+      <span class="bar-t" id="bar-t">Clean Energy Skills</span>
+      <a class="bar-btn" id="bar-search" href="#/search"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span class="vh">Search or ask</span></a>
       <button type="button" class="bar-btn" id="bar-theme" data-act="theme"><svg class="ic" aria-hidden="true" focusable="false"><use id="bar-theme-ic" href="#i-moon"/></svg><span class="vh" id="bar-theme-t">Switch to dark mode</span></button>
     </header>
     <main id="app" tabindex="-1">
