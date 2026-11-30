@@ -339,8 +339,8 @@
 
   /* featured tool card spanning the projects grid */
   .proj-feature{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);padding:0;overflow:hidden;border-color:rgba(255,180,61,.35)}
-  .proj-feature .pf-media{display:block;background:#EEF1F3}
-  .proj-feature .pf-media img{width:100%;height:100%;object-fit:cover;display:block}
+  .proj-feature .pf-media{display:flex;align-items:center;background:#EFF1F3;padding:.4rem}
+  .proj-feature .pf-media img{width:100%;height:100%;object-fit:contain;display:block}
   .proj-feature .pf-body{padding:1.8rem 2rem;display:flex;flex-direction:column;justify-content:center}
   .proj-feature .pf-links{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.3rem}
   @media(max-width:760px){.proj-feature{grid-template-columns:1fr}.proj-feature .pf-body{padding:1.5rem}}
@@ -557,7 +557,7 @@
       <div class="stat"><div class="num" data-target="22">22</div><div class="lab">Years in power &amp; energy</div></div>
       <div class="stat"><div class="num" data-target="12" data-prefix="£" data-suffix="M+">£12M+</div><div class="lab">Research funding, PI / Co-I</div></div>
     </div>
-    <p class="stats-note">Bibliometrics: <a href="https://scholar.google.com/citations?user=Dh-12v4AAAAJ" target="_blank" rel="noopener">Google Scholar</a>, 10 November 2026 &nbsp;·&nbsp; h-index 39, i10-index 96 &nbsp;·&nbsp; <a href="publications.html">full publication list</a></p>
+    <p class="stats-note">Bibliometrics: <a href="https://scholar.google.com/citations?user=Dh-12v4AAAAJ" target="_blank" rel="noopener">Google Scholar</a>, 10 November 2026 &nbsp;·&nbsp; h-index 39, i10-index 96 &nbsp;·&nbsp; <a href="publications">full publication list</a></p>
   </div>
 </header>
 
@@ -842,7 +842,7 @@
     </div>
 
     <div class="pub-cta reveal" style="margin:1.8rem 0 0">
-      <a class="btn btn-primary" href="publications.html">View all 173 publications →</a>
+      <a class="btn btn-primary" href="publications">View all 173 publications →</a>
     </div>
     <p class="pub-more reveal" style="margin-top:.9rem">Browse the full record on
       <a href="https://scholar.google.com/citations?user=Dh-12v4AAAAJ" target="_blank" rel="noopener">Google Scholar</a> and
@@ -1017,11 +1017,11 @@
 
     <div class="proj-grid">
       <article class="proj proj-feature reveal">
-        <a class="pf-media" href="sustainable-skills/" tabindex="-1" aria-hidden="true"><img src="sustainable-skills/og-image.png" alt="" width="1200" height="630" loading="lazy" decoding="async"></a>
+        <a class="pf-media" href="sustainable-skills/" tabindex="-1" aria-hidden="true"><img src="assets/roadmap-preview.webp" alt="" width="1296" height="588" loading="lazy" decoding="async"></a>
         <div class="pf-body">
           <div class="tag">Free online tool · 2026</div>
           <h3>Sustainable Local Energy Skills Roadmap</h3>
-          <p>A free interactive guide for pupils in Years 7 to 11 and their families. Four quick questions build a personal roadmap from the GCSE topics they study now to jobs in sustainable, local energy.</p>
+          <p>Free for pupils in Years 7 to 11, parents and teachers. Four quick questions build a personal roadmap from the GCSE topics they study now to the clean energy jobs that fit them, and what those jobs pay. Pupils can ask about jobs, pay or GCSEs, and teachers get a ready-made 20-minute classroom activity.</p>
           <div class="pf-links">
             <a class="btn btn-primary" href="sustainable-skills/">Open the roadmap →</a>
             <a class="btn btn-ghost" href="https://theconversation.com/vocational-gcses-wont-arrive-until-2029-but-clean-energy-skills-can-be-found-in-the-curriculum-now-295008" target="_blank" rel="noopener">Read the article ↗</a>

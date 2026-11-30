@@ -5,7 +5,7 @@ Static academic profile of Professor Vahid Vahidinasab. GitHub Pages builds `mai
 ## Scope
 
 - `index.html` is the profile, `publications.html` the full publication list, `assets/` the images.
-- `sustainable-skills/` is maintained separately. Never edit anything inside it. Linking to it from the profile is fine (the featured card in `#projects` uses its `og-image.png`).
+- `sustainable-skills/` is maintained separately. Never edit anything inside it. Linking to it from the profile is fine. The featured card in `#projects` shows `assets/roadmap-preview.webp`, a capture of the tool's opening screen; retake it when the tool's look changes.
 
 ## Security rules
 
@@ -24,9 +24,11 @@ Static academic profile of Professor Vahid Vahidinasab. GitHub Pages builds `mai
 
 ## Adding a publication (publications.html)
 
-1. Find the category section (`data-cat` = `journal`, `conference`, `book`, `chapter`, `public`, `white` or `working`) and the year group (`py-label`). Create the year group if it is missing; newest year first.
-2. Copy a neighbouring `<li class="pub-item">` and update all of it: `data-blob` (lower-case title, authors, venue and year; the search box reads it), the title link, the authors with the owner as `<b>Vahidinasab, Vahid</b>`, the venue in `<span class="pv">`, the year, and the `pdoi` button (`DOI ↗` for DOIs, `Article ↗` for other links).
-3. Update the counts: the section's `pc-count`, the matching metric tile at the top (Journal papers, Conference, Books, Chapters), the `All (N)` filter button, and the `View all N publications` button in `index.html`.
+The page is one list grouped by year, newest first. Its address is `/publications` (GitHub Pages drops the `.html`), so link to `publications`, not `publications.html`.
+
+1. Find the year section (`<section class="pubyr" id="y2026">`). For a new year, copy a year section, put it first, and add the year to the `.yearjump` links.
+2. Copy a `<li class="pub-item">` of the same type and update all of it: `data-cat` (`journal`, `conference`, `book`, `chapter`, `public`, `white` or `working`), `data-blob` (lower-case title, authors, venue, year and type; the search box reads it), the type label (`<span class="ptype journal">Journal</span>`), the title link, the authors with the owner as `<b>Vahidinasab, Vahid</b>`, the venue in `<span class="pv">`, the year, and the `pdoi` button (`DOI ↗` for DOIs, `Article ↗` for other links). Within a year, items run in type order: journal, conference, book, chapter, public engagement, white paper, working paper.
+3. Update the counts: the year's `pc-count` (`N items`), the type's filter button (`Journal (N)`), the `All (N)` button, the matching metric tile at the top (Journal papers, Conference, Books, Chapters), and the `View all N publications` button in `index.html`.
 4. Run the recount below.
 
 ## Adding an activity (index.html)
@@ -46,15 +48,18 @@ Google Scholar figures live in `index.html` (the `#stats` tiles, where `data-tar
 Recount the publication list:
 
 ```bash
-python3 - <<'PY'
+python3 - <<'END'
 import re
 s = open('publications.html', encoding='utf-8').read()
-total = 0
-for cat, body in re.findall(r'<section class="pubcat" data-cat="([^"]+)">(.*?)</section>', s, re.S):
-    n = len(re.findall(r'<li class="pub-item"', body)); total += n
-    print(cat, 'stated', re.search(r'pc-count">(\d+)', body).group(1), 'actual', n)
-print('total', total, '| All button', re.search(r'All \((\d+)\)', s).group(1))
-PY
+cats = re.findall(r'<li class="pub-item" data-cat="([a-z]+)"', s)
+for c in ['journal', 'conference', 'book', 'chapter', 'public', 'white', 'working']:
+    b = re.search(r'data-f="%s"[^>]*>[^(<]*\((\d+)\)' % c, s)
+    print(c, 'button', b.group(1) if b else '?', 'actual', cats.count(c))
+for y, n, body in re.findall(r'data-year="(\d{4})"[^>]*>.*?pc-count">(\d+) items?</span>.*?<ul class="py-list">(.*?)</ul>', s, re.S):
+    if int(n) != body.count('<li class="pub-item"'):
+        print('year', y, 'stated', n, 'actual', body.count('<li class="pub-item"'))
+print('total', len(cats), '| All button', re.search(r'All \((\d+)\)', s).group(1))
+END
 ```
 
-Then serve the folder (`python3 -m http.server`) and check both pages at desktop and phone widths: the Menu button, search and filters, and print preview. Never commit `.DS_Store` files.
+Then serve the folder (`python3 -m http.server`; locally open `publications.html`, since only GitHub Pages serves `/publications`) and check both pages at desktop and phone widths: the Menu button, search and filters, and print preview. Never commit `.DS_Store` files.
