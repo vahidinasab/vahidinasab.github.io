@@ -103,7 +103,7 @@ ${body}
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <nav aria-label="About this tool"><a href="../">The roadmap</a><a href="../jobs/">Jobs</a><a href="../subjects/">GCSE subjects</a><a href="../teachers.html">For teachers</a><a href="../privacy.html">Privacy</a><a href="../accessibility.html">Accessibility</a></nav>
+    <nav aria-label="About this tool"><a href="../">The roadmap</a><a href="../jobs/">Jobs</a><a href="../subjects/">GCSE subjects</a><a href="../families/">For families</a><a href="../teachers.html">For teachers</a><a href="../privacy.html">Privacy</a><a href="../accessibility.html">Accessibility</a></nav>
     <p>© 2026 <a href="https://www.salford.ac.uk/our-staff/vahid-vahidinasab" target="_blank" rel="noopener">Professor Vahid Vahidinasab</a>, University of Salford. Free to print and share for non-commercial education. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.</p>
   </div>
 </footer>
@@ -349,11 +349,69 @@ ${cta('See where your subjects could take you', 'Answer four quick questions to 
   return { file, html: page({ file, title, desc, image: 'og-image.png', imageAlt: `${TOOL}: an illustration of a family home with solar panels, a heat pump and an electric car on charge`, jsonld: listLd(url, title, desc, 'GCSE subjects', SUBJECTS.map((s) => [s.name + ' GCSE', BASE + 'subjects/' + subjFile(s)])), body }) };
 }
 
+// ---------- The families page ----------
+// For parents and carers: the pay and ways in for every job, and the families text from data/guide.js, on one page.
+const START_FROM_FAMILIES = '../?src=families-page#/q';
+function familiesPage() {
+  const file = 'families/index.html', url = BASE + 'families/';
+  const title = 'For families: GCSE options and clean energy jobs';
+  const desc = `For parents and carers of pupils in Years 7 to 11: the pay and ways in for ${JOBS.length} clean energy jobs, what to ask the school, and what to know about the years after GCSEs.`;
+  // D.parents and D.goodToKnow hold their own links, written in data/guide.js, so they go in as they are.
+  const body = `  <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Roadmap</a> <span aria-hidden="true">/</span> <span aria-current="page">For families</span></nav>
+  <p class="eyebrow">For parents and carers</p>
+  <h1>GCSE options and clean energy jobs</h1>
+  <p class="lead">The pay and ways in for every job in this guide, what to ask the school, and what to know about the years after GCSEs.</p>
+
+  <h2>What to ask the school</h2>
+  <ul class="kv">
+${DATA.parents.map((t) => `    <li>${t}</li>`).join('\n')}
+  </ul>
+
+  <h2>Pay and ways in</h2>
+  <p class="muted small">Pay is for a year, from starting pay to experienced. It is the typical yearly pay on each job's official profile.</p>
+  <ul class="tiles">
+${JOBS.map((j) => `    <li class="card">
+      <h3><a href="../jobs/${jobFile(j)}">${esc(j.name)}</a></h3>
+      <p class="pay-s"><strong>${payText(j)}</strong> a year</p>
+      <ul class="kv">
+${j.routes.map((r) => `        <li><b>${esc(r.k)}:</b> ${esc(r.v)}</li>`).join('\n')}
+      </ul>
+    </li>`).join('\n')}
+  </ul>
+
+  <h2>Good to know</h2>
+  <ul class="kv">
+${DATA.goodToKnow.map((t) => `    <li>${t}</li>`).join('\n')}
+  </ul>
+
+  <h2>Words explained</h2>
+  <dl class="words">
+${WORDS.map((w) => `    <div><dt>${esc(w.t)}</dt><dd>${esc(w.d)}</dd></div>`).join('\n')}
+  </dl>
+
+  <h2>Free official advice</h2>
+  <p>${esc(DATA.adviceIntro)}</p>
+  <ul class="kv">
+${DATA.advice.map((a) => `    <li><b><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a></b> (${esc(a.kind === 'route' ? 'England' : a.where)}): ${esc(a.what)}</li>`).join('\n')}
+  </ul>
+  ${guide('Courses, grades and pay can change.')}
+
+${cta('Build a roadmap together', 'Answer four quick questions together to see the jobs that fit, the key dates and what to do next.', START_FROM_FAMILIES)}`;
+  const jsonld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', '@id': url, url, name: title, description: desc, inLanguage: 'en-GB', isPartOf: { '@id': BASE + '#tool' }, audience: { '@type': 'EducationalAudience', educationalRole: 'parent' }, breadcrumb: { '@id': url + '#breadcrumb' } },
+      crumbsLd(url, [[TOOL, BASE], ['For families', url]])
+    ]
+  };
+  return { file, html: page({ file, title, desc, image: 'og-image.png', imageAlt: `${TOOL}: an illustration of a family home with solar panels, a heat pump and an electric car on charge`, jsonld, body }) };
+}
+
 // ---------- Write everything ----------
-const pages = [jobsIndex(), ...JOBS.map(jobPage), subjectsIndex(), ...SUBJECTS.map(subjectPage)];
+const pages = [jobsIndex(), ...JOBS.map(jobPage), subjectsIndex(), ...SUBJECTS.map(subjectPage), familiesPage()];
 const names = pages.map((p) => p.file);
 if (new Set(names).size !== names.length) throw new Error('Two pages would have the same file name');
-for (const dir of ['jobs', 'subjects']) {
+for (const dir of ['jobs', 'subjects', 'families']) {
   fs.mkdirSync(path.join(ROOT, dir), { recursive: true });
   for (const f of fs.readdirSync(path.join(ROOT, dir))) if (f.endsWith('.html') && !names.includes(dir + '/' + f)) fs.unlinkSync(path.join(ROOT, dir, f));
 }
@@ -421,6 +479,15 @@ if (ha < 0 || hb < ha) throw new Error('index.html has no hero:start and hero:en
 next = next.slice(0, ha) + hero + next.slice(hb + '<!-- hero:end -->'.length);
 if (next !== index) fs.writeFileSync(path.join(ROOT, 'index.html'), next);
 
+// ---------- The version stamp (see js/fresh.js) ----------
+// The page and js/app.js must name the same version, or the first visit after an update will not refresh saved scripts.
+{
+  const pageText = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), appText = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
+  const pageBuild = (pageText.match(/<meta name="sles-build" content="([^"]+)">/) || [])[1];
+  const appBuild = (appText.match(/S\.build = '([^']+)'/) || [])[1];
+  if (!pageBuild || pageBuild !== appBuild) console.warn(`Warning: index.html says version ${pageBuild}, js/app.js says ${appBuild}. Make them the same before publishing.`);
+}
+
 // ---------- The QR code picture (assets/qr.svg) ----------
 // Drawn from D.qr in data/guide.js in the brand colours, with the app's logo (assets/logo.svg) at its centre.
 // The code is error-correction level H, so the logo can cover the middle and it still scans.
@@ -443,4 +510,4 @@ if (next !== index) fs.writeFileSync(path.join(ROOT, 'index.html'), next);
   fs.writeFileSync(path.join(ROOT, 'assets', 'qr.svg'), svg);
 }
 
-console.log(`Wrote ${JOBS.length} job pages, ${SUBJECTS.length} subject pages, 2 index pages, sitemap.xml (${locs.length} addresses) the QR code picture, and the welcome picture and browse lists in index.html.`);
+console.log(`Wrote ${JOBS.length} job pages, ${SUBJECTS.length} subject pages, 2 index pages, the families page, sitemap.xml (${locs.length} addresses) the QR code picture, and the welcome picture and browse lists in index.html.`);

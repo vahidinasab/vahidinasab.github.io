@@ -11,7 +11,8 @@ Plain HTML, CSS and JavaScript. No framework and no build step for the app itsel
 | The home picture: its 9 parts and where each dot sits | `data/home.js` |
 | Everything else: settings, the four questions, key dates, next steps, Near you, Good to know, Words explained, sources, teacher mode, and the "information checked" date | `data/guide.js` |
 | The screens (welcome, questions, roadmap, job, home, Near you, More, teacher mode) | `js/app.js` |
-| Ask a question: answers worked out on the device from the data files | `js/ask.js` |
+| Search or ask: the written answers, worked out on the device from the data files | `js/ask.js` |
+| Keeps the page and its saved scripts in step after an update (see Offline copy) | `js/fresh.js` |
 | The matching rules, saved answers, share links, the email and copied text, the visit counter | `js/core.js` |
 | The two PDFs (loaded only when someone asks for a PDF) | `js/pdf.js` and `vendor/pdf-lib-1.17.1.min.js` |
 | The page frame, the welcome screen and all the styles | `index.html` |
@@ -21,7 +22,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step for the app itsel
 | The home picture: one small file for phones, one large file for tablets and laptops, each in a day and a night version | `images/home-scene-*.jpg` |
 | Offline use and "add to home screen" | `sw.js`, `manifest.webmanifest`, `assets/icon-*.png` |
 | Teacher pack, privacy and accessibility pages | `teachers.html`, `slides.html`, `worksheet.html`, `poster.html`, `privacy.html`, `accessibility.html` |
-| Job and subject pages for search engines (written by a script, see below) | `jobs/`, `subjects/`, `sitemap.xml` |
+| Job and subject pages, and the families page, for search engines (written by a script, see below) | `jobs/`, `subjects/`, `families/`, `sitemap.xml` |
 
 ## Updating a fact
 
@@ -32,7 +33,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step for the app itsel
 node _build/build-pages.mjs
 ```
 
-This rewrites the job pages, the subject pages, `sitemap.xml`, and two parts of `index.html`: the "join the dots" picture at the top of the welcome screen (the example roadmap drawn as lines) and the "Browse every job and subject" list. All of it is copied from the data files. It needs Node 18 or later and nothing else. Do not edit the pages in `jobs/` or `subjects/` by hand: the next run overwrites them.
+This rewrites the job pages, the subject pages, the families page, `sitemap.xml`, and two parts of `index.html`: the "join the dots" picture at the top of the welcome screen (the example roadmap drawn as lines) and the "Browse every job and subject" list. All of it is copied from the data files. It needs Node 18 or later and nothing else. Do not edit the pages in `jobs/` or `subjects/` by hand: the next run overwrites them.
 
 3. Commit the data file together with the pages the script rewrote.
 
@@ -65,11 +66,13 @@ PY
 
 "Email it" shows a designed email: the banner, the four jobs, next steps, key dates, and links to the tool, the author's page and the University. A link can only carry plain words into an email, so the person copies the designed email and pastes it into a new message. The plain version still opens ready to send if they skip that step. Both are built from the same data, in `js/app.js` (`emailHtml`) and `js/core.js` (`emailBody`).
 
-## Search and Ask a question
+## Search or ask
 
-Search reads the data files, so new jobs, topics and words are found without any extra step.
+One screen, opened from the magnifier in the top bar, the "Got a question?" box on the welcome screen, the roadmap and More. Typing shows the pages that match; pressing Ask (or Enter) adds a short written answer above them. Old `#/ask` links open the same screen.
 
-Ask a question (`js/ask.js`) also reads only the data files, on the device. It recognises the common kinds of question (pay, ways in, GCSE topics, words, parts of the home, next steps, dates, local help, "jobs that fit me") and copies its facts from the data, so a change to the data changes its answers too. Nothing typed is saved or sent. When it does not understand, it says so and points to the closest pages and to a careers adviser. A question that suggests a pupil is upset or unsafe gets a short, kind reply pointing to a trusted adult and Childline.
+Search reads the data files, so new jobs, topics and words are found without any extra step. Small words such as "how" and "do" are left out, so a typed question still finds pages.
+
+The answers (`js/ask.js`) also reads only the data files, on the device. It recognises the common kinds of question (pay, ways in, GCSE topics, words, parts of the home, next steps, dates, local help, "jobs that fit me") and copies its facts from the data, so a change to the data changes its answers too. Nothing typed is saved or sent. When it does not understand, it says so and points to the closest pages and to a careers adviser. A question that suggests a pupil is upset or unsafe gets a short, kind reply pointing to a trusted adult and Childline.
 
 ## Things to keep as they are
 
@@ -80,7 +83,14 @@ Ask a question (`js/ask.js`) also reads only the data files, on the device. It r
 
 ## Offline copy
 
-`sw.js` saves the tool on the device the first time it opens. A page is fetched fresh whenever there is a connection, and the other files refresh in the background once per visit, so a change you publish appears by the next visit. There is no version number to bump.
+`sw.js` saves the tool on the device the first time it opens. A page is fetched fresh whenever there is a connection, and the other files refresh in the background once per visit.
+
+On the first visit after an update, the fresh page can meet last version's saved scripts. `js/fresh.js` spots this and, when there is a connection, fetches the scripts again and reloads the page once. It compares two version stamps, which must match:
+
+- `S.build` near the top of `js/app.js`
+- `<meta name="sles-build">` near the top of `index.html`
+
+**When you publish a change to any file in `data/` or `js/`, set both to the same new value (today's date, for example `2026-12-15`).** `node _build/build-pages.mjs` warns if they differ.
 
 The PDF maker, the teacher pack and the job and subject pages are saved a little later, one file at a time, so that saving them never slows down what the person is looking at.
 

@@ -129,8 +129,6 @@
       if (I.pay) out.blocks.push(p(payLine(j) + ' This is the typical yearly pay on the official job profile.'));
       if (I.route) {
         out.blocks.push(p('Ways to become ' + art(j.name) + ':'), list(j.routes.map(function (x) { return x.k + ': ' + x.v; })));
-        var w = C.wordsIn(C.routeText(j)).slice(0, 3);
-        if (w.length) out.blocks.push(p('What the words mean:'), list(w.map(function (x) { return x.t + ': ' + x.d; })));
       }
       if (I.topics || subjects.length) {
         var ts = topicsOfJob(j, subjects[0]);
@@ -144,6 +142,8 @@
         if (!I.pay) out.blocks.push(p('Pay: ' + C.payText(j) + '.'));
       }
       out.links = jobLinks(j);
+      // Ways in use words such as apprenticeship and T Level. Their meanings are one tap away, to keep the answer short.
+      if (I.route && C.wordsIn(C.routeText(j)).length) out.links.push({ href: '#/words', label: 'What do these words mean?' });
       out.chips = ['How do I become ' + art(j.name) + '?', 'Which GCSE topics does ' + art(j.name) + ' use?', 'What does ' + art(j.name) + ' earn?']
         .filter(function (c) { return !(I.route && /become/.test(c)) && !((I.topics || subjects.length) && /topics/.test(c)) && !(I.pay && /earn/.test(c)); }).slice(0, 2);
       out.blocks.push(note(CHECK));
