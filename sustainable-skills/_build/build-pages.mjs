@@ -104,7 +104,7 @@ ${body}
 <footer class="foot">
   <div class="wrap foot-in">
     <nav aria-label="About this tool"><a href="../">The roadmap</a><a href="../jobs/">Jobs</a><a href="../subjects/">GCSE subjects</a><a href="../teachers.html">For teachers</a><a href="../privacy.html">Privacy</a><a href="../accessibility.html">Accessibility</a></nav>
-    <p>© 2026 <a href="https://www.salford.ac.uk/our-staff/vahid-vahidinasab" target="_blank" rel="noopener">Professor Vahid Vahidinasab</a>, University of Salford. Free to print and share for non-commercial education.</p>
+    <p>© 2026 <a href="https://www.salford.ac.uk/our-staff/vahid-vahidinasab" target="_blank" rel="noopener">Professor Vahid Vahidinasab</a>, University of Salford. Free to print and share for non-commercial education. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.</p>
   </div>
 </footer>
 ${share ? SHARE_SCRIPT : ''}</body>
@@ -152,8 +152,9 @@ function jobPage(j) {
   const words = WORDS.filter((w) => w.m.test(j.routes.map((r) => r.k + ': ' + r.v).join(' | ')));
   // Around the home: the parts this job works on, grouped by what the job does there.
   const home = [];
-  PARTS.forEach((p) => p.who.forEach(([label, ids]) => {
+  PARTS.forEach((p) => p.who.forEach(([who, ids]) => {
     if (!ids.includes(j.id)) return;
+    const label = (DATA.partDoes && DATA.partDoes[who]) || who;
     let g = home.find((x) => x.label === label);
     if (!g) home.push(g = { label, parts: [] });
     g.parts.push(p.name);

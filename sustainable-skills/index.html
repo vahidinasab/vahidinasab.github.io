@@ -234,6 +234,7 @@ button,input,textarea{font:inherit;color:inherit}
 .stat{display:grid;grid-template-columns:auto 1fr;gap:.75rem;align-items:center;padding:.9rem 1rem;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--line);border-left:6px solid var(--accent);color:var(--text);font-size:.875rem}
 .stat b{font-family:var(--display);font-size:1.6rem;color:var(--ink)}
 .browse{border:1.5px solid var(--line);border-radius:var(--r-s);background:var(--surface)}
+.w-foot{margin-top:2rem;padding-top:.75rem;border-top:1px solid var(--line)} .w-foot p{margin:0} .w-foot .small{margin-top:.25rem;max-width:60rem}
 .browse summary{display:flex;align-items:center;min-height:3rem;padding:0 1rem;font-weight:700;color:var(--ink);cursor:pointer}
 .browse ul{list-style:none;margin:0;padding:0 1rem 1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:.1rem 1.25rem}
 .browse li a{display:inline-flex;align-items:center;min-height:2.75rem}
@@ -630,6 +631,10 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
             </ul>
           </details>
 <!-- browse:end -->
+          <footer class="w-foot">
+            <p class="links"><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility</a></p>
+            <p class="small muted">© 2026 <a href="https://www.salford.ac.uk/our-staff/vahid-vahidinasab" target="_blank" rel="noopener">Professor Vahid Vahidinasab</a>, University of Salford. Free to print and share for non-commercial education. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.</p>
+          </footer>
         </div>
       </section>
       <div class="view" id="view" hidden></div>
