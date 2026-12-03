@@ -63,6 +63,8 @@ var refreshed = {};   // each saved file is refreshed once each time this worker
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.indexOf(SCOPE) !== 0) return;
+  // The intro video, its captions and poster are never saved for offline use: the browser fetches them as usual.
+  if (url.pathname.indexOf(SCOPE + 'assets/video/') === 0) return;
   if (req.mode === 'navigate') {
     // Pages: the network first, the saved copy if there is no connection (or it takes more than four seconds).
     e.respondWith(caches.open(CACHE).then(function (c) {

@@ -148,3 +148,4 @@ a.tag:hover{border-color:var(--ink);color:var(--ink)}
 @media print{
   .crumbs,.cta,.share-row{display:none}
 }
+.page video{display:block;width:100%;max-width:46em;height:auto;aspect-ratio:16/9;border-radius:14px;background:#000;margin-top:12px}
