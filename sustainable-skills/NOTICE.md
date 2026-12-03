@@ -1,16 +1,19 @@
 # Sustainable Local Energy Skills Roadmap: copyright and reuse
 
-© 2026 Professor Vahid Vahidinasab, University of Salford.
+© 2026 Professor Vahid Vahidinasab. All rights reserved.
 
 ## What you may do
 
-Schools, teachers, careers advisers, pupils and families may print, copy and share this tool, the roadmaps and PDFs it makes, and its teaching resources (the teacher notes, slides, worksheet and poster) for non-commercial education, as long as they keep this copyright notice.
+Pupils, families, teachers, schools and careers advisers may use, print, copy and share this tool, the roadmaps and PDFs it makes, and its teaching resources (the teacher notes, slides, worksheet and poster) for education, free of charge, as long as they keep this copyright notice.
+
+## What you may not do
+
+Any commercial use, such as selling the tool or its resources, or using them in a paid product or service, is not allowed without the copyright holder's written permission. To ask, contact the author through https://vahidinasab.github.io/.
 
 All other rights in the tool, including its code, text, illustrations, job and curriculum data and teaching resources, are reserved.
 
 ## Code and third-party parts
 
-- The repository's `LICENSE` file (Apache License 2.0) covers only the code of the profile pages, as the repository's README explains. It does not apply to this tool.
 - Fonts in `fonts/` (Archivo and IBM Plex Sans) are used under the SIL Open Font License 1.1. Their licence files are in the same folder.
 - `vendor/pdf-lib-1.17.1.min.js` is pdf-lib, used under the MIT licence (`vendor/LICENSE-pdf-lib.md`).
 - Curriculum quotations come from the Department for Education's GCSE subject content, and job information comes from the official careers website for England. These are Crown copyright and are reused under the Open Government Licence v3.0.
