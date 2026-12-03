@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-03';
+  S.build = '2026-12-03.2';
   var TOOL = 'Sustainable Local Energy Skills Roadmap';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -458,7 +458,7 @@
         '<h2>The intro video</h2><p><a href="#/intro">Watch the 1-minute intro</a>. Narration: AI voice. Music: Clipchamp stock library.</p>' +
         '<section class="reach" id="reach" hidden><h2>Reach so far</h2><p class="muted" id="reach-since"></p><p class="reach-n"><b id="st-visit">0</b> <span id="st-visit-label">visits</span></p></section>' +
         '<h2>Sources</h2>' + sources() +
-        '<p class="small copyright">© 2026 <a href="' + C.PROFILE_URL + '" target="_blank" rel="noopener">Professor Vahid Vahidinasab</a>, University of Salford. All rights reserved. Schools, teachers and families may print, copy and share this tool, its PDFs and teaching resources for non-commercial education. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.</p><p class="links"><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility statement</a><a href="https://vahidinasab.github.io/">vahidinasab.github.io</a></p>', '#/more', '', 'more');
+        '<p class="small copyright">© 2026 <a href="' + C.PROFILE_URL + '" target="_blank" rel="noopener">Professor Vahid Vahidinasab</a>. All rights reserved. Pupils, families, teachers and schools may use, print and share this tool, its PDFs and teaching resources for education, but not for any commercial use. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.</p><p class="links"><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility statement</a><a href="https://vahidinasab.github.io/">vahidinasab.github.io</a></p>', '#/more', '', 'more');
     },
     teacher: function () {
       var t = D.teacher;
