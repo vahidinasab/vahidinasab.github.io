@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-11-30.2';
+  S.build = '2026-12-03';
   var TOOL = 'Sustainable Local Energy Skills Roadmap';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -143,7 +143,7 @@
     D.parts.forEach(function (x) { add('The home', x.name, x.what + ' ' + (x.short || ''), { href: '#/home/' + x.id, sub: 'A part of the home picture' }); });
     D.words.forEach(function (w) { add('Words explained', w.t, '', { sub: w.d }); });
     [['Your timeline', 'key dates options deadlines when', '#/dates', 'Key dates for your year group'], ['What to do next', 'steps parents carers', '#/next', 'Steps for this school year'], ['Near you', 'local area colleges greater manchester scotland wales northern ireland england', '#/near', 'Courses and help where you live'],
-      ['Good to know', 'education until 18 new courses v levels vocational', '#/gtk', 'Staying in education until 18, and new courses'], ['Official careers advice', 'careers adviser help advice', '#/advice', 'Free services in each UK nation'], ['Teacher mode', 'classroom activity lesson slides worksheet poster teachers', '#/teacher', 'Run the 20-minute activity'],
+      ['Good to know', 'education until 18 new courses v levels vocational', '#/gtk', 'Staying in education until 18, and new courses'], ['Official careers advice', 'careers adviser help advice', '#/advice', 'Free services in each UK nation'], ['Teacher mode', 'classroom activity lesson slides worksheet poster teachers', '#/teacher', 'Run the 20-minute activity'], ['Watch the 1-minute intro', 'video intro introduction film watch', '#/intro', 'A short video about the tool, with captions'],
       ['For families', 'parents carers pay ways in', '#/families', 'Pay, ways in and what to ask the school'], ['A page for families', 'parents carers options year 9 print share pay ways in', 'families/', 'Pay and ways in for every job, to read or print'], ['All the jobs', 'jobs list pay compare', '#/jobs', 'Every job, with pay'], ['Share this tool', 'qr code link', '#/share', 'QR code and link'], ['About this guide and sources', 'sources research article', '#/about', ''],
       ['Privacy', 'privacy data cookies', 'privacy.html', ''], ['Accessibility statement', 'accessibility', 'accessibility.html', '']].forEach(function (s) { add('Screens', s[0], s[1], { href: s[2], sub: s[3] }); });
     return (searchItems = items);
@@ -414,6 +414,12 @@
       }).join('') + '</div>');
     },
     gtk: function () { return page('Good to know', '<ul class="ticks">' + D.goodToKnow.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'); },
+    intro: function () {
+      return { t: 'The 1-minute intro', tab: '', back: '#/', html: '<div class="pad flow"><p class="kicker">Clean Energy Skills</p><h1 tabindex="-1">Watch the 1-minute intro</h1>' +
+        '<video class="intro-video" controls preload="none" playsinline width="1280" height="720" poster="assets/video/clean-energy-skills-intro-poster.jpg" aria-describedby="intro-desc"><source src="assets/video/clean-energy-skills-intro-web.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="assets/video/clean-energy-skills-intro.en.vtt" default><p>Your browser cannot play this video. <a href="assets/video/clean-energy-skills-intro-web.mp4">Download the video (MP4, 2.3 MB)</a>.</p></video>' +
+        '<p class="small muted" id="intro-desc">A one-minute video with narration and English captions. It opens with the Clean Energy Skills logo and the figure of 860,000 clean energy jobs expected in the UK by 2030. Phone screen recordings then show the four quick questions, a personal roadmap, a job explained, Search or ask, and the home picture. It ends with the free classroom activity and PDFs, and a QR code that opens the tool.</p>' +
+        '<div class="stack"><a class="btn btn-block" href="#/q/1">Build my roadmap</a><a class="btn btn-line btn-block" href="#/roadmap" data-act="example">See an example</a></div></div>' };
+    },
     words: function () { return page('Words explained', '<p class="muted small">What the words in this roadmap mean.</p>' + wordsHtml(D.words)); },
     advice: function () { return page('Talk your choices through with an adviser', '<p>' + esc(D.adviceIntro) + '</p>' + adviceCards(), '#/more', 'Official careers advice', 'more'); },
     search: function () {
@@ -449,6 +455,7 @@
         (C.statsOn() ? '<p>This page counts visits and how the tool is used, anonymously and without cookies. It keeps only totals, by country, by UK region and by where a link was shared, never your answers.</p>' : '') +
         '<p>Spotted a mistake or have an idea? ' + fb + '</p><p>Teaching with this tool? The <a href="teachers.html">teacher pack</a> has a 20-minute activity, classroom slides, a pupil worksheet and a QR poster.</p>' +
         (research ? '<h2>The research behind it</h2><ul class="plain">' + research + '</ul>' : '') +
+        '<h2>The intro video</h2><p><a href="#/intro">Watch the 1-minute intro</a>. Narration: AI voice. Music: Clipchamp stock library.</p>' +
         '<section class="reach" id="reach" hidden><h2>Reach so far</h2><p class="muted" id="reach-since"></p><p class="reach-n"><b id="st-visit">0</b> <span id="st-visit-label">visits</span></p></section>' +
         '<h2>Sources</h2>' + sources() +
         '<p class="small copyright">© 2026 <a href="' + C.PROFILE_URL + '" target="_blank" rel="noopener">Professor Vahid Vahidinasab</a>, University of Salford. All rights reserved. Schools, teachers and families may print, copy and share this tool, its PDFs and teaching resources for non-commercial education. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.</p><p class="links"><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility statement</a><a href="https://vahidinasab.github.io/">vahidinasab.github.io</a></p>', '#/more', '', 'more');
