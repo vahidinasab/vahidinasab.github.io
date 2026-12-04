@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-04.2';
+  S.build = '2026-12-04.3';
   var TOOL = 'Clean Energy Skills';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -784,6 +784,13 @@
       }, 1000);
     }
   };
+  // A PDF (such as the user guide) opens in its own tab, so the app stays open behind it.
+  // On a phone, and in the installed app, closing the PDF then brings you straight back.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href$=".pdf"]') : null;
+    if (!a || a.hasAttribute('download')) return;
+    a.target = '_blank'; a.rel = 'noopener';
+  }, true);
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-act],[data-part],[data-send],[data-dm]') : null;
     if (!t) return;
