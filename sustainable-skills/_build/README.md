@@ -1,4 +1,4 @@
-# Sustainable Local Energy Skills Roadmap: how it is put together
+# Clean Energy Skills: how it is put together
 
 Plain HTML, CSS and JavaScript. No framework and no build step for the app itself: GitHub Pages serves the files as they are. GitHub Pages does not publish this `_build` folder.
 
@@ -22,7 +22,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step for the app itsel
 | The banner at the top of the designed email | `assets/email-banner.png` |
 | The user guide, a 19-page PDF linked from the teacher page and About (not saved for offline use) | `assets/guide/` |
 | The 1-minute intro video, its English captions and poster (never saved for offline use: `sw.js` leaves this folder alone) | `assets/video/` |
-| The picture shown when the tool's link is shared (1200 x 630), from `_build/og-image.html` (see "The sharing picture" below) | `og-image-2026-11.png`, and `og-image.png` for old links |
+| The picture shown when the tool's link is shared (1200 x 630), from `_build/og-image.html` (see "The sharing picture" below) | `og-image-2026-12.png`, and `og-image.png` for old links |
 | The home picture: one small file for phones, one large file for tablets and laptops, each in a day and a night version | `images/home-scene-*.jpg` |
 | Offline use and "add to home screen" | `sw.js`, `manifest.webmanifest`, `assets/icon-*.png` |
 | Teacher pack, privacy and accessibility pages | `teachers.html`, `slides.html`, `worksheet.html`, `poster.html`, `privacy.html`, `accessibility.html` |
@@ -70,7 +70,7 @@ PY
 
 ## The sharing picture
 
-Social media sites show a picture when someone shares the tool's link. To remake it, open `_build/og-image.html` in Chrome at 1200 x 630 and take a screenshot. Save it under a new file name (for example `og-image-2027-03.png`), because LinkedIn, WhatsApp and others keep the picture they saved for an address for days. Then change `OG_IMAGE` near the top of `_build/build-pages.mjs` and the `og:image` lines in `index.html`, `teachers.html`, `slides.html`, `worksheet.html`, `poster.html`, `privacy.html` and `accessibility.html`, and run `node _build/build-pages.mjs`. Copy the new picture over `og-image.png` too, for old links.
+Social media sites show a picture when someone shares the tool's link. To remake it, open `_build/og-image.html` in Chrome at 1200 x 630 and take a screenshot. Save it under a new file name (for example `og-image-2027-03.png`; the current one is `og-image-2026-12.png`), because LinkedIn, WhatsApp and others keep the picture they saved for an address for days. Then change `OG_IMAGE` near the top of `_build/build-pages.mjs` and the `og:image` lines in `index.html`, `teachers.html`, `slides.html`, `worksheet.html`, `poster.html`, `privacy.html` and `accessibility.html`, and run `node _build/build-pages.mjs`. Copy the new picture over `og-image.png` too, for old links.
 
 ## The designed email
 

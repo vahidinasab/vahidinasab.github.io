@@ -13,13 +13,13 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'https://vahidinasab.github.io/sustainable-skills/';
-const TOOL = 'Sustainable Local Energy Skills Roadmap';
+const TOOL = 'Clean Energy Skills';
 const TODAY = process.env.BUILD_DATE || new Date().toISOString().slice(0, 10);
 // Where a visit to the roadmap came from is counted through ?src= (see track() in index.html).
 const START_FROM_JOB = '../?src=job-page#/q';
 // The sharing picture (source _build/og-image.html). Each new version gets a new file name, so social media sites fetch it
 // again instead of showing the copy they saved: see _build/README.md.
-const OG_IMAGE = 'og-image-2026-11.png';
+const OG_IMAGE = 'og-image-2026-12.png';
 // What the sharing picture shows, for people who cannot see it.
 const OG_ALT = 'Clean Energy Skills, from the University of Salford: join the dots from your GCSEs to clean energy jobs. Lines join four GCSE subjects to four clean energy jobs.';
 const START_FROM_SUBJECT = '../?src=subject-page#/q';
@@ -382,6 +382,7 @@ function familiesPage() {
   <p class="eyebrow">For parents and carers</p>
   <h1>GCSE options and clean energy jobs</h1>
   <p class="lead">The pay and ways in for every job in this guide, what to ask the school, and what to know about the years after GCSEs.</p>
+  <p>For a short overview of the tool to read together, <a href="../assets/guide/clean-energy-skills-user-guide.pdf">download the user guide</a> (PDF, 19 pages, 2.4 MB).</p>
 
   <h2>What to ask the school</h2>
   <ul class="kv">

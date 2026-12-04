@@ -5,8 +5,8 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-04';
-  var TOOL = 'Sustainable Local Energy Skills Roadmap';
+  S.build = '2026-12-04.2';
+  var TOOL = 'Clean Energy Skills';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -106,7 +106,7 @@
       (a.links && a.links.length ? '<div class="tags msg-links">' + a.links.map(chatLink).join('') + '</div>' : '') + chatChips(a.chips) + '</div></div>';
   }
   function answerHtml() {
-    if (!ui.ans) return '<div class="ask-try"><p class="small muted">Or try one of these:</p>' + chatChips(S.ask.examples) + '</div>';
+    if (!ui.ans) return '<div class="ask-try"><p class="small muted">Or try one of these:</p>' + chatChips(S.ask.examples) + '<p class="small muted">New here? <a href="#/intro">Watch the 1-minute intro</a> or <a href="assets/guide/clean-energy-skills-user-guide.pdf">read the user guide</a> (PDF, 2.4 MB).</p></div>';
     return '<div class="chat"><div class="msg me"><p><span class="vh">You asked: </span>' + esc(ui.ans.q) + '</p></div>' + botHtml(ui.ans.a) + '</div>';
   }
   function showResults() {
@@ -358,7 +358,7 @@
       var g = now(), ex = g.view === 'example', sh = g.view === 'shared', has = C.hasAnswers(g.mine), top = g.top;
       fam = fam === true;
       var rest = C.rankJobs().length - top.length, items = C.timelineItems(), nextDate = items[1] || items[0];
-      var head = '<p class="kicker">' + (ex ? 'Example' : sh ? 'Shared with you' : 'Your roadmap') + '</p><h1 tabindex="-1">' + (ex ? 'Example roadmap' : sh ? 'A roadmap shared with you' : 'Your local energy skills roadmap') + '</h1>';
+      var head = '<p class="kicker">' + (ex ? 'Example' : sh ? 'Shared with you' : 'Your roadmap') + '</p><h1 tabindex="-1">' + (ex ? 'Example roadmap' : sh ? 'A roadmap shared with you' : 'Your clean energy skills roadmap') + '</h1>';
       if (ex || sh) {
         head += (sh ? '<p class="sum">' + esc(C.summaryText()) + '</p>' : '') + '<div class="note"><p><strong>' + (sh ? 'Someone shared this roadmap with you.' : 'This is an example.') + '</strong> ' + (sh ? 'It was built from their answers, not yours.' : esc(C.EXAMPLE_WHO)) + (has ? ' Your own answers are still saved.' : ' Answer the four questions to see your own.') + '</p><div class="btn-row">' +
           (has ? '<button type="button" class="btn" data-act="mine">Back to my roadmap</button>' : '<a class="btn" href="#/q/1">Start my own roadmap</a>') + (sh ? '<button type="button" class="btn btn-line" data-act="useshared">' + (has ? 'Replace my answers with these' : 'Use these answers as mine') + '</button>' : '') + '</div></div>';
@@ -435,7 +435,7 @@
     },
     more: function () {
       var c = themeChoice();
-      return { t: 'More', tab: 'more', html: '<div class="pad flow"><h1 tabindex="-1">More</h1><div class="rows">' + row('search', 'Search or ask', 'Find pages, or ask about the jobs, pay and ways in', '#/search') +row('board', 'Teacher mode', 'Run the 20-minute activity', '#/teacher') + row('family', 'For families', 'Pay, ways in and what to ask the school', '#/families') + row('people', 'Official careers advice', 'Free services in each UK nation', '#/advice') + '</div>' +
+      return { t: 'More', tab: 'more', html: '<div class="pad flow"><h1 tabindex="-1">More</h1><div class="rows">' + row('search', 'Search or ask', 'Find pages, or ask about the jobs, pay and ways in', '#/search') +row('board', 'Teacher mode', 'Run the 20-minute activity', '#/teacher') + row('book', 'User guide', 'A short guide to the tool. PDF, 19 pages, 2.4 MB', 'assets/guide/clean-energy-skills-user-guide.pdf') + row('family', 'For families', 'Pay, ways in and what to ask the school', '#/families') + row('people', 'Official careers advice', 'Free services in each UK nation', '#/advice') + '</div>' +
         '<div class="rows">' + row('qr', 'Share this tool', 'QR code and link', '#/share') + '<button type="button" class="row" id="install-row" data-act="install"' + (canInstall() ? '' : ' hidden') + '><span class="row-ic">' + ic('down') + '</span><span class="row-t"><b>Add to your home screen</b><span>Opens like an app, and works offline</span></span></button><button type="button" class="row" data-act="reset"><span class="row-ic">' + ic('close') + '</span><span class="row-t"><b>Start again</b><span>Clears your answers from this device</span></span></button></div>' +
         '<p class="status" id="more-status" role="status"></p>' +
         '<h2 id="theme-h">Appearance</h2><div class="choices three" role="radiogroup" aria-labelledby="theme-h">' + ['system', 'light', 'dark'].map(function (v) { return '<label class="choice"><input type="radio" name="theme" value="' + v + '"' + (c === v ? ' checked' : '') + '><span class="c-body">' + ic(v === 'light' ? 'sun' : v === 'dark' ? 'moon' : 'auto') + THEME_NAMES[v] + '</span></label>'; }).join('') + '</div>' +
@@ -463,9 +463,9 @@
     },
     teacher: function () {
       var t = D.teacher;
-      return { t: 'Teacher mode', tab: 'more', back: '#/more', html: '<div class="pad flow"><p class="kicker">For teachers and careers leaders</p><h1 tabindex="-1">Teaching with the energy skills roadmap</h1><p class="lead">' + esc(t.lead) + '</p>' +
+      return { t: 'Teacher mode', tab: 'more', back: '#/more', html: '<div class="pad flow"><p class="kicker">For teachers and careers leaders</p><h1 tabindex="-1">Teaching with Clean Energy Skills</h1><p class="lead">' + esc(t.lead) + '</p>' +
         '<section class="card"><h2>A 20-minute activity</h2><p class="small">' + esc(t.outcome) + '</p><ol class="steps">' + t.steps.map(function (s) { return '<li><span class="mins">' + s.mins + ' min</span><b>' + esc(s.title) + '</b></li>'; }).join('') + '</ol><a class="btn btn-block" href="#/run/1">' + ic('play') + 'Start the activity</a></section>' +
-        '<div class="tools"><a class="tool" href="#/qr">' + ic('qr') + '<b>Show the QR code</b></a><a class="tool" href="slides.html">' + ic('board') + '<b>Classroom slides</b></a><a class="tool" href="worksheet.html">' + ic('book') + '<b>Pupil worksheet</b></a><a class="tool" href="poster.html">' + ic('qr') + '<b>QR code poster</b></a></div>' +
+        '<div class="tools"><a class="tool" href="#/qr">' + ic('qr') + '<b>Show the QR code</b></a><a class="tool" href="slides.html">' + ic('board') + '<b>Classroom slides</b></a><a class="tool" href="worksheet.html">' + ic('book') + '<b>Pupil worksheet</b></a><a class="tool" href="poster.html">' + ic('qr') + '<b>QR code poster</b></a><a class="tool tool-wide" href="assets/guide/clean-energy-skills-user-guide.pdf">' + ic('book') + '<b>User guide</b><span class="small muted">A short guide to the tool. PDF, 19 pages, 2.4 MB</span></a></div>' +
         '<p class="small">The full PDF, with every GCSE topic and what the course says, is under Save or share on a roadmap. <a href="teachers.html">Teacher notes, to read or print</a></p>' +
         '<h2>Before the lesson</h2><ul class="ticks">' + t.before.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><h2>Adapting it</h2><ul class="ticks">' + t.adapt.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' };
     },
@@ -627,15 +627,15 @@
     var advice = esc(C.ADVISORY).replace(/https:\/\/[^\s<]+/, function (u) { return A(u, C.shortUrl(u)); });
     return TABLE + 'width="100%" style="background:#EEF1F3"><tr><td align="center" style="padding:16px 8px">' +
       TABLE + 'width="600" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:12px;overflow:hidden">' +
-      '<tr><td><a href="' + esc(tool) + '"><img src="' + esc(base) + 'assets/email-banner.png" width="600" alt="Sustainable Local Energy Skills Roadmap, University of Salford. Join the dots from your GCSEs to clean energy jobs." style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>' +
+      '<tr><td><a href="' + esc(tool) + '"><img src="' + esc(base) + 'assets/email-banner.png" width="600" alt="Clean Energy Skills, University of Salford. Join the dots from your GCSEs to clean energy jobs." style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>' +
       '<tr><td style="padding:22px 24px 10px">' +
       '<h2 style="margin:0 0 8px;' + FONT + 'font-size:24px;line-height:1.2;font-weight:bold;letter-spacing:0;color:' + NAVY + '">' + esc(C.EMAIL_SUBJECT) + '</h2>' + P(esc(C.summaryText())) +
       H('Jobs that fit me') + jobs + next + (dates.length ? H('Key dates') + list(dates) : '') +
       TABLE + 'style="margin:18px 0 14px"><tr><td style="background:' + RED + ';border-radius:8px"><a href="' + esc(C.roadmapLink(st)) + '" style="display:inline-block;padding:13px 22px;' + FONT + 'font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none">Build or update this roadmap online</a></td></tr></table>' +
       P(advice, 'font-size:13px;color:' + MUTED + ';') + '</td></tr>' +
       '<tr><td style="padding:16px 24px 20px;background:#F6F3EC;border-top:3px solid ' + RED + '">' + TABLE + 'width="100%"><tr>' +
-      '<td width="64" valign="middle"><a href="' + esc(tool) + '"><img src="' + esc(base) + 'assets/icon-192.png" width="56" height="56" alt="Sustainable Local Energy Skills Roadmap" style="display:block;width:56px;height:56px;border:0"></a></td>' +
-      '<td valign="middle" style="padding-left:14px">' + P('From the ' + A(tool, 'Sustainable Local Energy Skills Roadmap') + ' by ' + A(C.PROFILE_URL, 'Professor Vahid Vahidinasab') + ', ' + A(UOS, 'University of Salford') + '. Information checked ' + esc(D.checked) + '.', 'margin:0;font-size:13px;') + '</td>' +
+      '<td width="64" valign="middle"><a href="' + esc(tool) + '"><img src="' + esc(base) + 'assets/icon-192.png" width="56" height="56" alt="Clean Energy Skills" style="display:block;width:56px;height:56px;border:0"></a></td>' +
+      '<td valign="middle" style="padding-left:14px">' + P('From ' + A(tool, 'Clean Energy Skills') + ' by ' + A(C.PROFILE_URL, 'Professor Vahid Vahidinasab') + ', ' + A(UOS, 'University of Salford') + '. Information checked ' + esc(D.checked) + '.', 'margin:0;font-size:13px;') + '</td>' +
       '</tr></table></td></tr></table></td></tr></table>';
   }
   // Copies the preview as formatted text in the same tap (this way works without waiting, so a new message can open at once).
@@ -761,7 +761,7 @@
     },
     share: function () {
       var link = C.roadmapLink(now().mine); closeEmail(); hideFallback(); setStatus('');
-      shareLink({ title: 'My local energy skills roadmap', text: 'My local energy skills roadmap', url: link }, function () { setStatus('Link copied. Anyone who opens it sees this roadmap, with your four answers.'); }, function () { showFallback(link, 'Select the link in the box below and copy it.'); });
+      shareLink({ title: 'My clean energy skills roadmap', text: 'My clean energy skills roadmap', url: link }, function () { setStatus('Link copied. Anyone who opens it sees this roadmap, with your four answers.'); }, function () { showFallback(link, 'Select the link in the box below and copy it.'); });
     },
     sharetool: function () { shareLink({ title: TOOL, text: 'Join the dots from your GCSEs to clean energy jobs', url: D.config.toolUrl + '?src=share' }, function () { setStatus('Link copied.', 'share-status'); }, function () { setStatus(D.config.toolUrl, 'share-status'); }); },
     copylink: function () { copyText(D.config.toolUrl, function () { setStatus('Link copied.', 'share-status'); C.track('share'); }, function () { setStatus(D.config.toolUrl, 'share-status'); }); },

@@ -50,7 +50,7 @@
           page = doc.addPage([W, H]);
           pages.push(page);
           y = pages.length === 1 ? 46 : 54;
-          if (pages.length > 1) page.drawText(safe('My local energy skills roadmap · ' + summaryText().split(' · ')[0]), { x: M, y: H - 32, size: 7.5, font: F.reg, color: C.muted });
+          if (pages.length > 1) page.drawText(safe('My clean energy skills roadmap · ' + summaryText().split(' · ')[0]), { x: M, y: H - 32, size: 7.5, font: F.reg, color: C.muted });
         }
         function ensure(h) { if (y + h > LIMIT) newPage(); }
         function shape(path, x, top, fill, border, scale) {
@@ -232,7 +232,7 @@
             slash(M, y, 6, 16, C.amber);
             slash(M + 11, y, 6, 16, C.amber);
             y += 26;
-            para([{ t: 'My local energy skills roadmap', f: F.bold, c: C.ink }], { size: 20, lh: 1.2, after: 3, width: CW - 100 });
+            para([{ t: 'My clean energy skills roadmap', f: F.bold, c: C.ink }], { size: 20, lh: 1.2, after: 3, width: CW - 100 });
             para(summaryText().split(' · ').join(DOT), { size: 10, after: 4 });
             para([{ t: 'Made on ' + today + '. To change your answers or see more, open' }, { t: shortUrl(CONFIG.toolUrl), u: CONFIG.toolUrl }], { size: 8.5, color: C.muted, after: 8 });
 
@@ -309,7 +309,7 @@
             y = top + PAD + QR + 5;
             draw([row('Scan to open it online', { size: 7.5, color: C.muted, width: QR + 4 })], qx);
             y = top + bh + 8;
-            para([{ t: 'Made with the Sustainable Local Energy Skills Roadmap by Professor Vahid Vahidinasab, University of Salford. A guide, not personal careers advice. The full version, with every GCSE topic, is on the website.' }].concat(CONFIG.articleUrl ? [{ t: 'The article behind this tool is in' }, { t: 'The Conversation', u: CONFIG.articleUrl }] : []), { size: 7.5, color: C.muted });
+            para([{ t: 'Made with Clean Energy Skills by Professor Vahid Vahidinasab, University of Salford. A guide, not personal careers advice. The full version, with every GCSE topic, is on the website.' }].concat(CONFIG.articleUrl ? [{ t: 'The article behind this tool is in' }, { t: 'The Conversation', u: CONFIG.articleUrl }] : []), { size: 7.5, color: C.muted });
           }
 
           if (mode === 'summary') summaryPages(fonts[3]);
@@ -320,9 +320,9 @@
           slash(M, y, 7, 18, C.amber);
           slash(M + 12, y, 7, 18, C.amber);
           y += 30;
-          para([{ t: 'My local energy skills roadmap', f: F.bold, c: C.ink }], { size: 24, lh: 1.2, after: 6 });
+          para([{ t: 'My clean energy skills roadmap', f: F.bold, c: C.ink }], { size: 24, lh: 1.2, after: 6 });
           para(summaryText().split(' · ').join(DOT), { size: 11, after: 5 });
-          para([{ t: 'Made on ' + today + ' with the Sustainable Local Energy Skills Roadmap, a free online tool that links GCSE topics to jobs in sustainable, local energy. Open it at' }, { t: shortUrl(CONFIG.toolUrl), u: CONFIG.toolUrl }, { t: 'to change your answers.' }], { size: 9, color: C.muted, after: 12 });
+          para([{ t: 'Made on ' + today + ' with Clean Energy Skills, a free online tool that links GCSE topics to jobs in sustainable, local energy. Open it at' }, { t: shortUrl(CONFIG.toolUrl), u: CONFIG.toolUrl }, { t: 'to change your answers.' }], { size: 9, color: C.muted, after: 12 });
 
           // Guide, not advice, with the official services straight after
           var adv = [
@@ -457,7 +457,7 @@
           var QR = 92, qx = M + PAD, onlineW = CW - PAD * 3 - QR;
           var online = [
             row([{ t: 'Open your roadmap online', f: F.bold, c: C.ink }], { size: 12, lh: 1.3, width: onlineW, after: 4 }),
-            row('Scan the code with a phone camera to open the Sustainable Local Energy Skills Roadmap, change your answers and make a new roadmap. It is free and needs no account.', { size: 9.5, width: onlineW, after: 4 }),
+            row('Scan the code with a phone camera to open Clean Energy Skills, change your answers and make a new roadmap. It is free and needs no account.', { size: 9.5, width: onlineW, after: 4 }),
             row([{ t: shortUrl(CONFIG.toolUrl), u: CONFIG.toolUrl, f: F.bold }], { size: 9.5, width: onlineW, after: 6 })
           ];
           if (CONFIG.articleUrl) online.push(row([{ t: 'Read the article in The Conversation:', f: F.bold }, { t: '“Vocational GCSEs won’t arrive until 2029 – but clean energy skills can be found in the curriculum now”', u: CONFIG.articleUrl }], { size: 9, width: onlineW, after: 2 }));
@@ -491,16 +491,16 @@
           // Footer on every page
           pages.forEach(function (p, i) {
             p.drawLine({ start: { x: M, y: 46 }, end: { x: W - M, y: 46 }, thickness: 0.75, color: C.red });
-            p.drawText(safe('Sustainable Local Energy Skills Roadmap · ' + shortUrl(CONFIG.toolUrl) + ' · A guide, not advice'), { x: M, y: 32, size: 7, font: F.reg, color: C.muted });
+            p.drawText(safe('Clean Energy Skills · ' + shortUrl(CONFIG.toolUrl) + ' · A guide, not advice'), { x: M, y: 32, size: 7, font: F.reg, color: C.muted });
             var pn = 'Page ' + (i + 1) + ' of ' + pages.length;
             p.drawText(pn, { x: W - M - textW(F.reg, pn, 7), y: 32, size: 7, font: F.reg, color: C.muted });
           });
 
-          doc.setTitle('My local energy skills roadmap' + (mode === 'full' ? ', full version' : ''));
-          doc.setAuthor('Sustainable Local Energy Skills Roadmap');
+          doc.setTitle('My clean energy skills roadmap' + (mode === 'full' ? ', full version' : ''));
+          doc.setAuthor('Clean Energy Skills');
           doc.setSubject('A personal roadmap from GCSE topics to jobs in sustainable, local energy');
-          doc.setCreator('Sustainable Local Energy Skills Roadmap, ' + CONFIG.toolUrl);
-          doc.setProducer('Sustainable Local Energy Skills Roadmap');
+          doc.setCreator('Clean Energy Skills, ' + CONFIG.toolUrl);
+          doc.setProducer('Clean Energy Skills');
           if (doc.setLanguage) doc.setLanguage('en-GB');
           return doc.save();
         });

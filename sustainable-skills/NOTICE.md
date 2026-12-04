@@ -1,4 +1,4 @@
-# Sustainable Local Energy Skills Roadmap: copyright and reuse
+# Clean Energy Skills: copyright and reuse
 
 © 2026 Professor Vahid Vahidinasab. All rights reserved.
 
@@ -18,6 +18,6 @@ All other rights in the tool, including its code, text, illustrations, job and c
 - `vendor/pdf-lib-1.17.1.min.js` is pdf-lib, used under the MIT licence (`vendor/LICENSE-pdf-lib.md`).
 - Curriculum quotations come from the Department for Education's GCSE subject content, and job information comes from the official careers website for England. These are Crown copyright and are reused under the Open Government Licence v3.0.
 - The home picture (`images/home-scene-*.jpg`) is an original illustration made for this tool. Its source is `art/home-energy-scene.svg`, and it is covered by the same permissions as the rest of the tool.
-- The sharing picture (`og-image-2026-11.png`, also saved as `og-image.png`) was made for this tool from its own logo, fonts and join-the-dots figure. Its source is `_build/og-image.html`, and it is covered by the same permissions as the rest of the tool, except the University of Salford logo (see below).
+- The sharing picture (`og-image-2026-12.png`, also saved as `og-image.png`) was made for this tool from its own logo, fonts and join-the-dots figure. Its source is `_build/og-image.html`, and it is covered by the same permissions as the rest of the tool, except the University of Salford logo (see below).
 - The roadmap's own logo (`assets/logo.svg`), its icons and the design of its QR code (`assets/qr.svg`) were made for this tool, and are covered by the same permissions as the rest of the tool.
 - The University of Salford name and logo belong to the University of Salford and are not covered by the permissions above.

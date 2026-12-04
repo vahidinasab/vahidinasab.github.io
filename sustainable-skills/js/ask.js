@@ -30,7 +30,7 @@
     word: ['what is', "what's", 'what are', 'what does', 'mean', 'meaning', 'explain', 'define'],
     entry: ['gcses do i need', 'gcses do you need', 'gcses i need', 'gcses you need', 'what gcses', 'which gcses', 'how many gcses', 'grades do i need', 'grades do you need', 'what grades', 'entry requirement', 'qualifications do i need', 'qualifications do you need'],
     top: ['highest paid', 'best paid', 'most money', 'pays most', 'pay the most', 'earn the most', 'highest pay', 'highest salary'],
-    hello: ['hi', 'hello', 'hey', 'help', 'what can you do', 'how does this work'],
+    hello: ['hi', 'hello', 'hey', 'help', 'what can you do', 'how does this work', 'how do i use', 'how to use', 'user guide', 'manual', 'instructions'],
     thanks: ['thanks', 'thank you', 'cheers']
   };
   // Questions this assistant must not try to answer: a person who may be at risk gets a kind, short answer
@@ -266,6 +266,7 @@
     if (I.hello) {
       out.blocks.push(p('Hello. I can answer questions about the clean energy jobs in this guide: what they involve, the pay, the GCSE topics they use and the ways in. Try one of these:'));
       out.chips = EXAMPLES.slice(0, 4);
+      out.links = [{ href: '#/intro', label: 'Watch the 1-minute intro' }, { href: 'assets/guide/clean-energy-skills-user-guide.pdf', label: 'User guide (PDF)' }];
       return out;
     }
 
