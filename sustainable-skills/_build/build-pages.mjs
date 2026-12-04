@@ -442,7 +442,7 @@ for (const p of pages) {
 }
 
 // The sitemap keeps each page's date unless the page changed.
-const STATIC = ['', 'teachers.html', 'slides.html', 'worksheet.html', 'poster.html', 'privacy.html', 'accessibility.html'];
+const STATIC = ['', 'teachers.html', 'slides.html', 'worksheet.html', 'poster.html', 'privacy.html', 'accessibility.html', 'assets/guide/clean-energy-skills-user-guide.pdf'];
 const sitemapPath = path.join(ROOT, 'sitemap.xml');
 const oldMap = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf8') : '';
 const oldDates = Object.fromEntries([...oldMap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));

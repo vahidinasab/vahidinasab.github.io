@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-03.2';
+  S.build = '2026-12-04';
   var TOOL = 'Sustainable Local Energy Skills Roadmap';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -143,7 +143,7 @@
     D.parts.forEach(function (x) { add('The home', x.name, x.what + ' ' + (x.short || ''), { href: '#/home/' + x.id, sub: 'A part of the home picture' }); });
     D.words.forEach(function (w) { add('Words explained', w.t, '', { sub: w.d }); });
     [['Your timeline', 'key dates options deadlines when', '#/dates', 'Key dates for your year group'], ['What to do next', 'steps parents carers', '#/next', 'Steps for this school year'], ['Near you', 'local area colleges greater manchester scotland wales northern ireland england', '#/near', 'Courses and help where you live'],
-      ['Good to know', 'education until 18 new courses v levels vocational', '#/gtk', 'Staying in education until 18, and new courses'], ['Official careers advice', 'careers adviser help advice', '#/advice', 'Free services in each UK nation'], ['Teacher mode', 'classroom activity lesson slides worksheet poster teachers', '#/teacher', 'Run the 20-minute activity'], ['Watch the 1-minute intro', 'video intro introduction film watch', '#/intro', 'A short video about the tool, with captions'],
+      ['Good to know', 'education until 18 new courses v levels vocational', '#/gtk', 'Staying in education until 18, and new courses'], ['Official careers advice', 'careers adviser help advice', '#/advice', 'Free services in each UK nation'], ['Teacher mode', 'classroom activity lesson slides worksheet poster teachers', '#/teacher', 'Run the 20-minute activity'], ['Watch the 1-minute intro', 'video intro introduction film watch', '#/intro', 'A short video about the tool, with captions'], ['User guide (PDF)', 'guide user manual pdf download overview help', 'assets/guide/clean-energy-skills-user-guide.pdf', 'A short guide to the tool, 19 pages'],
       ['For families', 'parents carers pay ways in', '#/families', 'Pay, ways in and what to ask the school'], ['A page for families', 'parents carers options year 9 print share pay ways in', 'families/', 'Pay and ways in for every job, to read or print'], ['All the jobs', 'jobs list pay compare', '#/jobs', 'Every job, with pay'], ['Share this tool', 'qr code link', '#/share', 'QR code and link'], ['About this guide and sources', 'sources research article', '#/about', ''],
       ['Privacy', 'privacy data cookies', 'privacy.html', ''], ['Accessibility statement', 'accessibility', 'accessibility.html', '']].forEach(function (s) { add('Screens', s[0], s[1], { href: s[2], sub: s[3] }); });
     return (searchItems = items);
@@ -455,6 +455,7 @@
         (C.statsOn() ? '<p>This page counts visits and how the tool is used, anonymously and without cookies. It keeps only totals, by country, by UK region and by where a link was shared, never your answers.</p>' : '') +
         '<p>Spotted a mistake or have an idea? ' + fb + '</p><p>Teaching with this tool? The <a href="teachers.html">teacher pack</a> has a 20-minute activity, classroom slides, a pupil worksheet and a QR poster.</p>' +
         (research ? '<h2>The research behind it</h2><ul class="plain">' + research + '</ul>' : '') +
+        '<h2>The user guide</h2><p><a href="assets/guide/clean-energy-skills-user-guide.pdf">Download the user guide</a> (PDF, 19 pages, 2.4 MB): a short guide to the tool for pupils, families and teachers.</p>' +
         '<h2>The intro video</h2><p><a href="#/intro">Watch the 1-minute intro</a>. Narration: AI voice. Music: Clipchamp stock library.</p>' +
         '<section class="reach" id="reach" hidden><h2>Reach so far</h2><p class="muted" id="reach-since"></p><p class="reach-n"><b id="st-visit">0</b> <span id="st-visit-label">visits</span></p></section>' +
         '<h2>Sources</h2>' + sources() +
