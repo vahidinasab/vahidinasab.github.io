@@ -244,7 +244,7 @@
   function payText(j) { return money(j.pay[0]) + ' to ' + money(j.pay[1]) + ' a year (starting pay to experienced)'; }
 
   function roadmapText() {
-    var lines = ['My local energy skills roadmap', summaryText(), '', 'Made with the Sustainable Local Energy Skills Roadmap: ' + CONFIG.toolUrl, ''];
+    var lines = ['My clean energy skills roadmap', summaryText(), '', 'Made with Clean Energy Skills: ' + CONFIG.toolUrl, ''];
     lines.push('Jobs that fit');
     currentTop.forEach(function (r, i) {
       var j = r.job;
@@ -265,11 +265,11 @@
     }
     lines.push('', ADVISORY);
     if (paperUrl()) lines.push('', 'The research behind this tool: ' + paperUrl());
-    lines.push('', 'From the Sustainable Local Energy Skills Roadmap by Professor Vahid Vahidinasab, University of Salford. Information checked October 2026.');
+    lines.push('', 'From Clean Energy Skills by Professor Vahid Vahidinasab, University of Salford. Information checked October 2026.');
     return lines.join('\n');
   }
   function emailBody() {
-    var head = ['My local energy skills roadmap', summaryText()];
+    var head = ['My clean energy skills roadmap', summaryText()];
     var jobsLinked = ['Jobs that fit me:'], jobsPlain = ['Jobs that fit me:'];
     currentTop.forEach(function (r, i) {
       jobsPlain.push((i + 1) + '. ' + r.job.name + ', ' + payText(r.job));
@@ -287,7 +287,7 @@
   }
   // Each way to send opens a new email with the subject and message filled in.
   // Links stay under 2,000 characters: Windows does not pass longer email links to the email app.
-  var EMAIL_SUBJECT = 'My local energy skills roadmap';
+  var EMAIL_SUBJECT = 'My clean energy skills roadmap';
   var EMAIL_MAX = 2000;
   function q(s) { return encodeURIComponent(s); }
   var SENDERS = {
