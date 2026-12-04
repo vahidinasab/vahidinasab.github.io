@@ -65,6 +65,8 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.indexOf(SCOPE) !== 0) return;
   // The intro video, its captions and poster are never saved for offline use: the browser fetches them as usual.
   if (url.pathname.indexOf(SCOPE + 'assets/video/') === 0) return;
+  // The user guide PDF is a download, so it is not saved for offline use either.
+  if (url.pathname.indexOf(SCOPE + 'assets/guide/') === 0) return;
   if (req.mode === 'navigate') {
     // Pages: the network first, the saved copy if there is no connection (or it takes more than four seconds).
     e.respondWith(caches.open(CACHE).then(function (c) {

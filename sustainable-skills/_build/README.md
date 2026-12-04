@@ -20,6 +20,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step for the app itsel
 | The roadmap's logo, and the app icons made from it | `assets/logo.svg`, `assets/icon-*.png` |
 | The QR code picture, in the brand colours with the logo at its centre (written by a script, see below) | `assets/qr.svg` |
 | The banner at the top of the designed email | `assets/email-banner.png` |
+| The user guide, a 19-page PDF linked from the teacher page and About (not saved for offline use) | `assets/guide/` |
 | The 1-minute intro video, its English captions and poster (never saved for offline use: `sw.js` leaves this folder alone) | `assets/video/` |
 | The picture shown when the tool's link is shared (1200 x 630), from `_build/og-image.html` (see "The sharing picture" below) | `og-image-2026-11.png`, and `og-image.png` for old links |
 | The home picture: one small file for phones, one large file for tablets and laptops, each in a day and a night version | `images/home-scene-*.jpg` |
