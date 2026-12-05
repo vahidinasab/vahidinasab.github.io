@@ -30,7 +30,7 @@
     word: ['what is', "what's", 'what are', 'what does', 'mean', 'meaning', 'explain', 'define'],
     entry: ['gcses do i need', 'gcses do you need', 'gcses i need', 'gcses you need', 'what gcses', 'which gcses', 'how many gcses', 'grades do i need', 'grades do you need', 'what grades', 'entry requirement', 'qualifications do i need', 'qualifications do you need'],
     top: ['highest paid', 'best paid', 'most money', 'pays most', 'pay the most', 'earn the most', 'highest pay', 'highest salary'],
-    hello: ['hi', 'hello', 'hey', 'help', 'what can you do', 'how does this work', 'how do i use', 'how to use', 'user guide', 'manual', 'instructions'],
+    hello: ['hi', 'hello', 'hey', 'help', 'what can you do', 'how does this work', 'how does it work', 'how does the tool work', 'how does the app work', 'how do i use', 'how can i use', 'how do you use', 'how should i use', 'how to use', 'how do i start', 'get started', 'getting started', 'what is this tool', 'what is this app', 'what does this tool do', 'what does this app do', 'user guide', 'manual', 'instructions'],
     thanks: ['thanks', 'thank you', 'cheers']
   };
   // Questions this assistant must not try to answer: a person who may be at risk gets a kind, short answer
@@ -265,8 +265,8 @@
 
     if (I.hello) {
       out.blocks.push(p('Hello. I can answer questions about the clean energy jobs in this guide: what they involve, the pay, the GCSE topics they use and the ways in. Try one of these:'));
-      out.chips = EXAMPLES.slice(0, 4);
-      out.links = [{ href: '#/intro', label: 'Watch the 1-minute intro' }, { href: 'assets/guide/clean-energy-skills-user-guide.pdf', label: 'User guide (PDF)' }];
+      out.chips = EXAMPLES.slice(1, 5);
+      out.links = [{ href: '#/intro', label: 'Watch the 1-minute intro' }, { href: 'guide.html', label: 'User guide' }];
       return out;
     }
 
@@ -296,7 +296,7 @@
     return items.filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3).map(function (x) { return { href: x.href, label: x.label }; });
   }
 
-  var EXAMPLES = ['What does a heat pump engineer earn?', 'Which jobs use maths?', 'What is a T Level?', 'How do I become an electrician?', 'Which jobs fit me?', 'What should I do next?'];
+  var EXAMPLES = ['How do I use this tool?', 'What does a heat pump engineer earn?', 'Which jobs use maths?', 'What is a T Level?', 'How do I become an electrician?', 'Which jobs fit me?', 'What should I do next?'];
 
   S.ask = { answer: answer, examples: EXAMPLES };
 })(window.SLES);

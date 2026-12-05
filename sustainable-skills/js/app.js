@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-04.3';
+  S.build = '2026-12-05';
   var TOOL = 'Clean Energy Skills';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -106,7 +106,7 @@
       (a.links && a.links.length ? '<div class="tags msg-links">' + a.links.map(chatLink).join('') + '</div>' : '') + chatChips(a.chips) + '</div></div>';
   }
   function answerHtml() {
-    if (!ui.ans) return '<div class="ask-try"><p class="small muted">Or try one of these:</p>' + chatChips(S.ask.examples) + '<p class="small muted">New here? <a href="#/intro">Watch the 1-minute intro</a> or <a href="assets/guide/clean-energy-skills-user-guide.pdf">read the user guide</a> (PDF, 2.4 MB).</p></div>';
+    if (!ui.ans) return '<div class="ask-try"><p class="small muted">Or try one of these:</p>' + chatChips(S.ask.examples) + '<p class="small muted">New here? <a href="#/intro">Watch the 1-minute intro</a> or <a href="guide.html">read the user guide</a>.</p></div>';
     return '<div class="chat"><div class="msg me"><p><span class="vh">You asked: </span>' + esc(ui.ans.q) + '</p></div>' + botHtml(ui.ans.a) + '</div>';
   }
   function showResults() {
@@ -143,7 +143,7 @@
     D.parts.forEach(function (x) { add('The home', x.name, x.what + ' ' + (x.short || ''), { href: '#/home/' + x.id, sub: 'A part of the home picture' }); });
     D.words.forEach(function (w) { add('Words explained', w.t, '', { sub: w.d }); });
     [['Your timeline', 'key dates options deadlines when', '#/dates', 'Key dates for your year group'], ['What to do next', 'steps parents carers', '#/next', 'Steps for this school year'], ['Near you', 'local area colleges greater manchester scotland wales northern ireland england', '#/near', 'Courses and help where you live'],
-      ['Good to know', 'education until 18 new courses v levels vocational', '#/gtk', 'Staying in education until 18, and new courses'], ['Official careers advice', 'careers adviser help advice', '#/advice', 'Free services in each UK nation'], ['Teacher mode', 'classroom activity lesson slides worksheet poster teachers', '#/teacher', 'Run the 20-minute activity'], ['Watch the 1-minute intro', 'video intro introduction film watch', '#/intro', 'A short video about the tool, with captions'], ['User guide (PDF)', 'guide user manual pdf download overview help', 'assets/guide/clean-energy-skills-user-guide.pdf', 'A short guide to the tool, 19 pages'],
+      ['Good to know', 'education until 18 new courses v levels vocational', '#/gtk', 'Staying in education until 18, and new courses'], ['Official careers advice', 'careers adviser help advice', '#/advice', 'Free services in each UK nation'], ['Teacher mode', 'classroom activity lesson slides worksheet poster teachers', '#/teacher', 'Run the 20-minute activity'], ['Watch the 1-minute intro', 'video intro introduction film watch', '#/intro', 'A short video about the tool, with captions'], ['User guide', 'guide user manual pdf download overview help how to use instructions', 'guide.html', 'A short guide to the tool'],
       ['For families', 'parents carers pay ways in', '#/families', 'Pay, ways in and what to ask the school'], ['A page for families', 'parents carers options year 9 print share pay ways in', 'families/', 'Pay and ways in for every job, to read or print'], ['All the jobs', 'jobs list pay compare', '#/jobs', 'Every job, with pay'], ['Share this tool', 'qr code link', '#/share', 'QR code and link'], ['About this guide and sources', 'sources research article', '#/about', ''],
       ['Privacy', 'privacy data cookies', 'privacy.html', ''], ['Accessibility statement', 'accessibility', 'accessibility.html', '']].forEach(function (s) { add('Screens', s[0], s[1], { href: s[2], sub: s[3] }); });
     return (searchItems = items);
@@ -435,7 +435,7 @@
     },
     more: function () {
       var c = themeChoice();
-      return { t: 'More', tab: 'more', html: '<div class="pad flow"><h1 tabindex="-1">More</h1><div class="rows">' + row('search', 'Search or ask', 'Find pages, or ask about the jobs, pay and ways in', '#/search') +row('board', 'Teacher mode', 'Run the 20-minute activity', '#/teacher') + row('book', 'User guide', 'A short guide to the tool. PDF, 19 pages, 2.4 MB', 'assets/guide/clean-energy-skills-user-guide.pdf') + row('family', 'For families', 'Pay, ways in and what to ask the school', '#/families') + row('people', 'Official careers advice', 'Free services in each UK nation', '#/advice') + '</div>' +
+      return { t: 'More', tab: 'more', html: '<div class="pad flow"><h1 tabindex="-1">More</h1><div class="rows">' + row('search', 'Search or ask', 'Find pages, or ask about the jobs, pay and ways in', '#/search') +row('board', 'Teacher mode', 'Run the 20-minute activity', '#/teacher') + row('book', 'User guide', 'A short guide to the tool', 'guide.html') + row('family', 'For families', 'Pay, ways in and what to ask the school', '#/families') + row('people', 'Official careers advice', 'Free services in each UK nation', '#/advice') + '</div>' +
         '<div class="rows">' + row('qr', 'Share this tool', 'QR code and link', '#/share') + '<button type="button" class="row" id="install-row" data-act="install"' + (canInstall() ? '' : ' hidden') + '><span class="row-ic">' + ic('down') + '</span><span class="row-t"><b>Add to your home screen</b><span>Opens like an app, and works offline</span></span></button><button type="button" class="row" data-act="reset"><span class="row-ic">' + ic('close') + '</span><span class="row-t"><b>Start again</b><span>Clears your answers from this device</span></span></button></div>' +
         '<p class="status" id="more-status" role="status"></p>' +
         '<h2 id="theme-h">Appearance</h2><div class="choices three" role="radiogroup" aria-labelledby="theme-h">' + ['system', 'light', 'dark'].map(function (v) { return '<label class="choice"><input type="radio" name="theme" value="' + v + '"' + (c === v ? ' checked' : '') + '><span class="c-body">' + ic(v === 'light' ? 'sun' : v === 'dark' ? 'moon' : 'auto') + THEME_NAMES[v] + '</span></label>'; }).join('') + '</div>' +
@@ -455,7 +455,7 @@
         (C.statsOn() ? '<p>This page counts visits and how the tool is used, anonymously and without cookies. It keeps only totals, by country, by UK region and by where a link was shared, never your answers.</p>' : '') +
         '<p>Spotted a mistake or have an idea? ' + fb + '</p><p>Teaching with this tool? The <a href="teachers.html">teacher pack</a> has a 20-minute activity, classroom slides, a pupil worksheet and a QR poster.</p>' +
         (research ? '<h2>The research behind it</h2><ul class="plain">' + research + '</ul>' : '') +
-        '<h2>The user guide</h2><p><a href="assets/guide/clean-energy-skills-user-guide.pdf">Download the user guide</a> (PDF, 19 pages, 2.4 MB): a short guide to the tool for pupils, families and teachers.</p>' +
+        '<h2>The user guide</h2><p><a href="guide.html">Read the user guide</a>: a short guide to the tool for pupils, families and teachers, which you can also download as a PDF.</p>' +
         '<h2>The intro video</h2><p><a href="#/intro">Watch the 1-minute intro</a>. Narration: AI voice. Music: Clipchamp stock library.</p>' +
         '<section class="reach" id="reach" hidden><h2>Reach so far</h2><p class="muted" id="reach-since"></p><p class="reach-n"><b id="st-visit">0</b> <span id="st-visit-label">visits</span></p></section>' +
         '<h2>Sources</h2>' + sources() +
@@ -465,7 +465,7 @@
       var t = D.teacher;
       return { t: 'Teacher mode', tab: 'more', back: '#/more', html: '<div class="pad flow"><p class="kicker">For teachers and careers leaders</p><h1 tabindex="-1">Teaching with Clean Energy Skills</h1><p class="lead">' + esc(t.lead) + '</p>' +
         '<section class="card"><h2>A 20-minute activity</h2><p class="small">' + esc(t.outcome) + '</p><ol class="steps">' + t.steps.map(function (s) { return '<li><span class="mins">' + s.mins + ' min</span><b>' + esc(s.title) + '</b></li>'; }).join('') + '</ol><a class="btn btn-block" href="#/run/1">' + ic('play') + 'Start the activity</a></section>' +
-        '<div class="tools"><a class="tool" href="#/qr">' + ic('qr') + '<b>Show the QR code</b></a><a class="tool" href="slides.html">' + ic('board') + '<b>Classroom slides</b></a><a class="tool" href="worksheet.html">' + ic('book') + '<b>Pupil worksheet</b></a><a class="tool" href="poster.html">' + ic('qr') + '<b>QR code poster</b></a><a class="tool tool-wide" href="assets/guide/clean-energy-skills-user-guide.pdf">' + ic('book') + '<b>User guide</b><span class="small muted">A short guide to the tool. PDF, 19 pages, 2.4 MB</span></a></div>' +
+        '<div class="tools"><a class="tool" href="#/qr">' + ic('qr') + '<b>Show the QR code</b></a><a class="tool" href="slides.html">' + ic('board') + '<b>Classroom slides</b></a><a class="tool" href="worksheet.html">' + ic('book') + '<b>Pupil worksheet</b></a><a class="tool" href="poster.html">' + ic('qr') + '<b>QR code poster</b></a><a class="tool tool-wide" href="guide.html">' + ic('book') + '<b>User guide</b><span class="small muted">A short guide to the tool</span></a></div>' +
         '<p class="small">The full PDF, with every GCSE topic and what the course says, is under Save or share on a roadmap. <a href="teachers.html">Teacher notes, to read or print</a></p>' +
         '<h2>Before the lesson</h2><ul class="ticks">' + t.before.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><h2>Adapting it</h2><ul class="ticks">' + t.adapt.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' };
     },
@@ -784,13 +784,6 @@
       }, 1000);
     }
   };
-  // A PDF (such as the user guide) opens in its own tab, so the app stays open behind it.
-  // On a phone, and in the installed app, closing the PDF then brings you straight back.
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest ? e.target.closest('a[href$=".pdf"]') : null;
-    if (!a || a.hasAttribute('download')) return;
-    a.target = '_blank'; a.rel = 'noopener';
-  }, true);
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-act],[data-part],[data-send],[data-dm]') : null;
     if (!t) return;
