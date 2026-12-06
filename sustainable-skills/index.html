@@ -497,8 +497,13 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
   .pw-stop:last-child::before{display:none}
   .pw-name{padding-top:0}
   .pathway .pw-goal{margin-left:auto;margin-top:.9rem}
-  .pw-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
-  .pw-list{margin-left:0;padding-left:.9rem}
+  .pw-steps{gap:0;margin-top:.9rem}
+  .pw-step{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:1.25rem;padding:1.1rem 0;border-top:1px solid var(--line)}
+  .pw-step:first-child{border-top:0;padding-top:.3rem}
+  .pw-step h4,.pw-step h6{align-self:start;margin:0}
+  .pw-list{margin:0;padding:0;border-left:0;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:1.1rem 1.5rem}
+  .pw-item{padding-left:.9rem;border-left:2px solid var(--line)}
+  .pw-none{margin:0}
 }
 
 /* ---------- Tablets held upright, and large phones on their side ---------- */

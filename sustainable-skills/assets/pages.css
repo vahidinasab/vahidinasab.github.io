@@ -151,6 +151,13 @@ th{color:var(--ink);font-weight:700}
   .pw-stop{grid-template-columns:1fr;gap:10px;padding-bottom:0}
   .pw-stop::before{left:44px;right:-16px;top:20px;bottom:auto;width:auto;height:4px}
   .page .pw-name{padding-top:0}
+  .page .pw-step{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .page .pw-steps{gap:16px}
+  .page .pw-step:first-child{padding-top:0;border-top:0}
+  .page .pw-step h4{align-self:start}
+  .page .pw-list{margin:0;padding:0;border-left:0;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px 22px}
+  .page .pw-item{padding-left:14px;border-left:2px solid var(--line)}
+  .page .pw-none{margin:0}
 }
 .tag-type{background:transparent;border:1px solid var(--line-strong);color:var(--muted)}
 .page .tags li{margin:0}

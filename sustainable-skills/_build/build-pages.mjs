@@ -201,15 +201,13 @@ ${inner}
       </div>
     </details>`;
   const has = (a) => pw.entries.some((e) => e.areas.includes(a));
-  const areas = [];
-  if (has('gm')) areas.push(area('Greater Manchester', `        <ol class="pw-steps">
-${steps('gm')}
+  const note = (a) => (pw.notes && pw.notes[a] ? `        <p class="small muted">${esc(pw.notes[a]).replace('Near you', '<a href="../#/near">Near you</a> in the roadmap tool')}</p>\n` : '');
+  const AREAS = [['gm', 'Greater Manchester'], ['eng', 'Somewhere else in England'], ['sco', 'Scotland'], ['wal', 'Wales'], ['ni', 'Northern Ireland']];
+  const areas = AREAS.filter(([a]) => has(a)).map(([a, name]) => area(name, `${note(a)}        <ol class="pw-steps">
+${steps(a)}
         </ol>`));
-  if (has('eng')) areas.push(area('Somewhere else in England', `        <p class="small muted">This guide has local colleges for Greater Manchester so far. To find colleges and T Levels near you, see <a href="../#/near">Near you</a> in the roadmap tool.</p>
-        <ol class="pw-steps">
-${steps('eng')}
-        </ol>`));
-  areas.push(area('Scotland, Wales or Northern Ireland', `        <p>This guide does not have courses there yet. Your school careers adviser can help with each step, and <a href="../#/near">Near you</a> in the roadmap tool lists careers services in each nation.</p>`));
+  const missing = AREAS.filter(([a]) => !has(a)).map(([, name]) => name);
+  if (missing.length) areas.push(area(missing.join(', ').replace(/, ([^,]*)$/, ' or $1'), `        <p>This guide does not have courses there yet. Your school careers adviser can help with each step, and <a href="../#/near">Near you</a> in the roadmap tool lists careers services in each nation.</p>`));
   return `
   <section class="card pathway" aria-labelledby="pw-h">
     <h2 id="pw-h">Your pathway into this job</h2>
@@ -220,7 +218,7 @@ ${map}
     <h3 class="pw-local-h">Courses and contacts where you live</h3>
     <p class="small muted">Open the place where you live. Checked ${esc(monthYear(newest))}. Each link goes to the organisation’s own page.</p>
 ${areas.join('\n')}
-    <p class="small muted">In the <a href="../#/job/${esc(j.id)}">roadmap tool</a> you can choose your area once, or let your device suggest it. For help choosing, talk to your school careers leader.</p>
+    <p class="small muted">In the <a href="../#/job/${esc(j.id)}">roadmap tool</a> you can choose your area once, and it shows only the courses for that area. For help choosing, talk to your school careers leader.</p>
   </section>
 `;
 }

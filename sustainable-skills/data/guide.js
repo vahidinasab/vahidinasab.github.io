@@ -18,7 +18,9 @@
     articleUrl: 'https://theconversation.com/vocational-gcses-wont-arrive-until-2029-but-clean-energy-skills-can-be-found-in-the-curriculum-now-295008',  // The Conversation article
     articleTitle: 'Vocational GCSEs won\u2019t arrive until 2029, but clean energy skills can be found in the curriculum now',   // its headline, shown on the welcome screen and in About
     feedbackUrl: '',   // a feedback form (for example a Microsoft Form); used for Send feedback when set
-    contactEmail: ''   // otherwise an email address for Send feedback; with neither, it links to the staff profile
+    contactEmail: '',   // otherwise an email address for Send feedback; with neither, it links to the staff profile
+    locate: false   // false hides "Use my location" (the default for now). true shows it under Near you and on job pathways;
+                    // the location is then used on the device only to suggest an area (data/places.js). Update privacy.html first.
   };
 
   // The month the facts were last checked. It is shown on the page, in the PDFs and on the job and subject pages.

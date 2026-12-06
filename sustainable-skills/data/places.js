@@ -3,6 +3,9 @@
    outside the UK close to its borders. The tool picks the nearest town to the device's location and suggests
    that town's area. The pupil can always choose a different one.
 
+   Switched off for now: the button only shows when D.config.locate is true in data/guide.js. While it is off this
+   file is never loaded and is not in the offline copy (add it to CORE in sw.js when switching it on).
+
    This file is only loaded when someone presses "Use my location". The location is used on the device to pick
    an area and is then thrown away: it is never saved or sent anywhere. Only the area is saved, as when it is chosen
    by hand. Near a border the nearest town can be on the wrong side, so the tool says which area it picked and asks

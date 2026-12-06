@@ -260,7 +260,7 @@
   function areaChooser(labelId) {
     var a = now().area;
     return '<div class="choices area-choices" role="radiogroup" aria-labelledby="' + labelId + '">' + AREAS.map(function (o) { return '<label class="choice"><input type="radio" name="area" value="' + o[0] + '"' + (a === o[0] ? ' checked' : '') + '><span class="c-body">' + o[1] + '</span></label>'; }).join('') + '</div>' +
-      '<p class="loc-row"><button type="button" class="btn btn-line btn-s" data-act="locate">' + ic('pin') + 'Use my location</button><span class="muted small">Your device asks you first. Your location stays on this device and is not saved.</span></p><p class="status" id="loc-status" role="status"></p>';
+      (D.config.locate ? '<p class="loc-row"><button type="button" class="btn btn-line btn-s" data-act="locate">' + ic('pin') + 'Use my location</button><span class="muted small">Your device asks you first. Your location stays on this device and is not saved.</span></p><p class="status" id="loc-status" role="status"></p>' : '');
   }
   function pathwayMap(pw, j) {
     return '<ol class="pw-map">' + pw.steps.map(function (s, i) {
@@ -287,7 +287,7 @@
         (items ? '<ul class="pw-list">' + items + '</ul>' : '<p class="pw-list pw-none">Your school careers leader can help with this step.</p>') + '</li>';
     }).join('');
     return '<h3 class="pw-local-h">Courses and contacts ' + esc(areaIn(area)) + '</h3><p class="small muted">Checked ' + esc(monthYear(newest)) + '. Each link goes to the organisation’s own page.' +
-      (area === 'gm' ? '' : ' This guide has local colleges for Greater Manchester so far. To find colleges and T Levels near you, see ' + near + '.') + '</p><ol class="pw-steps">' + steps + '</ol>';
+      (pw.notes && pw.notes[area] ? ' ' + esc(pw.notes[area]).replace('Near you', near) : '') + '</p><ol class="pw-steps">' + steps + '</ol>';
   }
   function pathwayHtml(j, print) {
     var pw = D.pathways && D.pathways[j.id];
@@ -874,6 +874,7 @@
         C.setArea(a); areaChanged();
         say('Your location suggests ' + D.nearNames[a] + ', so it is now chosen. If that is wrong, choose your area.');
       };
+      if (!D.config.locate) return;   // switched off in data/guide.js
       if (!navigator.geolocation) { say('This browser cannot share a location. Please choose your area.'); return; }
       say('Asking your device for your location\u2026');
       loadPlaces(function (ok) { if (!ok) { over = true; say('Sorry, that did not work. Please choose your area.'); return; } ready = true; finish(); });
