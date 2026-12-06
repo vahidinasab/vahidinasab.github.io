@@ -36,6 +36,17 @@
   var SCOT_FA = { label: 'Apprenticeships.scot: Engineering Foundation Apprenticeship', url: 'https://www.apprenticeships.scot/foundation-apprenticeships/engineering/individual' };
   var SCOT_FIND = { label: 'Apprenticeships.scot: Find apprenticeship vacancies', url: 'https://www.apprenticeships.scot/find-a-vacancy/' };
   var AYRSHIRE = { label: 'Ayrshire College: Pre-Apprenticeship in Plumbing with Renewables', url: 'https://www1.ayrshire.ac.uk/courses/browse/construction/pre-apprenticeship-in-plumbing-with-renewables-scqf5' };
+  // Wales (Careers Wales, and the Welsh Government's Find an apprenticeship service)
+  var CW_HV = { label: 'Careers Wales: Heating and Ventilating Installer', url: 'https://careerswales.gov.wales/job-information/heating-and-ventilating-installer' };
+  var CW_HV_ROLE = { label: 'Careers Wales: Heating and Ventilating Installer, job role', url: 'https://careerswales.gov.wales/job-information/heating-and-ventilating-installer/job-role' };
+  var CW_HV_HOW = { label: 'Careers Wales: Heating and Ventilating Installer, how to become', url: 'https://careerswales.gov.wales/job-information/heating-and-ventilating-installer/how-to-become' };
+  var CW_SCHOOL = { label: 'Careers Wales: How Careers Wales supports your child', url: 'https://careerswales.gov.wales/parents/how-careers-wales-supports-your-child' };
+  var CW_Y10 = { label: 'Careers Wales: Your child in Years 10 and 11', url: 'https://careerswales.gov.wales/parents/your-child-in-years-10-and-11' };
+  var CW_SEARCH = { label: 'Careers Wales: Apprenticeship search', url: 'https://careerswales.gov.wales/apprenticeship-search' };
+  var FAW_PH = { label: 'Find an apprenticeship Wales: Plumbing and Heating', url: 'https://findanapprenticeship.service.gov.wales/find-an-apprenticeship-framework/construction-and-building-services/plumbing-and-heating' };
+  var FAW_RACHP = { label: 'Find an apprenticeship Wales: Refrigeration, air conditioning and heat pumps', url: 'https://findanapprenticeship.service.gov.wales/find-an-apprenticeship-framework/construction-and-building-services/refrigeration-air-0' };
+  var CAVC = { label: 'Cardiff and Vale College: Plumbing and Heating', url: 'https://cavc.ac.uk/en/apprenticeships/plumbing-and-heating' };
+  var GLLM = { label: 'Grŵp Llandrillo Menai: Apprenticeship, Plumbing and Heating Level 3', url: 'https://www.gllm.ac.uk/courses/plumbing-and-heating-apprenticeships' };
   // Northern Ireland (nidirect is the government's official website for Northern Ireland)
   var NI_HVACR = { label: 'nidirect: Occupational profile, heating, ventilation, air conditioning and refrigeration (HVACR)', url: 'https://www.nidirect.gov.uk/articles/occupational-profile-heating-ventilation-air-conditioning-and-refrigeration-hvacr' };
   var NI_CAREERS = { label: 'nidirect: How the Careers Service can help you', url: 'https://www.nidirect.gov.uk/articles/how-careers-service-can-help-you' };
@@ -61,6 +72,7 @@
       notes: {
         eng: 'This guide has local colleges for Greater Manchester so far. To find colleges and T Levels near you, see Near you.',
         sco: 'The two colleges here are examples. To find courses at colleges near you, ask your school careers adviser or see Near you.',
+        wal: 'The two colleges here are examples. To find courses at colleges near you, ask your school careers adviser or see Near you.',
         ni: 'The two colleges here are examples. To find courses at colleges near you, ask your school careers teacher or see Near you.'
       },
       entries: [
@@ -123,6 +135,32 @@
         { areas: ['sco'], step: 4, title: 'Search apprenticeship vacancies',
           desc: 'Current apprenticeship vacancies in Scotland on Apprenticeships.scot, where you can apply online. There may be none for heat pump work on the day you look.',
           area: 'Scotland', type: 'resource', url: SCOT_FIND.url, source: [SCOT_FIND, SCOT_MA], checked: CHECKED, reviewBy: REVIEW },
+
+        // Wales
+        { areas: ['wal'], step: 1, title: 'Heating and ventilating installer job information',
+          desc: 'What the job involves, including work with renewable energy systems such as heat pumps, and how to move into heat pump installing, on Careers Wales.',
+          area: 'Wales', type: 'resource', url: CW_HV.url, source: [CW_HV_ROLE, CW_HV_HOW], checked: CHECKED, reviewBy: REVIEW },
+        { areas: ['wal'], step: 2, title: 'Talk to your school careers adviser',
+          desc: 'Every maintained secondary school in Wales has a Careers Wales adviser. During Year 10 or 11 your careers adviser will contact you.',
+          area: 'Wales', type: 'contact route', url: CW_SCHOOL.url, source: [CW_SCHOOL, CW_Y10], checked: CHECKED, reviewBy: REVIEW },
+        { areas: ['wal'], step: 3, title: 'GCSEs that help',
+          desc: 'For an apprenticeship you’ll usually need five GCSEs at grade C or above, possibly including English and maths. The plumbing and heating apprenticeship lists maths, a communication subject, and science or a technical subject such as design and technology.',
+          area: 'Wales', type: 'resource', url: CW_HV_HOW.url, source: [CW_HV_HOW, FAW_PH], checked: CHECKED, reviewBy: REVIEW },
+        { areas: ['wal'], step: 4, title: 'Plumbing and Heating apprenticeship (level 3)',
+          desc: 'A job with training from age 16, for at least 30 hours a week. An optional environmental technologies route covers installing and servicing heat pumps.',
+          area: 'Wales', type: 'apprenticeship', url: FAW_PH.url, source: [FAW_PH], checked: CHECKED, reviewBy: REVIEW },
+        { areas: ['wal'], step: 4, title: 'Refrigeration, air conditioning and heat pumps apprenticeship (level 3)',
+          desc: 'For ages 16 and over. It is expected to take 3 years, and leads to recognition as a qualified refrigeration, air conditioning and heat pumps engineer.',
+          area: 'Wales', type: 'apprenticeship', url: FAW_RACHP.url, source: [FAW_RACHP], checked: CHECKED, reviewBy: REVIEW },
+        { areas: ['wal'], step: 4, title: 'Plumbing and Heating apprenticeship at Cardiff and Vale College',
+          desc: 'Level 3, 36 to 48 months, for people aged 16 and over who work in the trade. It includes extra courses in heat pumps, solar thermal, water regulations and unvented hot water.',
+          area: 'Cardiff and Barry', type: 'apprenticeship', url: CAVC.url, source: [CAVC], checked: CHECKED, reviewBy: REVIEW },
+        { areas: ['wal'], step: 4, title: 'Plumbing and Heating apprenticeship at Grŵp Llandrillo Menai',
+          desc: 'Level 3, part-time, up to 4.5 years. Its environmental pathway trains you to install renewable energy systems such as heat pumps.',
+          area: 'Llangefni, Rhos-on-Sea and Dolgellau', type: 'apprenticeship', url: GLLM.url, source: [GLLM], checked: CHECKED, reviewBy: REVIEW },
+        { areas: ['wal'], step: 4, title: 'Search apprenticeship vacancies',
+          desc: 'Search and apply for apprenticeships in Wales, from the Welsh Government’s Apprenticeship Vacancy Service. There may be none for heat pump work on the day you look.',
+          area: 'Wales', type: 'resource', url: CW_SEARCH.url, source: [CW_SEARCH], checked: CHECKED, reviewBy: REVIEW },
 
         // Northern Ireland
         { areas: ['ni'], step: 1, title: 'Refrigeration, air conditioning and heat pump work',
