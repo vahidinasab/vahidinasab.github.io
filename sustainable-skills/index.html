@@ -456,18 +456,50 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 .dm-item.is-dim .dm-label{color:var(--muted)} .dm-item.is-dim .dm-dot{opacity:.45}
 .road-grid{display:grid;gap:.875rem}
 .job-b,.job-c{margin-top:.875rem}
-/* The pathway on a job page: four numbered steps, each with real places and links (data/pathways.js) */
+/* The pathway on a job page: a picture of the four steps, the pupil's area, then courses and contacts for that area */
+.lead-s{max-width:46rem}
 .flow > .pathway{margin-top:1.25rem}
-.pathway{padding:1rem;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--line)}
-.pathway > * + *{margin-top:.5rem}
+.pathway{padding:1.1rem;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--line)}
+.pathway > * + *{margin-top:.6rem}
+.pw-map{list-style:none;margin:1rem 0 0;padding:0;display:grid}
+.pw-stop{position:relative;display:grid;grid-template-columns:2.75rem minmax(0,1fr);align-content:start;gap:.85rem;padding-bottom:1.1rem}
+.pw-stop::before{content:"";position:absolute;left:calc(1.375rem - 2px);top:2.75rem;bottom:0;width:4px;border-radius:2px;background:var(--accent)}
+.pw-dot{position:relative;z-index:1;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--display);font-weight:800;font-size:1.25rem;box-shadow:0 0 0 4px var(--surface)}
+.pw-stop-t > *{margin:0} .pw-stop-t > * + *{margin-top:.3rem}
+.pw-name{padding-top:.5rem;font-family:var(--display);font-weight:800;font-size:1.1875rem;line-height:1.15;color:var(--ink)}
+.pw-get{display:flex;align-items:flex-start;gap:.45rem;padding:.5rem .7rem;border-radius:var(--r-s);background:var(--tint);color:var(--ink);font-weight:600;font-size:.9375rem;line-height:1.35}
+.pw-get .ic{flex:none;width:1.1rem;height:1.1rem;margin-top:.1rem;color:var(--accent-d)}
+.pathway .pw-goal{display:flex;align-items:center;gap:.5rem;width:max-content;max-width:100%;margin-top:0;padding:.55rem 1rem;border-radius:999px;background:var(--ink);color:var(--surface);font-weight:700}
+.pw-goal .ic{flex:none;width:1.15rem;height:1.15rem}
+.pw-where{padding-top:1rem;border-top:1px solid var(--line)}
+.pathway .pw-where{margin-top:1.1rem} .pw-where > * + *{margin-top:.5rem}
+.pw-where h3,.pw-local-h{font-size:1.125rem}
+.area-choices{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr))}
+.area-choices .choice{display:grid} .area-choices .c-body{min-height:2.9rem;font-size:1rem}
+.pathway .pw-local{margin-top:1.1rem}
+.loc-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
+.pw-local > * + *{margin-top:.5rem}
+.pw-empty{padding:.8rem 1rem;border:1.5px dashed var(--line-2);border-radius:var(--r-s)}
 .pw-steps{list-style:none;padding:0;margin-bottom:0;display:grid;gap:1.1rem}
-.pw-step h3{display:flex;align-items:center;gap:.55rem}
+.pw-step h4,.pw-step h6{display:flex;align-items:center;gap:.55rem;font-size:1.0625rem}
 .pw-n{flex:none;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--body);font-size:.9375rem;font-weight:700;letter-spacing:0}
 .pw-list{list-style:none;margin:.5rem 0 0 .85rem;padding:0 0 0 1.05rem;border-left:2px solid var(--line);display:grid;gap:.9rem}
+.pw-none{display:block;color:var(--muted)}
 .pw-item > * + *{margin-top:.3rem}
 .pw-item p{margin-bottom:0}
 .pw-meta{display:flex;flex-wrap:wrap;gap:.35rem}
 .tag-type{background:transparent;border:1px solid var(--line-2);color:var(--muted)}
+/* Wide screens: the four steps run across, and each step's courses and contacts sit under it */
+@media (min-width:900px){
+  .pw-map{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+  .pw-stop{grid-template-columns:1fr;gap:.6rem;padding-bottom:0}
+  .pw-stop::before{left:2.75rem;right:-1rem;top:calc(1.375rem - 2px);bottom:auto;width:auto;height:4px}
+  .pw-stop:last-child::before{display:none}
+  .pw-name{padding-top:0}
+  .pathway .pw-goal{margin-left:auto;margin-top:.9rem}
+  .pw-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+  .pw-list{margin-left:0;padding-left:.9rem}
+}
 
 /* ---------- Tablets held upright, and large phones on their side ---------- */
 @media screen and (min-width:600px){
@@ -544,6 +576,7 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
   .print-only{display:block;padding:0 1rem} .print-only > * + *{margin-top:.75rem} .print-only h2{margin-top:1.5rem}
   .print-job{break-inside:avoid;padding-top:.75rem;border-top:1px solid var(--line)} .print-job > * + *{margin-top:.5rem}
   .print-only .scene,.print-only .print-job .fold{display:none}
+  .pw-where{display:none !important} .pw-stop,.pw-step{break-inside:avoid}
   h1,h2,h3{break-after:avoid} .topics li,.dates li{break-inside:avoid}
   .job-hero{background:none;border:0;padding:0 1rem} .job-hero::after{display:none}
 }

@@ -172,25 +172,55 @@ function pathwaySection(j) {
   if (!pw) return '';
   const newest = pw.entries.map((e) => e.checked).sort().pop();
   const ext = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${text}<span class="vh"> (opens in a new tab)</span></a>`;
-  const steps = pw.steps.map((name, i) => `    <li class="pw-step">
-      <h3><span class="pw-n" aria-hidden="true">${i + 1}</span><span class="vh">Step ${i + 1}: </span>${esc(name)}</h3>
-      <ul class="pw-list">
-${pw.entries.filter((e) => e.step === i + 1).map((e) => `        <li class="pw-item">
-          ${ext(e.url, '<b>' + esc(e.title) + '</b>')}
-          <p>${esc(e.desc)}</p>
-          <p class="pw-meta"><span class="tag">${esc(e.area)}</span><span class="tag tag-type">${esc(e.type.charAt(0).toUpperCase() + e.type.slice(1))}</span></p>
-          <p class="small muted">Source: ${e.source.map((s) => ext(s.url, esc(s.label))).join('; ')}</p>
-        </li>`).join('\n')}
-      </ul>
-    </li>`).join('\n');
+  const tick = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // The picture: the four steps and what each one gets you, the same for everyone.
+  const map = pw.steps.map((s, i) => `      <li class="pw-stop"><span class="pw-dot" aria-hidden="true">${i + 1}</span><div class="pw-stop-t">
+        <h3 class="pw-name"><span class="vh">Step ${i + 1}: </span>${esc(s.name)}</h3>
+        <p>${esc(s.does)}</p>
+        <p class="pw-get">${tick}<span><span class="vh">What you get: </span>${esc(s.get)}</span></p>
+      </div></li>`).join('\n');
+  // The details for one area, step by step. Shown closed, so pupils open only the place where they live.
+  const steps = (area) => pw.steps.map((s, i) => {
+    const list = pw.entries.filter((e) => e.step === i + 1 && e.areas.includes(area));
+    return `          <li class="pw-step">
+            <h4><span class="pw-n" aria-hidden="true">${i + 1}</span><span class="vh">Step ${i + 1}: </span>${esc(s.name)}</h4>
+${list.length ? `            <ul class="pw-list">
+${list.map((e) => `              <li class="pw-item">
+                ${ext(e.url, '<b>' + esc(e.title) + '</b>')}
+                <p>${esc(e.desc)}</p>
+                <p class="pw-meta"><span class="tag">${esc(e.area)}</span><span class="tag tag-type">${esc(e.type.charAt(0).toUpperCase() + e.type.slice(1))}</span></p>
+                <p class="small muted">Source: ${e.source.map((src) => ext(src.url, esc(src.label))).join('; ')}</p>
+              </li>`).join('\n')}
+            </ul>` : '            <p class="pw-list pw-none">Your school careers leader can help with this step.</p>'}
+          </li>`;
+  }).join('\n');
+  const area = (name, inner) => `    <details class="pw-area">
+      <summary>${esc(name)}</summary>
+      <div class="pw-area-in">
+${inner}
+      </div>
+    </details>`;
+  const has = (a) => pw.entries.some((e) => e.areas.includes(a));
+  const areas = [];
+  if (has('gm')) areas.push(area('Greater Manchester', `        <ol class="pw-steps">
+${steps('gm')}
+        </ol>`));
+  if (has('eng')) areas.push(area('Somewhere else in England', `        <p class="small muted">This guide has local colleges for Greater Manchester so far. To find colleges and T Levels near you, see <a href="../#/near">Near you</a> in the roadmap tool.</p>
+        <ol class="pw-steps">
+${steps('eng')}
+        </ol>`));
+  areas.push(area('Scotland, Wales or Northern Ireland', `        <p>This guide does not have courses there yet. Your school careers adviser can help with each step, and <a href="../#/near">Near you</a> in the roadmap tool lists careers services in each nation.</p>`));
   return `
   <section class="card pathway" aria-labelledby="pw-h">
-    <h2 id="pw-h">Your pathway in ${esc(pw.area)}</h2>
-    <p class="small muted">${pw.steps.length} steps from school into this job. Checked ${esc(monthYear(newest))}.</p>
-    <ol class="pw-steps">
-${steps}
+    <h2 id="pw-h">Your pathway into this job</h2>
+    <p class="small muted">${pw.steps.length} steps from school into the job, and what each one gets you.</p>
+    <ol class="pw-map">
+${map}
     </ol>
-    <p class="small muted">Each link goes to the organisation’s own page. For help choosing, talk to your school careers leader.</p>
+    <h3 class="pw-local-h">Courses and contacts where you live</h3>
+    <p class="small muted">Open the place where you live. Checked ${esc(monthYear(newest))}. Each link goes to the organisation’s own page.</p>
+${areas.join('\n')}
+    <p class="small muted">In the <a href="../#/job/${esc(j.id)}">roadmap tool</a> you can choose your area once, or let your device suggest it. For help choosing, talk to your school careers leader.</p>
   </section>
 `;
 }
