@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-05';
+  S.build = '2026-12-06';
   var TOOL = 'Clean Energy Skills';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -27,7 +27,8 @@
   function pay(j) { return money(j.pay[0]) + ' to ' + money(j.pay[1]); }
   function roleTags(j) { return (j.roles || []).map(function (r) { return '<span class="tag tag-role">' + esc(D.roles[r]) + '</span>'; }).join(''); }
   function whyTags(r) { return r.im.map(function (id) { return '<span class="tag">' + esc(C.INT[id].label) + '</span>'; }).join(''); }
-  function ranked(id) { return C.rankJobs().filter(function (r) { return r.job.id === id; })[0]; }
+  // A job can be opened by its id (#/job/heatpump) or by the name used for its own page (#/job/heat-pump-engineer).
+  function ranked(id) { return C.rankJobs().filter(function (r) { return r.job.id === id || C.slug(r.job.name) === id; })[0]; }
   function partsOf(id) { return D.parts.filter(function (p) { return p.who.some(function (w) { return w[1].indexOf(id) !== -1; }); }); }
   function firstUnanswered() { var m = now().mine, done = [!!m.y, m.interests.length > 0, m.s3, !!m.style], i = done.indexOf(false); return i === -1 ? 0 : i; }
   function wordsHtml(list) { return '<dl class="words">' + list.map(function (w) { return '<div><dt>' + esc(w.t) + '</dt><dd>' + esc(w.d) + '</dd></div>'; }).join('') + '</dl>'; }
@@ -249,12 +250,90 @@
     }).join('') : '<p>The official job profile does not list entry requirements for this job.</p>';
     return '<h2 class="label">What GCSEs do I need?</h2>' + body + '<p class="muted small">From the official ' + esc(from) + ', checked ' + esc(D.entryChecked) + '.</p>';
   }
+  // A pathway: a picture of four steps from school into the job, the same for everyone, then courses and contacts
+  // for the area the pupil chooses (data/pathways.js). Only some jobs have one.
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function monthYear(iso) { var m = /^(\d{4})-(\d{2})/.exec(iso || ''); return m ? MONTHS[+m[2] - 1] + ' ' + m[1] : ''; }
+  // The areas, as on Near you. The choice is saved on this device only (C.setArea).
+  var AREAS = [['gm', 'Greater Manchester'], ['eng', 'Somewhere else in England'], ['sco', 'Scotland'], ['wal', 'Wales'], ['ni', 'Northern Ireland']];
+  function areaIn(a) { return a === 'eng' ? 'for England' : 'in ' + D.nearNames[a]; }
+  function areaChooser(labelId) {
+    var a = now().area;
+    return '<div class="choices area-choices" role="radiogroup" aria-labelledby="' + labelId + '">' + AREAS.map(function (o) { return '<label class="choice"><input type="radio" name="area" value="' + o[0] + '"' + (a === o[0] ? ' checked' : '') + '><span class="c-body">' + o[1] + '</span></label>'; }).join('') + '</div>' +
+      (D.config.locate ? '<p class="loc-row"><button type="button" class="btn btn-line btn-s" data-act="locate">' + ic('pin') + 'Use my location</button><span class="muted small">Your device asks you first. Your location stays on this device and is not saved.</span></p><p class="status" id="loc-status" role="status"></p>' : '');
+  }
+  function pathwayMap(pw, j) {
+    return '<ol class="pw-map">' + pw.steps.map(function (s, i) {
+      return '<li class="pw-stop"><span class="pw-dot" aria-hidden="true">' + (i + 1) + '</span><div class="pw-stop-t"><p class="pw-name"><span class="vh">Step ' + (i + 1) + ': </span>' + esc(s.name) + '</p><p>' + esc(s.does) + '</p>' +
+        '<p class="pw-get">' + ic('check') + '<span><span class="vh">What you get: </span>' + esc(s.get) + '</span></p></div></li>';
+    }).join('') + '</ol><p class="pw-goal" aria-hidden="true">' + ic('jobs') + esc(j.name) + '</p>';
+  }
+  function pathwayLocal(j, area, print) {
+    var pw = D.pathways && D.pathways[j.id];
+    if (!pw) return '';
+    if (!area) return print ? '' : '<p class="pw-empty">Choose where you live to see courses and contacts for each step.</p>';
+    var list = pw.entries.filter(function (e) { return e.areas.indexOf(area) !== -1; }), name = D.nearNames[area];
+    var near = print ? 'Near you, in the tool,' : '<a href="#/near">Near you</a>';
+    if (!list.length) return '<h3 class="pw-local-h">Courses and contacts ' + esc(areaIn(area)) + '</h3><p>This guide does not have courses ' + esc(areaIn(area)) + ' yet. Your school careers adviser can help with each step, and ' + near + ' lists careers services ' + esc(areaIn(area)) + '.</p>';
+    var newest = list.map(function (e) { return e.checked; }).sort().pop();
+    var ext = function (url, text) { return '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + text + '<span class="vh"> (opens in a new tab)</span></a>'; };
+    var steps = pw.steps.map(function (s, i) {
+      var items = list.filter(function (e) { return e.step === i + 1; }).map(function (e) {
+        return '<li class="pw-item">' + ext(e.url, '<b>' + esc(e.title) + '</b>') + '<p>' + esc(e.desc) + '</p>' +
+          '<p class="pw-meta"><span class="tag">' + esc(e.area) + '</span><span class="tag tag-type">' + esc(e.type.charAt(0).toUpperCase() + e.type.slice(1)) + '</span></p>' +
+          '<p class="small muted">Source: ' + e.source.map(function (x) { return ext(x.url, esc(x.label)); }).join('; ') + '</p></li>';
+      }).join('');
+      return '<li class="pw-step"><h4><span class="pw-n" aria-hidden="true">' + (i + 1) + '</span><span class="vh">Step ' + (i + 1) + ': </span>' + esc(s.name) + '</h4>' +
+        (items ? '<ul class="pw-list">' + items + '</ul>' : '<p class="pw-list pw-none">Your school careers leader can help with this step.</p>') + '</li>';
+    }).join('');
+    return '<h3 class="pw-local-h">Courses and contacts ' + esc(areaIn(area)) + '</h3><p class="small muted">Checked ' + esc(monthYear(newest)) + '. Each link goes to the organisation’s own page.' +
+      (pw.notes && pw.notes[area] ? ' ' + esc(pw.notes[area]).replace('Near you', near) : '') + '</p><ol class="pw-steps">' + steps + '</ol>';
+  }
+  function pathwayHtml(j, print) {
+    var pw = D.pathways && D.pathways[j.id];
+    if (!pw) return '';
+    return '<section class="pathway" aria-labelledby="pw-h"><h2 id="pw-h">Your pathway into this job</h2><p class="small muted">' + pw.steps.length + ' steps from school into the job, and what each one gets you.</p>' + pathwayMap(pw, j) +
+      (print ? '' : '<div class="pw-where"><h3 id="pw-where-h">Where do you live?</h3><p class="small muted">Choose your area to see courses and contacts for each step. It is saved on this device only.</p>' + areaChooser('pw-where-h') + '</div>') +
+      '<div class="pw-local" id="pw-local" data-job="' + j.id + '">' + pathwayLocal(j, now().area, print) + '</div>' +
+      (print ? '' : '<p class="small muted">For help choosing, talk to your school careers leader.</p>') + '</section>';
+  }
+  // Job pathways for the chosen area, on Near you
+  function nearPaths() {
+    var a = now().area;
+    if (!a || !D.pathways) return '';
+    var ids = Object.keys(D.pathways).filter(function (id) { return C.JOB[id] && D.pathways[id].entries.some(function (e) { return e.areas.indexOf(a) !== -1; }); });
+    if (!ids.length) return '';
+    return '<h2 class="label">Job pathways ' + esc(areaIn(a)) + '</h2><div class="near-list">' + ids.map(function (id) {
+      return '<a class="near-card" href="#/job/' + id + '"><span class="kicker">Pathway</span><b>' + esc(C.JOB[id].name) + '</b><span>' + D.pathways[id].steps.length + ' steps from school into the job, with courses and contacts ' + esc(areaIn(a)) + '.</span></a>';
+    }).join('') + '</div>';
+  }
+  // After the area changes: tick it everywhere, and redraw what depends on it
+  function areaChanged() {
+    var a = now().area;
+    $all('input[name="area"]').forEach(function (i) { i.checked = i.value === a; });
+    var nl = document.getElementById('near-list'); if (nl) nl.innerHTML = nearList();
+    var np = document.getElementById('near-paths'); if (np) np.innerHTML = nearPaths();
+    var pl = document.getElementById('pw-local'); if (pl && C.JOB[pl.getAttribute('data-job')]) pl.innerHTML = pathwayLocal(C.JOB[pl.getAttribute('data-job')], a);
+  }
+  // Use my location: the device's location picks the nearest town in data/places.js (loaded only now) and so an area.
+  // The location is used here and then thrown away: it is never saved or sent anywhere. Only the area is saved.
+  function areaAt(lat, lon) {
+    var best = null, bd = Infinity, k = Math.cos(lat * Math.PI / 180);
+    D.places.forEach(function (p) { var dy = (p[0] - lat) * 111.2, dx = (p[1] - lon) * 111.2 * k, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = p; } });
+    return best && best[2] !== 'out' && Math.sqrt(bd) <= 50 ? best[2] : '';
+  }
+  function loadPlaces(done) {
+    if (D.places) return done(true);
+    var sc = document.createElement('script');
+    sc.src = 'data/places.js'; sc.onload = function () { done(!!D.places); }; sc.onerror = function () { done(false); };
+    document.head.appendChild(sc);
+  }
   function jobBody(r) {
     var j = r.job, why = whyTags(r), words = C.wordsIn(C.routeText(j));
     var tl = C.jobTopics(r).map(function (t) { return '<li><b>' + esc(C.topicSubject(t)) + '</b> ' + esc(t.t) + '</li>'; }).join('');
     var where = [];
     D.parts.forEach(function (p) { p.who.forEach(function (w) { if (w[1].indexOf(j.id) === -1) return; var k = (D.partDoes && D.partDoes[w[0]]) || w[0], g = where.filter(function (x) { return x.k === k; })[0]; if (!g) where.push(g = { k: k, v: [] }); g.v.push(p.name); }); });
-    return '<div class="job-cols' + (where.length ? '' : ' no-aside') + '"><div class="job-a flow"><p class="lead-s">' + esc(j.what) + '</p>' +
+    return '<p class="lead-s">' + esc(j.what) + '</p>' + pathwayHtml(j) + '<div class="job-cols' + (where.length ? '' : ' no-aside') + '"><div class="job-a flow">' +
       (why ? '<h2 class="label">Why it fits</h2><div class="tags">' + why + '</div>' : '') +
       (j.day ? '<h2 class="label">A day might include</h2><p>' + esc(j.day.charAt(0).toUpperCase() + j.day.slice(1)) + '</p>' : '') +
       (j.skills ? '<h2 class="label">Skills you use</h2><div class="tags">' + j.skills.map(function (s) { return '<span class="tag tag-skill">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
@@ -331,11 +410,14 @@
       '<button type="button" class="btn btn-line" data-act="email" aria-expanded="' + ui.email + '" aria-controls="email-panel">' + ic('mail') + 'Email it</button>' +
       '<button type="button" class="btn btn-line" data-act="copy">' + ic('copy') + 'Copy text</button>' +
       '<button type="button" class="btn btn-line" data-act="share">' + ic(canShare ? 'share' : 'link') + (canShare ? 'Share a link' : 'Copy a link') + '</button></div>' +
+      '<p class="muted small" id="share-note">Your answers stay on this device. A shared link shows your four answers to whoever opens it.</p>' +
       '<p class="muted small">For teachers: <button type="button" class="link inline" data-act="pdf" data-mode="full">download the full version</button>, with every GCSE topic and what the course says.</p>' +
+      '<p class="muted small">Using a screen reader? <a href="#/print">Print or save as PDF</a> from a plain version of your roadmap that works well with screen readers.</p>' +
       '<p class="status" id="save-status" role="status"></p>' +
       '<div class="email-panel" id="email-panel"' + (ui.email ? '' : ' hidden') + '><p class="label">A designed email, with your four jobs</p><div class="email-preview" id="email-preview" tabindex="0" role="group" aria-label="Preview of the designed email"></div>' +
-      '<p id="email-h"><strong>Which email do you use?</strong> Choose one. The designed email is copied for you and a new message opens. Then press and hold in the message, or right-click, and choose Paste.</p><div class="send-grid" role="group" aria-labelledby="email-h">' +
-      [['gmail', 'Gmail'], ['outlook', 'Hotmail or Outlook.com'], ['school', 'School or work Outlook'], ['app', 'Email app']].map(function (x) { return '<a class="btn btn-line btn-s" data-send="' + x[0] + '" href="#"' + (x[0] === 'app' ? '' : ' target="_blank" rel="noopener"') + '>' + x[1] + '</a>'; }).join('') + '</div>' +
+      '<p id="email-h"><strong>Which email do you use?</strong> Choose one. The designed email is copied for you and a new message opens. Then press and hold in the message, or right-click, and choose Paste.</p>' +
+      '<p class="email-note" id="email-note">Your roadmap text goes into a new email in the service you choose, such as Gmail or Outlook. You choose who gets it.</p><div class="send-grid" role="group" aria-labelledby="email-h" aria-describedby="email-note">' +
+      [['gmail', 'Gmail'], ['outlook', 'Hotmail or Outlook.com'], ['school', 'School or work Outlook'], ['app', 'Email app']].map(function (x) { return '<a class="btn btn-line btn-s" data-send="' + x[0] + '" href="#" aria-describedby="email-note"' + (x[0] === 'app' ? '' : ' target="_blank" rel="noopener"') + '>' + x[1] + '</a>'; }).join('') + '</div>' +
       '<p class="email-hint" id="email-status" role="status"></p>' +
       '<p class="small"><button type="button" class="link inline" data-act="emailrich">Copy the designed email</button> on its own, to paste anywhere. A web page cannot put a designed email into your message for you, so pasting is the one step left. If copying is not allowed on your device, a plain version opens instead, ready to send. For the full version, attach the PDF.</p>' +
       '<details class="fold"><summary>See the plain message or copy it</summary><label for="email-subject">Subject</label><input class="field" id="email-subject" readonly><label for="email-body">Message</label><textarea class="field" id="email-body" readonly rows="10"></textarea><button type="button" class="btn btn-line btn-s" data-act="emailcopy">Copy message</button></details></div>' +
@@ -351,7 +433,7 @@
       var n = Math.min(4, Math.max(1, Number(arg) || firstUnanswered() + 1)), q = QUESTIONS[n - 1];
       return { t: 'Question ' + n + ' of 4', cls: 'immersive', html:
         '<header class="q-top"><a class="round" href="' + (n > 1 ? '#/q/' + (n - 1) : '#/') + '">' + ic('back') + '<span class="vh">' + (n > 1 ? 'Back to question ' + (n - 1) : 'Back to the start') + '</span></a><div class="segs" data-n="' + n + '" role="img" aria-label="Question ' + n + ' of 4"><i></i><i></i><i></i><i></i></div><span class="q-n" aria-hidden="true">' + n + ' of 4</span></header>' +
-        '<form class="ask" id="quiz" novalidate><h1 id="q-h" tabindex="-1">' + q.title + '</h1>' + questionBody(n - 1) + '<p class="privacy">Your answers are saved on this device only. This page does not collect them. <a href="privacy.html">Privacy</a></p></form>' +
+        '<form class="ask" id="quiz" novalidate><h1 id="q-h" tabindex="-1">' + q.title + '</h1>' + questionBody(n - 1) + '<p class="privacy">Your answers stay on this device. This page does not collect them. A shared link shows your four answers to whoever opens it. <a href="privacy.html">Privacy</a></p></form>' +
         '<footer class="q-foot">' + (n < 4 ? '<a class="btn btn-block btn-big" href="#/q/' + (n + 1) + '">Next question</a>' : '<a class="btn btn-block btn-big" href="#/roadmap" data-act="mine">See my roadmap</a>') + '<button type="button" class="ghost" data-act="reset">Start again</button></footer>' };
     },
     roadmap: function (arg, fam) {
@@ -384,6 +466,42 @@
       return { t: ex ? 'Example roadmap' : sh ? 'A roadmap shared with you' : 'Your roadmap', tab: 'roadmap', html: '<div class="pad">' + head + seg + '</div><div class="pad flow">' + body + '</div>' + (fam ? '' : '<div class="print-only" id="print-all"></div>') };
     },
     families: function () { return V.roadmap('', true); },
+    // Print or save as PDF: the whole roadmap as plain headings and lists, in reading order, so it works with screen
+    // readers and prints cleanly. The browser's own Save as PDF keeps the headings. The two PDF downloads stay as they are.
+    print: function () {
+      var g = now(), ex = g.view === 'example', sh = g.view === 'shared';
+      var title = ex ? 'Example roadmap' : sh ? 'A roadmap shared with you' : 'My clean energy skills roadmap';
+      if (!ex && !sh && !C.hasAnswers(g.mine)) return page('Print or save as PDF', '<p>Answer the four questions first, then come back here to print your roadmap or save it as a PDF.</p><p><a class="btn" href="#/q">Build my roadmap</a></p>');
+      var shift = function (h) { return h.replace(/<(\/?)h4\b/g, '<$1h6').replace(/<(\/?)h3\b/g, '<$1h5').replace(/<(\/?)h2\b/g, '<$1h4'); };
+      var job = function (r) {
+        var j = r.job, topics = C.jobTopics(r);
+        return '<section class="pr-job" aria-labelledby="pr-' + j.id + '"><h3 id="pr-' + j.id + '">' + esc(j.name) + '</h3><p><b>' + pay(j) + '</b> a year, from starting pay to experienced</p><p>' + esc(j.what) + '</p>' +
+          (j.day ? '<h4>A day might include</h4><p>' + esc(j.day.charAt(0).toUpperCase() + j.day.slice(1)) + '</p>' : '') +
+          (j.skills ? '<h4>Skills you use</h4><ul>' + j.skills.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+          (topics.length ? '<h4>GCSE topics it uses</h4><ul>' + topics.map(function (t) { return '<li><b>' + esc(C.topicSubject(t)) + ':</b> ' + esc(t.t) + '</li>'; }).join('') + '</ul>' : '') +
+          '<h4>Ways in</h4><ul>' + j.routes.map(function (x) { return '<li><b>' + esc(x.k) + ':</b> ' + esc(x.v) + '</li>'; }).join('') + '</ul>' +
+          shift(entryHtml(j)).replace(/ class="label"/g, '') + shift(pathwayHtml(j, true)) +
+          '<p><a href="' + j.url + '" target="_blank" rel="noopener">Full job profile for ' + esc(j.name) + '<span class="vh"> (opens in a new tab)</span></a></p></section>';
+      };
+      var st = g.state, subs = C.chosenSubjects();
+      var topics = subs.map(function (sid) {
+        var list = D.topics.filter(function (t) { return t.s === sid && (!t.triple || st.sci === 'separate'); });
+        return list.length ? '<h3>' + esc(C.subjLabel(sid)) + '</h3><ul>' + list.map(function (t) { return '<li><b>' + esc(t.t) + ':</b> ' + esc(t.use) + '</li>'; }).join('') + '</ul>' : '';
+      }).join('');
+      var body = '<p>This version of the roadmap is plain headings and lists, in reading order, so it works well with screen readers. To keep it, print it, or choose Save as PDF in the print window.</p>' +
+        '<p><button type="button" class="btn" data-act="print">' + ic('down') + 'Print or save as PDF</button></p>' +
+        '<p class="muted small">' + (ex || sh ? '' : 'Your answers stay on this device. ') + 'A guide, not advice: talk to your careers adviser before you choose. Information checked ' + esc(D.checked) + '.</p>' +
+        '<h2>' + (demo() ? 'Jobs that fit this pupil' : 'Jobs that fit you') + '</h2>' + g.top.map(job).join('') +
+        '<h2>' + (demo() ? 'Timeline for this pupil' : 'Your timeline') + '</h2>' + datesList() +
+        (topics ? '<h2>GCSE topics to look out for</h2><p class="muted small">From the Department for Education\'s subject content for each GCSE in England.</p>' + topics : '') +
+        '<h2>What to do next</h2>' + nextList() + '<h2>For parents and carers</h2>' + parentsList() +
+        '<h2>Good to know</h2><ul class="ticks">' + D.goodToKnow.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
+        '<h2>Words explained</h2>' + wordsHtml(D.words) +
+        '<p class="muted small">Made with Clean Energy Skills: ' + esc(C.shortUrl(D.config.toolUrl)) + '</p>';
+      var v = page(title, body, '#/roadmap', 'Print or save as PDF');
+      v.html = v.html.replace('<div class="pad flow">', '<div class="pad flow print-view">');
+      return v;
+    },
     job: function (id) {
       var r = ranked(id) || now().top[0], j = r.job;
       var back = ['home', 'jobs', 'topics', 'families', 'search', 'ask'].indexOf(ui.last) !== -1 ? '#/' + ui.last : '#/roadmap';
@@ -400,8 +518,7 @@
         D.parts.map(function (p) { return '<button type="button" class="chip" data-part="' + p.id + '" aria-pressed="' + (ui.part === p.id) + '">' + esc(p.short || p.name) + '</button>'; }).join('') + '</div><div class="part-box" id="part-box" aria-live="polite">' + partPanel() + '</div></div></div>' };
     },
     near: function () {
-      var a = now().area, opts = [['gm', 'Greater Manchester'], ['eng', 'Somewhere else in England'], ['sco', 'Scotland'], ['wal', 'Wales'], ['ni', 'Northern Ireland']];
-      return { t: 'Near you', tab: 'near', html: '<div class="pad flow"><h1 tabindex="-1">Near you</h1><p class="muted" id="near-hint">Where do you live? This is saved on this device only, like your answers.</p><div class="choices" role="radiogroup" aria-labelledby="near-hint">' + opts.map(function (o) { return '<label class="choice"><input type="radio" name="area" value="' + o[0] + '"' + (a === o[0] ? ' checked' : '') + '><span class="c-body">' + o[1] + '</span></label>'; }).join('') + '</div><div class="near-list" id="near-list" aria-live="polite">' + nearList() + '</div></div>' };
+      return { t: 'Near you', tab: 'near', html: '<div class="pad flow"><h1 tabindex="-1">Near you</h1><p class="muted" id="near-hint">Where do you live? This is saved on this device only, like your answers.</p>' + areaChooser('near-hint') + '<div class="near-list" id="near-list" aria-live="polite">' + nearList() + '</div><div class="flow" id="near-paths" aria-live="polite">' + nearPaths() + '</div></div>' };
     },
     dates: function () { return page(demo() ? 'Timeline for this pupil' : 'Your timeline', datesList()); },
     next: function () { return page('What to do next', nextList() + '<h2>For parents and carers</h2>' + parentsList()); },
@@ -745,6 +862,26 @@
       $('use', b).setAttribute('href', '#i-' + (ui.moving ? 'pause' : 'play')); $('span', b).textContent = ui.moving ? 'Pause' : 'Play';
     },
     pdf: function (b) { makePdf(b); },
+    print: function () { window.print(); },
+    locate: function () {
+      var st = document.getElementById('loc-status'), pos = null, ready = false, over = false;
+      var say = function (m) { if (st) st.textContent = m; };
+      var finish = function () {
+        if (over || !pos || !ready) return;
+        over = true;
+        var a = areaAt(pos.latitude, pos.longitude); pos = null;
+        if (!a) { say('Your location looks to be outside the areas this guide covers. Please choose the nearest one.'); return; }
+        C.setArea(a); areaChanged();
+        say('Your location suggests ' + D.nearNames[a] + ', so it is now chosen. If that is wrong, choose your area.');
+      };
+      if (!D.config.locate) return;   // switched off in data/guide.js
+      if (!navigator.geolocation) { say('This browser cannot share a location. Please choose your area.'); return; }
+      say('Asking your device for your location\u2026');
+      loadPlaces(function (ok) { if (!ok) { over = true; say('Sorry, that did not work. Please choose your area.'); return; } ready = true; finish(); });
+      navigator.geolocation.getCurrentPosition(function (p) { pos = { latitude: p.coords.latitude, longitude: p.coords.longitude }; finish(); },
+        function (err) { if (over) return; over = true; say(err && err.code === 1 ? 'Your location was not shared. Please choose your area.' : 'Your device could not find your location. Please choose your area.'); },
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    },
     email: function (b) { hideFallback(); setStatus(''); ui.email = !ui.email; document.getElementById('email-panel').hidden = !ui.email; b.setAttribute('aria-expanded', String(ui.email)); if (ui.email) fillEmail(); },
     emailrich: function () {
       copyRich(emailHtml(), C.emailBody(), document.getElementById('email-preview'),
@@ -819,7 +956,7 @@
   });
   document.addEventListener('change', function (e) {
     var el = e.target, n = el.name;
-    if (n === 'area') { C.setArea(el.value); document.getElementById('near-list').innerHTML = nearList(); return; }
+    if (n === 'area') { C.setArea(el.value); areaChanged(); if (document.getElementById('pw-local')) announce('Showing courses and contacts ' + areaIn(el.value) + '.'); return; }
     if (n === 'theme') { setTheme(el.value); return; }
     if (['year', 'interest', 'sci', 'subject', 'style'].indexOf(n) === -1) return;
     var checked = function (name) { return $all('input[name="' + name + '"]:checked', view).map(function (x) { return x.value; }); };

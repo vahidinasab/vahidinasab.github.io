@@ -28,7 +28,7 @@ const START_FROM_SUBJECT = '../?src=subject-page#/q';
 const sandbox = { window: {} };
 sandbox.window.SLES = undefined;
 vm.createContext(sandbox);
-for (const f of ['guide.js', 'subjects.js', 'jobs.js', 'home.js', 'entry.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'), sandbox, { filename: f });
+for (const f of ['guide.js', 'subjects.js', 'jobs.js', 'home.js', 'entry.js', 'pathways.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'), sandbox, { filename: f });
 const DATA = sandbox.window.SLES.data;
 const { jobs: JOBS, subjects: SUBJECTS, topics: TOPICS, interests: INTERESTS, roles: ROLES, words: WORDS, parts: PARTS, separateSrc: SEPARATE_SRC, checked } = DATA;
 if (!JOBS || !SUBJECTS || !TOPICS || !checked) throw new Error('Could not read the data files in data/');
@@ -161,6 +161,68 @@ ${body}  <p class="muted small">From the official ${esc(from)}, checked ${esc(DA
 `;
 }
 
+// ---------- Pathways (data/pathways.js): four steps from school into a job, with real places and links ----------
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monthYear = (iso) => { const m = /^(\d{4})-(\d{2})/.exec(iso || ''); return m ? MONTHS[+m[2] - 1] + ' ' + m[1] : ''; };
+for (const [id, pw] of Object.entries(DATA.pathways || {})) {
+  for (const e of pw.entries) if (e.reviewBy && e.reviewBy < TODAY) console.warn(`Warning: the ${id} pathway entry "${e.title}" was due for a re-check by ${e.reviewBy}. Open its links again and change its checked date.`);
+}
+function pathwaySection(j) {
+  const pw = DATA.pathways && DATA.pathways[j.id];
+  if (!pw) return '';
+  const newest = pw.entries.map((e) => e.checked).sort().pop();
+  const ext = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${text}<span class="vh"> (opens in a new tab)</span></a>`;
+  const tick = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // The picture: the four steps and what each one gets you, the same for everyone.
+  const map = pw.steps.map((s, i) => `      <li class="pw-stop"><span class="pw-dot" aria-hidden="true">${i + 1}</span><div class="pw-stop-t">
+        <h3 class="pw-name"><span class="vh">Step ${i + 1}: </span>${esc(s.name)}</h3>
+        <p>${esc(s.does)}</p>
+        <p class="pw-get">${tick}<span><span class="vh">What you get: </span>${esc(s.get)}</span></p>
+      </div></li>`).join('\n');
+  // The details for one area, step by step. Shown closed, so pupils open only the place where they live.
+  const steps = (area) => pw.steps.map((s, i) => {
+    const list = pw.entries.filter((e) => e.step === i + 1 && e.areas.includes(area));
+    return `          <li class="pw-step">
+            <h4><span class="pw-n" aria-hidden="true">${i + 1}</span><span class="vh">Step ${i + 1}: </span>${esc(s.name)}</h4>
+${list.length ? `            <ul class="pw-list">
+${list.map((e) => `              <li class="pw-item">
+                ${ext(e.url, '<b>' + esc(e.title) + '</b>')}
+                <p>${esc(e.desc)}</p>
+                <p class="pw-meta"><span class="tag">${esc(e.area)}</span><span class="tag tag-type">${esc(e.type.charAt(0).toUpperCase() + e.type.slice(1))}</span></p>
+                <p class="small muted">Source: ${e.source.map((src) => ext(src.url, esc(src.label))).join('; ')}</p>
+              </li>`).join('\n')}
+            </ul>` : '            <p class="pw-list pw-none">Your school careers leader can help with this step.</p>'}
+          </li>`;
+  }).join('\n');
+  const area = (name, inner) => `    <details class="pw-area">
+      <summary>${esc(name)}</summary>
+      <div class="pw-area-in">
+${inner}
+      </div>
+    </details>`;
+  const has = (a) => pw.entries.some((e) => e.areas.includes(a));
+  const note = (a) => (pw.notes && pw.notes[a] ? `        <p class="small muted">${esc(pw.notes[a]).replace('Near you', '<a href="../#/near">Near you</a> in the roadmap tool')}</p>\n` : '');
+  const AREAS = [['gm', 'Greater Manchester'], ['eng', 'Somewhere else in England'], ['sco', 'Scotland'], ['wal', 'Wales'], ['ni', 'Northern Ireland']];
+  const areas = AREAS.filter(([a]) => has(a)).map(([a, name]) => area(name, `${note(a)}        <ol class="pw-steps">
+${steps(a)}
+        </ol>`));
+  const missing = AREAS.filter(([a]) => !has(a)).map(([, name]) => name);
+  if (missing.length) areas.push(area(missing.join(', ').replace(/, ([^,]*)$/, ' or $1'), `        <p>This guide does not have courses there yet. Your school careers adviser can help with each step, and <a href="../#/near">Near you</a> in the roadmap tool lists careers services in each nation.</p>`));
+  return `
+  <section class="card pathway" aria-labelledby="pw-h">
+    <h2 id="pw-h">Your pathway into this job</h2>
+    <p class="small muted">${pw.steps.length} steps from school into the job, and what each one gets you.</p>
+    <ol class="pw-map">
+${map}
+    </ol>
+    <h3 class="pw-local-h">Courses and contacts where you live</h3>
+    <p class="small muted">Open the place where you live. Checked ${esc(monthYear(newest))}. Each link goes to the organisation’s own page.</p>
+${areas.join('\n')}
+    <p class="small muted">In the <a href="../#/job/${esc(j.id)}">roadmap tool</a> you can choose your area once, and it shows only the courses for that area. For help choosing, talk to your school careers leader.</p>
+  </section>
+`;
+}
+
 // ---------- Job pages ----------
 function jobPage(j) {
   const file = 'jobs/' + jobFile(j), url = BASE + file;
@@ -192,7 +254,7 @@ function jobPage(j) {
     <p class="pay"><strong>${payText(j)}</strong> a year</p>
     <p class="muted small">From starting pay to experienced. This is the typical yearly pay on the job's official profile.${j.alt ? ' ' + esc(j.alt) + '.' : ''}</p>
   </section>
-${j.day ? `
+${pathwaySection(j)}${j.day ? `
   <h2>A day might include</h2>
   <p>${esc(j.day.charAt(0).toUpperCase() + j.day.slice(1))}</p>
 ` : ''}${j.skills ? `
