@@ -17,7 +17,7 @@
   }
   // build(pdfLib, 'summary' or 'full') gives the PDF's bytes; name(mode) gives its file name.
   S.pdf = {
-    name: function (mode) { var state = C.get().state; return pdfName(mode); function pdfName(mode) { return 'local-energy-skills-roadmap' + (state.y ? '-year-' + state.y : '') + (mode === 'full' ? '-full' : '') + '.pdf'; } },
+    name: function (mode) { var y = C.get().state.y; return 'clean-energy-skills-roadmap' + (y ? '-year-' + y : '') + (mode === 'full' ? '-full' : '') + '.pdf'; },
     build: function (L, mode, level) {
       var now = C.get(), state = now.state, currentTop = now.top, area = now.area;
       return loadLogo().then(function () { return buildPdf(L, mode, level); });
@@ -496,7 +496,7 @@
             p.drawText(pn, { x: W - M - textW(F.reg, pn, 7), y: 32, size: 7, font: F.reg, color: C.muted });
           });
 
-          doc.setTitle('My clean energy skills roadmap' + (mode === 'full' ? ', full version' : ''));
+          doc.setTitle('My clean energy skills roadmap' + (mode === 'full' ? ', full version' : ''), { showInWindowTitleBar: true });
           doc.setAuthor('Clean Energy Skills');
           doc.setSubject('A personal roadmap from GCSE topics to jobs in sustainable, local energy');
           doc.setCreator('Clean Energy Skills, ' + CONFIG.toolUrl);

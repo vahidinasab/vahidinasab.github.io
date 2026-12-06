@@ -48,7 +48,7 @@ h1{font-family:"Archivo",Arial,sans-serif;font-weight:800;font-size:${j.name.len
 .tag{padding:7px 15px;border-radius:999px;background:#FFFFFF;color:#032A3B;font-size:19px;font-weight:700}
 </style></head><body>
 <div class="text">
-  <div class="top"><img src="${file('assets/uos-logo-white.png')}" alt=""><span class="rule"></span><span class="tool">Sustainable Local Energy<br>Skills Roadmap</span></div>
+  <div class="top"><img src="${file('assets/uos-logo-white.png')}" alt=""><span class="rule"></span><span class="tool">Clean Energy Skills</span></div>
   <p class="eyebrow">Clean energy job</p>
   <h1>${esc(j.name)}</h1>
   <p class="what">${esc(j.what)}</p>

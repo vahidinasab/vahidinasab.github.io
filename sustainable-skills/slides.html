@@ -60,6 +60,9 @@ td:first-child{font-weight:700;color:var(--ink)}
 .controls button,.controls a{min-height:42px;padding:8px 16px;border-radius:10px;border:1.5px solid #1C4657;background:transparent;color:#EDF0F5;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
 .controls button:hover,.controls a:hover{border-color:#EDF0F5}
 .controls :focus-visible{outline:2.5px solid #FFFFFF;outline-offset:2px}
+/* The slide area can be reached with the Tab key, so it can be scrolled with the arrow keys on a narrow screen */
+.stage:focus{outline:none}
+.stage:focus-visible{outline:3px solid #FFFFFF;outline-offset:-3px;border-radius:6px}
 .count{min-width:5.5em;text-align:center}
 :fullscreen .controls{display:none}
 /* On a phone held upright a slide grows to fit its words, so nothing is cut off. */
@@ -79,6 +82,16 @@ td:first-child{font-weight:700;color:var(--ink)}
 .slide.title::after{content:"";position:absolute;bottom:-2%;left:66%;width:8.5%;height:27%;background:#D8D2C4;transform:skewX(-30deg);border-radius:.4em .4em 0 0}
 .slide.title .s-logo{height:17%;z-index:1;border-radius:22%;box-shadow:0 0 0 .12em #FFFFFF}
 .qr{width:13em;height:13em}
+/* On a phone held upright: the gaps are in em, not a share of the height, so the words never spill past the edges
+   or into the footer. The title slide's words run the full width, in order, with a red line instead of the wedge,
+   so no words sit over other words or over the coloured shapes. */
+@media screen and (max-width:640px) and (orientation:portrait){
+  .slide{gap:.8em;align-content:start;padding-bottom:3.2em}
+  .slide.title{padding-right:5.2%;padding-bottom:1.8em;box-shadow:inset 0 -.5em 0 #D71A20}
+  .slide.title::before,.slide.title::after{display:none}
+  .slide.title .s-logo{position:static;justify-self:start;height:3.4em}
+  .slide.title .s-copy{position:static;width:auto}
+}
 
 @media print{
   @page{size:A4 landscape;margin:0}
@@ -90,7 +103,7 @@ td:first-child{font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body>
-<main class="stage" id="stage" aria-live="polite">
+<main class="stage" id="stage" aria-live="polite" tabindex="0" aria-label="Current slide. On a phone, scroll to read it all.">
   <section class="slide title" aria-label="Slide 1 of 7">
     <img class="s-logo" src="assets/logo.svg" alt="Clean Energy Skills">
     <p class="kicker">Clean Energy Skills</p>

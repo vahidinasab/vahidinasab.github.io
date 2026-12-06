@@ -10,7 +10,7 @@
 <script>try{var t=localStorage.getItem('gcse-clean-energy-roadmap-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>GCSEs to clean energy jobs: free roadmap for Years 7 to 11</title>
 <meta name="description" content="Free for pupils in Years 7 to 11, parents and teachers. Answer four questions to see clean energy jobs that fit you, their pay and the GCSE topics they use.">
-<meta name="sles-build" content="2026-12-05">
+<meta name="sles-build" content="2026-12-06">
 <link rel="canonical" href="https://vahidinasab.github.io/sustainable-skills/">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#032A3B" media="(prefers-color-scheme: dark)">
@@ -395,6 +395,12 @@ html.immersive-on{scroll-padding-top:1rem;scroll-padding-bottom:9rem}
 .email-preview img{max-width:100%;height:auto}
 .email-copy{position:fixed;left:-200vw;top:0;width:640px}
 .email-hint{padding:.75rem .9rem;border-left:4px solid var(--accent);border-radius:var(--r-s);background:var(--tint);color:var(--ink);font-weight:600} .email-hint:empty{display:none}
+.email-note{padding:.6rem .85rem;border-left:4px solid var(--line-2);border-radius:var(--r-s);background:var(--sunk);color:var(--text);font-size:.9375rem}
+/* Print or save as PDF (#/print): plain headings and lists, in reading order */
+.print-view h4{font-size:1rem} .print-view h5{font-size:.9375rem}
+.print-view ul:not(.ticks):not(.pw-steps):not(.pw-list){padding-left:1.25rem} .print-view li + li{margin-top:.25rem}
+.pr-job{padding-top:.9rem;border-top:1px solid var(--line)} .pr-job > * + *{margin-top:.5rem}
+.flow > .pr-job{margin-top:1rem}
 
 /* ---------- Search, and the choice of light or dark ---------- */
 /* ---------- Search or ask ---------- */
@@ -450,6 +456,18 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 .dm-item.is-dim .dm-label{color:var(--muted)} .dm-item.is-dim .dm-dot{opacity:.45}
 .road-grid{display:grid;gap:.875rem}
 .job-b,.job-c{margin-top:.875rem}
+/* The pathway on a job page: four numbered steps, each with real places and links (data/pathways.js) */
+.flow > .pathway{margin-top:1.25rem}
+.pathway{padding:1rem;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--line)}
+.pathway > * + *{margin-top:.5rem}
+.pw-steps{list-style:none;padding:0;margin-bottom:0;display:grid;gap:1.1rem}
+.pw-step h3{display:flex;align-items:center;gap:.55rem}
+.pw-n{flex:none;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--body);font-size:.9375rem;font-weight:700;letter-spacing:0}
+.pw-list{list-style:none;margin:.5rem 0 0 .85rem;padding:0 0 0 1.05rem;border-left:2px solid var(--line);display:grid;gap:.9rem}
+.pw-item > * + *{margin-top:.3rem}
+.pw-item p{margin-bottom:0}
+.pw-meta{display:flex;flex-wrap:wrap;gap:.35rem}
+.tag-type{background:transparent;border:1px solid var(--line-2);color:var(--muted)}
 
 /* ---------- Tablets held upright, and large phones on their side ---------- */
 @media screen and (min-width:600px){
@@ -520,7 +538,7 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
   :root,:root[data-theme]{--bg:#FFFFFF;--surface:#FFFFFF;--sunk:#EEF2F5;--line:#C9D1DA;--line-2:#9AA6B2;--ink:#032A3B;--text:#1D3542;--muted:#4A5763;--accent:#D71A20;--accent-d:#D71A20;--on-accent:#FFFFFF;--tint:#ECE9E1;--sel-bg:#032A3B;--sel-fg:#FFFFFF;--show-light:block;--show-dark:none;--night:none;--night-vis:visible;--shadow:none;color-scheme:light}
   @page{margin:14mm}
   body{background:#FFFFFF;font-size:10.5pt}
-  .nav,.skip,.toast,.bar-back,.seg,.carousel,.dots-n,.car-nav,.rows,.save,.btn,.pause,.chips,.hero-map,.map-card,.who,.browse,.links,.h-row{display:none !important}
+  .nav,.skip,.toast,.bar-back,.bar-btn,.seg,.carousel,.dots-n,.car-nav,.rows,.save,.btn,.pause,.chips,.hero-map,.map-card,.who,.browse,.links,.h-row{display:none !important}
   .bar{position:static;border-bottom:1px solid var(--line)}
   .shell{display:block} .col{padding:0} .view{max-width:none}
   .print-only{display:block;padding:0 1rem} .print-only > * + *{margin-top:.75rem} .print-only h2{margin-top:1.5rem}
@@ -536,6 +554,7 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 <script defer src="data/jobs.js"></script>
 <script defer src="data/home.js"></script>
 <script defer src="data/entry.js"></script>
+<script defer src="data/pathways.js"></script>
 <script defer src="js/core.js"></script>
 <script defer src="js/ask.js"></script>
 <script defer src="js/app.js"></script>

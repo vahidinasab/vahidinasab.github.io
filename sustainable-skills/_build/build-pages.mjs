@@ -28,7 +28,7 @@ const START_FROM_SUBJECT = '../?src=subject-page#/q';
 const sandbox = { window: {} };
 sandbox.window.SLES = undefined;
 vm.createContext(sandbox);
-for (const f of ['guide.js', 'subjects.js', 'jobs.js', 'home.js', 'entry.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'), sandbox, { filename: f });
+for (const f of ['guide.js', 'subjects.js', 'jobs.js', 'home.js', 'entry.js', 'pathways.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'), sandbox, { filename: f });
 const DATA = sandbox.window.SLES.data;
 const { jobs: JOBS, subjects: SUBJECTS, topics: TOPICS, interests: INTERESTS, roles: ROLES, words: WORDS, parts: PARTS, separateSrc: SEPARATE_SRC, checked } = DATA;
 if (!JOBS || !SUBJECTS || !TOPICS || !checked) throw new Error('Could not read the data files in data/');
@@ -161,6 +161,40 @@ ${body}  <p class="muted small">From the official ${esc(from)}, checked ${esc(DA
 `;
 }
 
+// ---------- Pathways (data/pathways.js): four steps from school into a job, with real places and links ----------
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monthYear = (iso) => { const m = /^(\d{4})-(\d{2})/.exec(iso || ''); return m ? MONTHS[+m[2] - 1] + ' ' + m[1] : ''; };
+for (const [id, pw] of Object.entries(DATA.pathways || {})) {
+  for (const e of pw.entries) if (e.reviewBy && e.reviewBy < TODAY) console.warn(`Warning: the ${id} pathway entry "${e.title}" was due for a re-check by ${e.reviewBy}. Open its links again and change its checked date.`);
+}
+function pathwaySection(j) {
+  const pw = DATA.pathways && DATA.pathways[j.id];
+  if (!pw) return '';
+  const newest = pw.entries.map((e) => e.checked).sort().pop();
+  const ext = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${text}<span class="vh"> (opens in a new tab)</span></a>`;
+  const steps = pw.steps.map((name, i) => `    <li class="pw-step">
+      <h3><span class="pw-n" aria-hidden="true">${i + 1}</span><span class="vh">Step ${i + 1}: </span>${esc(name)}</h3>
+      <ul class="pw-list">
+${pw.entries.filter((e) => e.step === i + 1).map((e) => `        <li class="pw-item">
+          ${ext(e.url, '<b>' + esc(e.title) + '</b>')}
+          <p>${esc(e.desc)}</p>
+          <p class="pw-meta"><span class="tag">${esc(e.area)}</span><span class="tag tag-type">${esc(e.type.charAt(0).toUpperCase() + e.type.slice(1))}</span></p>
+          <p class="small muted">Source: ${e.source.map((s) => ext(s.url, esc(s.label))).join('; ')}</p>
+        </li>`).join('\n')}
+      </ul>
+    </li>`).join('\n');
+  return `
+  <section class="card pathway" aria-labelledby="pw-h">
+    <h2 id="pw-h">Your pathway in ${esc(pw.area)}</h2>
+    <p class="small muted">${pw.steps.length} steps from school into this job. Checked ${esc(monthYear(newest))}.</p>
+    <ol class="pw-steps">
+${steps}
+    </ol>
+    <p class="small muted">Each link goes to the organisation’s own page. For help choosing, talk to your school careers leader.</p>
+  </section>
+`;
+}
+
 // ---------- Job pages ----------
 function jobPage(j) {
   const file = 'jobs/' + jobFile(j), url = BASE + file;
@@ -192,7 +226,7 @@ function jobPage(j) {
     <p class="pay"><strong>${payText(j)}</strong> a year</p>
     <p class="muted small">From starting pay to experienced. This is the typical yearly pay on the job's official profile.${j.alt ? ' ' + esc(j.alt) + '.' : ''}</p>
   </section>
-${j.day ? `
+${pathwaySection(j)}${j.day ? `
   <h2>A day might include</h2>
   <p>${esc(j.day.charAt(0).toUpperCase() + j.day.slice(1))}</p>
 ` : ''}${j.skills ? `
