@@ -29,11 +29,15 @@
     advice: ['careers adviser', 'careers advisor', 'careers advice', 'advice', 'who can help', 'talk to someone', 'official'],
     word: ['what is', "what's", 'what are', 'what does', 'mean', 'meaning', 'explain', 'define'],
     entry: ['gcses do i need', 'gcses do you need', 'gcses i need', 'gcses you need', 'what gcses', 'which gcses', 'how many gcses', 'grades do i need', 'grades do you need', 'what grades', 'entry requirement', 'qualifications do i need', 'qualifications do you need'],
-    top: ['highest paid', 'best paid', 'most money', 'pays most', 'pays the most', 'pay most', 'pay the most', 'paid the most', 'earn most', 'earn the most', 'earns the most', 'highest pay', 'highest paying', 'best pay', 'best paying', 'highest salary', 'best salary'],
+    top: ['higher pay', 'better paid', 'pays more', 'more money', 'highest paid', 'best paid', 'most money', 'pays most', 'pays the most', 'pay most', 'pay the most', 'paid the most', 'earn most', 'earn the most', 'earns the most', 'highest pay', 'highest paying', 'best pay', 'best paying', 'highest salary', 'best salary'],
     nodegree: ['without university', 'without uni', 'without going to uni', 'without a degree', 'without degree', 'no degree', 'no university', 'not go to uni', 'not going to uni', "don't need a degree", 'do not need a degree', "don't need university", 'not need a degree', 'not need university', "don't want to go to uni", 'do not want to go to uni', 'instead of university', 'instead of uni', 'straight from school'],
     degree: ['need a degree', 'needs a degree', 'need university', 'need to go to uni', 'degree jobs', 'jobs with a degree', 'through university', 'with a degree'],
     hello: ['hi', 'hello', 'hey', 'help', 'what can you do', 'how does this work', 'how does it work', 'how does the tool work', 'how does the app work', 'how do i use', 'how can i use', 'how do you use', 'how should i use', 'how to use', 'how do i start', 'get started', 'getting started', 'what is this tool', 'what is this app', 'what does this tool do', 'what does this app do', 'user guide', 'manual', 'instructions'],
-    thanks: ['thanks', 'thank you', 'cheers']
+    thanks: ['thanks', 'thank you', 'cheers'],
+    lowgrades: ['bad grades', 'low grades', 'poor grades', 'fail my', 'fail maths', 'fail english', 'failed my', 'if i fail', 'not good at', 'bad at maths', 'bad at school', 'grade 3', 'grade 2', 'grade 1', 'do not get a 4', "don't get a 4", 'dont get a 4', 'not clever', 'not smart', 'no gcses', 'without gcses'],
+    nation: ['national 5', 'nat 5', 'national 4', 'highers', 'ccea', 'wjec', 'welsh', 'cymraeg', 'cymru', 'scottish'],
+    workexp: ['work experience', 'placement', 'work shadow', 'try the job', 'volunteer'],
+    source: ['where does this come from', 'where do you get', 'where is this from', 'who made', 'who wrote', 'who built', 'is this true', 'is this right', 'can i trust', 'your sources', 'source', 'how do you know', 'up to date']
   };
   // Questions this assistant must not try to answer: a person who may be at risk gets a kind, short answer
   // that points to a trusted adult and Childline, and nothing else.
@@ -127,6 +131,37 @@
     if (I.thanks && q.split(' ').length < 6) { out.blocks.push(p('You are welcome. Ask another question at any time.')); return out; }
 
     // Jobs with a way in that does not need university, and jobs that ask for a degree
+    // Low grades: the routes with no set grades, and what happens with English and maths
+    if (I.lowgrades && !I.entry) {
+      var openJobs = D.jobs.filter(function (j) { var e = D.entry && D.entry[j.id]; return e && e.routes.some(function (r) { return r.items.some(function (t) { return /no specific qualifications/i.test(t); }); }); });
+      out.blocks.push(p('Lower grades do not close the door. ' + openJobs.length + ' jobs in this guide list a foundation apprenticeship, which you can apply for with no set grades:'));
+      out.blocks.push(list(openJobs.map(function (j) { return j.name; })));
+      out.blocks.push(p('If you finish Year 11 without at least a grade 4 in English or maths, you keep studying it after 16.'));
+      out.blocks.push(note('These are the usual requirements in England. Talk to your careers adviser about your own situation.'));
+      out.links = [{ href: '#/jobs', label: 'All the jobs, with their ways in' }, { href: '#/gtk', label: 'Good to know' }];
+      return out;
+    }
+    // Scotland, Wales and Northern Ireland: say what this guide covers, and where to go
+    if (I.nation && !J.length) {
+      out.blocks.push(p('This guide is built for schools in England. The GCSE topics here come from England\'s courses. Wales and Northern Ireland have their own GCSEs, and Scotland has National qualifications.'));
+      out.blocks.push(p('The jobs are the same across the UK. Near you has the careers service for each nation.'));
+      out.links = [{ href: '#/near', label: 'Near you' }, { href: '#/advice', label: 'Official careers advice in each nation' }];
+      return out;
+    }
+    // Work experience
+    if (I.workexp && !J.length) {
+      out.blocks.push(p('Ask your school\'s careers leader which local employers work in clean energy, and whether they offer work experience.'));
+      out.links = [{ href: '#/next', label: 'What to do next' }, { href: '#/near', label: 'Near you' }];
+      out.blocks.push(note(CHECK));
+      return out;
+    }
+    // Where the facts come from
+    if (I.source && !J.length) {
+      out.blocks.push(p('Pay, job details and ways in come from each job\'s profile on the official careers website for England. The GCSE topics come from the Department for Education\'s subject content. Each job page links to its official profile.'));
+      out.blocks.push(p('The guide was made at the University of Salford. Each screen says when its facts were last checked.'));
+      out.links = [{ href: '#/about', label: 'About this guide and sources' }];
+      return out;
+    }
     if ((I.nodegree || I.degree) && !J.length) {
       var byPay = function (a, b) { return b.pay[1] - a.pay[1]; };
       var noUni = function (j) { return j.routes.filter(function (r) { return NO_UNI.indexOf(r.k) !== -1; })[0]; };
@@ -301,8 +336,8 @@
     // Not understood: offer the closest things in the guide
     var close = closest(q);
     if (close.length) {
-      out.blocks.push(p('I am not sure I understood. These parts of the guide might help:'));
-      out.links = close;
+      out.blocks.push(p('I do not have an answer for that yet. The closest thing in this guide:'));
+      out.links = close.slice(0, 2);
     } else {
       out.blocks.push(p('Sorry, I can only answer questions about the clean energy jobs in this guide, their pay, the GCSE topics they use and the ways in.'));
       out.chips = EXAMPLES.slice(0, 3);
