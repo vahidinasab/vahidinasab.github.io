@@ -274,13 +274,23 @@
         '<p class="pw-get">' + ic('check') + '<span><span class="vh">What you get: </span>' + esc(s.get) + '</span></p></div></li>';
     }).join('') + '</ol><p class="pw-goal" aria-hidden="true">' + ic('jobs') + esc(j.name) + '</p>';
   }
+  // A job with no researched pathway still gets the area's own careers and apprenticeship services.
+  function thinLocal(j, area) {
+    if (!area) return '<p class="pw-empty">Choose where you live to see who can help near you.</p>';
+    var list = (D.near[area] || []).filter(function (n) { return /career|apprentice|college/i.test(n.kind); });
+    return '<h3 class="pw-local-h">Who to ask ' + esc(areaIn(area)) + '</h3><ul class="pw-list">' + list.map(function (n) {
+      return '<li class="pw-item"><a href="' + esc(n.url) + '" target="_blank" rel="noopener"><b>' + esc(n.name) + '</b><span class="vh"> (opens in a new tab)</span></a><p>' + esc(n.what) + '</p></li>';
+    }).join('') + '<li class="pw-item"><b>Your school careers adviser</b><p>Ask about ways into work as ' + esc(aAn(j.name)) + ' near you, and which local colleges and employers to look at.</p></li></ul>' +
+      '<p class="small muted">These are general services, not checked for this job. So far only heat pump engineer has a full local pathway in this guide.</p>';
+  }
+  function aAn(name) { return (/^[aeiou]/i.test(name) ? 'an ' : 'a ') + (/^[A-Z][a-z]/.test(name) ? name.charAt(0).toLowerCase() + name.slice(1) : name); }
   function pathwayLocal(j, area, print) {
     var pw = D.pathways && D.pathways[j.id];
-    if (!pw) return '';
-    if (!area) return print ? '' : '<p class="pw-empty">Choose where you live to see courses and contacts for each step.</p>';
+    if (!pw) return print ? '' : thinLocal(j, area);
+    if (!area) return print ? '' : '<p class="pw-empty">Choose where you live to see courses and who to ask for each step.</p>';
     var list = pw.entries.filter(function (e) { return e.areas.indexOf(area) !== -1; }), name = D.nearNames[area];
     var near = print ? 'Near you, in the tool,' : '<a href="#/near">Near you</a>';
-    if (!list.length) return '<h3 class="pw-local-h">Courses and contacts ' + esc(areaIn(area)) + '</h3><p>This guide does not have courses ' + esc(areaIn(area)) + ' yet. Your school careers adviser can help with each step, and ' + near + ' lists careers services ' + esc(areaIn(area)) + '.</p>';
+    if (!list.length) return '<h3 class="pw-local-h">Courses and who to ask ' + esc(areaIn(area)) + '</h3><p>This guide does not have courses ' + esc(areaIn(area)) + ' yet. Your school careers adviser can help with each step, and ' + near + ' lists careers services ' + esc(areaIn(area)) + '.</p>';
     var newest = list.map(function (e) { return e.checked; }).sort().pop();
     var ext = function (url, text) { return '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + text + '<span class="vh"> (opens in a new tab)</span></a>'; };
     var steps = pw.steps.map(function (s, i) {
@@ -292,14 +302,14 @@
       return '<li class="pw-step"><h4><span class="pw-n" aria-hidden="true">' + (i + 1) + '</span><span class="vh">Step ' + (i + 1) + ': </span>' + esc(s.name) + '</h4>' +
         (items ? '<ul class="pw-list">' + items + '</ul>' : '<p class="pw-list pw-none">Your school careers leader can help with this step.</p>') + '</li>';
     }).join('');
-    return '<h3 class="pw-local-h">Courses and contacts ' + esc(areaIn(area)) + '</h3><p class="small muted">Local links checked ' + esc(monthYear(newest)) + '. Each link goes to the organisation’s own page.' +
+    return '<h3 class="pw-local-h">Courses and who to ask ' + esc(areaIn(area)) + '</h3><p class="small muted">Local links checked ' + esc(monthYear(newest)) + '. Each link goes to the organisation’s own page.' +
       (pw.notes && pw.notes[area] ? ' ' + esc(pw.notes[area]).replace('Near you', near) : '') + '</p><ol class="pw-steps">' + steps + '</ol>';
   }
   function pathwayHtml(j, print) {
     var pw = D.pathways && D.pathways[j.id];
-    if (!pw) return '';
+    if (!pw) return print ? '' : '<section class="pathway" aria-labelledby="pw-h"><h2 id="pw-h">Help near you</h2><div class="pw-where"><h3 id="pw-where-h">Where do you live?</h3><p class="small muted">Choose your area to see who can help. It is saved on this device only.</p>' + areaChooser('pw-where-h') + '</div><div class="pw-local" id="pw-local" data-job="' + j.id + '">' + thinLocal(j, now().area) + '</div></section>';
     return '<section class="pathway" aria-labelledby="pw-h"><h2 id="pw-h">Your pathway into this job</h2><p class="small muted">' + pw.steps.length + ' steps from school into the job, and what each one gets you.</p>' + pathwayMap(pw, j) +
-      (print ? '' : '<div class="pw-where"><h3 id="pw-where-h">Where do you live?</h3><p class="small muted">Choose your area to see courses and contacts for each step. It is saved on this device only.</p>' + areaChooser('pw-where-h') + '</div>') +
+      (print ? '' : '<div class="pw-where"><h3 id="pw-where-h">Where do you live?</h3><p class="small muted">Choose your area to see courses and who to ask for each step. It is saved on this device only.</p>' + areaChooser('pw-where-h') + '</div>') +
       '<div class="pw-local" id="pw-local" data-job="' + j.id + '">' + pathwayLocal(j, now().area, print) + '</div>' +
       (print ? '' : '<p class="small muted">For help choosing, talk to your school careers leader.</p>') + '</section>';
   }
@@ -310,7 +320,7 @@
     var ids = Object.keys(D.pathways).filter(function (id) { return C.JOB[id] && D.pathways[id].entries.some(function (e) { return e.areas.indexOf(a) !== -1; }); });
     if (!ids.length) return '';
     return '<h2 class="label">Job pathways ' + esc(areaIn(a)) + '</h2><div class="near-list">' + ids.map(function (id) {
-      return '<a class="near-card" href="#/job/' + id + '"><span class="kicker">Pathway</span><b>' + esc(C.JOB[id].name) + '</b><span>' + D.pathways[id].steps.length + ' steps from school into the job, with courses and contacts ' + esc(areaIn(a)) + '.</span></a>';
+      return '<a class="near-card" href="#/job/' + id + '"><span class="kicker">Pathway</span><b>' + esc(C.JOB[id].name) + '</b><span>' + D.pathways[id].steps.length + ' steps from school into the job, with courses and who to ask ' + esc(areaIn(a)) + '.</span></a>';
     }).join('') + '</div>';
   }
   // After the area changes: tick it everywhere, and redraw what depends on it
@@ -339,11 +349,12 @@
     var tl = C.jobTopics(r).map(function (t) { return '<li><b>' + esc(C.topicSubject(t)) + '</b> ' + esc(t.t) + '</li>'; }).join('');
     var where = [];
     D.parts.forEach(function (p) { p.who.forEach(function (w) { if (w[1].indexOf(j.id) === -1) return; var k = (D.partDoes && D.partDoes[w[0]]) || w[0], g = where.filter(function (x) { return x.k === k; })[0]; if (!g) where.push(g = { k: k, v: [] }); g.v.push(p.name); }); });
-    return '<p class="lead-s">' + esc(j.what) + '</p>' + pathwayHtml(j) + '<div class="job-cols' + (where.length ? '' : ' no-aside') + '"><div class="job-a flow">' +
+    var full = !!(D.pathways && D.pathways[j.id]);   // a full pathway leads the page; the short "Help near you" box comes after the job itself
+    return '<p class="lead-s">' + esc(j.what) + '</p>' + (full ? pathwayHtml(j) : '') + '<div class="job-cols' + (where.length ? '' : ' no-aside') + '"><div class="job-a flow">' +
       (why ? '<h2 class="label">Why it fits</h2><div class="tags">' + why + '</div>' : '') +
       (j.day ? '<h2 class="label">A day might include</h2><p>' + esc(j.day.charAt(0).toUpperCase() + j.day.slice(1)) + '</p>' : '') +
       (j.skills ? '<h2 class="label">Skills you use</h2><div class="tags">' + j.skills.map(function (s) { return '<span class="tag tag-skill">' + esc(s) + '</span>'; }).join('') + '</div>' : '') +
-      C.storyHtml(j.id) + '</div>' +
+      C.storyHtml(j.id) + (full ? '' : pathwayHtml(j)) + '</div>' +
       (where.length ? '<div class="job-b flow"><h2 class="label">Around the home</h2>' + scene({ lit: partsOf(j.id).map(function (p) { return p.id; }), still: true, small: true, label: 'The home picture, with dots showing where this job works' }) + '<ul class="plain where">' + where.map(function (g) { return '<li><b>' + esc(g.k) + ':</b> ' + esc(g.v.join(', ')) + '</li>'; }).join('') + '</ul></div>' : '') +
       '<div class="job-c flow">' + (tl ? '<h2 class="label">GCSE topics it uses</h2><ul class="plain">' + tl + '</ul>' : '') +
       '<h2 class="label">Ways in</h2><ul class="plain">' + j.routes.map(function (x) { return '<li><b>' + esc(x.k) + ':</b> ' + esc(x.v) + '</li>'; }).join('') + '</ul>' +
@@ -517,9 +528,22 @@
       return { t: j.name, tab: 'roadmap', back: back, html: '<div class="job-hero"><div class="tags">' + roleTags(j) + '</div><h1 tabindex="-1">' + esc(j.name) + '</h1><p class="jh-pay"><b>' + pay(j) + '</b> a year</p><p class="jh-note">From starting pay to experienced</p></div><div class="pad flow">' + jobBody(r) + '<button type="button" class="btn btn-line" data-act="sharejob" data-arg="' + j.id + '">' + ic(navigator.share ? 'share' : 'link') + (navigator.share ? 'Share this job' : 'Copy a link to this job') + '</button><p class="status" id="job-status" role="status"></p>' + GUIDE + '</div>' };
     },
     jobs: function () {
-      var g = now(), all = C.rankJobs(), top = g.top;
-      var item = function (r) { var j = r.job; return '<a class="row" href="#/job/' + j.id + '"><span class="row-t"><b>' + esc(j.name) + '</b><span>' + pay(j) + '</span></span>' + ic('next') + '</a>'; };
-      return { t: 'All the jobs', tab: 'roadmap', back: '#/roadmap', html: '<div class="pad flow"><h1 tabindex="-1">All ' + all.length + ' jobs</h1><h2>' + (demo() ? 'Jobs that fit this pupil' : 'Jobs that fit you') + '</h2><div class="rows">' + top.map(item).join('') + '</div><h2>More clean energy jobs to explore</h2><div class="rows">' + all.filter(function (r) { return !top.some(function (t) { return t.job.id === r.job.id; }); }).map(item).join('') + '</div><p class="muted small">Pay is for a year, from starting pay to experienced.</p></div>' };
+      var g = now(), all = C.rankJobs(), top = g.top, mode = ui.jobs || 'fit';
+      var kinds = function (j) { var out = []; j.routes.forEach(function (r) { if (out.indexOf(r.k) === -1) out.push(r.k); }); return out; };
+      var openTo = function (j) { var e = D.entry && D.entry[j.id]; return !!e && e.routes.some(function (r) { return r.items.some(function (t) { return /no specific qualifications/i.test(t); }); }); };
+      var item = function (r) { var j = r.job; return '<a class="row" href="#/job/' + j.id + '"><span class="row-t"><b>' + esc(j.name) + '</b><span>' + pay(j) + '</span><span>Ways in: ' + esc(kinds(j).join(', ')) + '</span></span>' + ic('next') + '</a>'; };
+      var MODES = [['fit', 'Best fit'], ['pay', 'Highest pay'], ['app', 'Apprenticeship'], ['open', 'No set grades to start'], ['degree', 'Degree']];
+      var chips = '<div class="chat-chips" role="group" aria-label="Sort or filter the jobs">' + MODES.map(function (m) { return '<button type="button" class="chip" data-act="jobsview" data-v="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>';
+      var byPay = all.slice().sort(function (a, b) { return b.job.pay[1] - a.job.pay[1] || b.job.pay[0] - a.job.pay[0]; }), body, list;
+      if (mode === 'fit') {
+        body = '<h2>' + (demo() ? 'Jobs that fit this pupil' : 'Jobs that fit you') + '</h2><div class="rows">' + top.map(item).join('') + '</div><h2>More clean energy jobs to explore</h2><div class="rows">' + all.filter(function (r) { return !top.some(function (t) { return t.job.id === r.job.id; }); }).map(item).join('') + '</div>';
+      } else {
+        list = mode === 'pay' ? byPay : byPay.filter(function (r) { var k = kinds(r.job); return mode === 'app' ? k.indexOf('Apprenticeship') !== -1 : mode === 'open' ? openTo(r.job) : k.indexOf('Degree') !== -1 || k.indexOf('Degree apprenticeship') !== -1; });
+        var head = { pay: 'All ' + list.length + ' jobs, highest pay for experienced workers first', app: list.length + ' jobs you can start through an apprenticeship', open: list.length + ' jobs with a way in that has no set grades', degree: list.length + ' jobs where a degree or degree apprenticeship is one way in' }[mode];
+        var why = { pay: '', app: 'An apprenticeship is a real job with training. You can start from age 16.', open: 'Each of these lists a foundation apprenticeship, which you can apply for with no set grades. The other ways in may ask for grades.', degree: 'Most of these have other ways in too. Each job page lists them all.' }[mode];
+        body = '<h2>' + head + '</h2>' + (why ? '<p class="muted small">' + why + '</p>' : '') + '<div class="rows">' + list.map(item).join('') + '</div>';
+      }
+      return { t: 'All the jobs', tab: 'roadmap', back: '#/roadmap', html: '<div class="pad flow"><h1 tabindex="-1">All ' + all.length + ' jobs</h1>' + chips + '<div id="jobs-list" class="flow" role="region" aria-live="polite" aria-label="The jobs">' + body + '</div><p class="muted small">Pay is for a year, from starting pay to experienced. Ways in are from each job\'s official profile.</p></div>' };
     },
     home: function (arg) {
       ui.part = C.PART[arg] ? arg : null;
@@ -879,6 +903,7 @@
       b.parentNode.classList.toggle('is-paused', !ui.moving);
       $('use', b).setAttribute('href', '#i-' + (ui.moving ? 'pause' : 'play')); $('span', b).textContent = ui.moving ? 'Pause' : 'Play';
     },
+    jobsview: function (b) { ui.jobs = b.getAttribute('data-v'); render(true); var n = $('[data-act="jobsview"][data-v="' + ui.jobs + '"]'); if (n) n.focus(); },
     pdf: function (b) { makePdf(b); },
     print: function () { window.print(); },
     locate: function () {
@@ -981,7 +1006,7 @@
   });
   document.addEventListener('change', function (e) {
     var el = e.target, n = el.name;
-    if (n === 'area') { C.setArea(el.value); areaChanged(); if (document.getElementById('pw-local')) announce('Showing courses and contacts ' + areaIn(el.value) + '.'); return; }
+    if (n === 'area') { C.setArea(el.value); areaChanged(); if (document.getElementById('pw-local')) announce('Showing courses and who to ask ' + areaIn(el.value) + '.'); return; }
     if (n === 'theme') { setTheme(el.value); return; }
     if (['year', 'interest', 'sci', 'subject', 'style'].indexOf(n) === -1) return;
     var checked = function (name) { return $all('input[name="' + name + '"]:checked', view).map(function (x) { return x.value; }); };
