@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-07.3';
+  S.build = '2026-12-07.4';
   var TOOL = 'Clean Energy Skills';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -49,7 +49,8 @@
     var dots = D.parts.map(function (p) {
       var lit = o.lit && o.lit.indexOf(p.id) !== -1, at = ' data-x="' + p.at[0] + '" data-y="' + p.at[1] + '"';
       if (o.still) return '<span class="dot' + (lit ? ' is-lit' : '') + '"' + at + '></span>';
-      return '<button type="button" class="dot' + (lit ? ' is-lit' : '') + '"' + at + ' data-part="' + p.id + '" aria-pressed="' + (ui.part === p.id) + '" aria-label="' + esc(p.name) + '"></button>';
+      // o.quiet: the same parts are listed as buttons next to the picture, so the dots stay for pointer and touch only
+      return '<button type="button" class="dot' + (lit ? ' is-lit' : '') + '"' + at + ' data-part="' + p.id + '" aria-pressed="' + (ui.part === p.id) + '" aria-label="' + esc(p.name) + '"' + (o.quiet ? ' tabindex="-1" aria-hidden="true"' : '') + '></button>';
     }).join('');
     return '<div class="scene' + (o.lit ? ' has-lit' : '') + '"' + (o.still ? ' role="img" aria-label="' + esc(o.label || 'The home picture') + '"' : '') + '>' +
       picture() +
@@ -552,7 +553,7 @@
     },
     home: function (arg) {
       ui.part = C.PART[arg] ? arg : null;
-      return { t: 'The home', tab: 'home', cls: 'v-wide', html: '<div class="home-grid"><div class="home-pic">' + scene({ moving: true }) + '</div><div class="pad flow"><h1 tabindex="-1">One home, many GCSE subjects</h1><p class="muted">Tap a part of the home to see where it turns up in your lessons, and who installs it and keeps it running.</p><div class="chips" role="group" aria-label="Parts of the home">' +
+      return { t: 'The home', tab: 'home', cls: 'v-wide', html: '<div class="home-grid"><div class="home-pic">' + scene({ moving: true, quiet: true }) + '</div><div class="pad flow"><h1 tabindex="-1">One home, many GCSE subjects</h1><p class="muted">Tap a part of the home to see where it turns up in your lessons, and who installs it and keeps it running.</p><div class="chips" role="group" aria-label="Parts of the home">' +
         D.parts.map(function (p) { return '<button type="button" class="chip" data-part="' + p.id + '" aria-pressed="' + (ui.part === p.id) + '">' + esc(p.short || p.name) + '</button>'; }).join('') + '</div><div class="part-box" id="part-box" aria-live="polite">' + partPanel() + '</div></div></div>' };
     },
     near: function () {
@@ -1089,6 +1090,7 @@
   document.getElementById('w-article').innerHTML = articleCard();
   showTheme();
   render();
+  document.documentElement.classList.add('js-ready');   // the start button stops saying "loading" (see index.html)
   if (C.statsOn()) { C.track('visit'); if (C.visitSource()) C.track('source', C.visitSource()); }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', function () {
