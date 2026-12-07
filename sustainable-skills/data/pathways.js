@@ -16,7 +16,7 @@
    own course, careers or apprenticeship page. No company logos, no ranking, and no single brand may dominate:
    within one job, a college appears once. No personal contact details: contact goes through the school, the
    Greater Manchester Careers Hub or each nation's careers service.
-   The job page shows "Checked" with the month of the newest checked date. node _build/build-pages.mjs warns
+   The job page shows "Links checked" with the month of the newest checked date. node _build/build-pages.mjs warns
    when an entry is past its reviewBy date. After a change, run:  node _build/build-pages.mjs */
 (function (S) {
   'use strict';
@@ -2063,4 +2063,12 @@
   }
   Object.keys(JOBS).forEach(function (id) { PATHWAYS[id] = build(id, JOBS[id]); });
   D.pathways = PATHWAYS;
+
+  // Shown at the top of every pathway, in the tool, on the job pages and in print, while the pathways are being
+  // tested. Once they have been confirmed, delete these lines and run node _build/build-pages.mjs.
+  D.pathwayTest = {
+    lead: 'Test version: please use with caution.',
+    text: 'We are still adding and testing these job pathways, so the steps, courses and contacts here have not yet been confirmed or validated. Check with the organisation or your school careers adviser before you decide anything.',
+    near: 'These pathways are a test version and have not yet been confirmed, so please use them with caution.'
+  };
 })(window.SLES);

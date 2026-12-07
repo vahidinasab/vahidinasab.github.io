@@ -298,7 +298,9 @@
   function pathwayHtml(j, print) {
     var pw = D.pathways && D.pathways[j.id];
     if (!pw) return '';
-    return '<section class="pathway" aria-labelledby="pw-h"><h2 id="pw-h">Your pathway into this job</h2><p class="small muted">' + pw.steps.length + ' steps from school into the job, and what each one gets you.</p>' + pathwayMap(pw, j) +
+    var t = D.pathwayTest;   // while the pathways are being tested: a note at the top (see data/pathways.js)
+    return '<section class="pathway" aria-labelledby="pw-h"><h2 id="pw-h">Your pathway into this job</h2>' +
+      (t ? '<div class="pw-test" role="note">' + ic('info') + '<p><strong>' + esc(t.lead) + '</strong> ' + esc(t.text) + '</p></div>' : '') + '<p class="small muted">' + pw.steps.length + ' steps from school into the job, and what each one gets you.</p>' + pathwayMap(pw, j) +
       (print ? '' : '<div class="pw-where"><h3 id="pw-where-h">Where do you live?</h3><p class="small muted">Choose your area to see courses and contacts for each step. It is saved on this device only.</p>' + areaChooser('pw-where-h') + '</div>') +
       '<div class="pw-local" id="pw-local" data-job="' + j.id + '">' + pathwayLocal(j, now().area, print) + '</div>' +
       (print ? '' : '<p class="small muted">For help choosing, talk to your school careers leader.</p>') + '</section>';
@@ -311,7 +313,7 @@
       .map(function (id) { return C.JOB[id]; }).sort(function (x, y) { return x.name < y.name ? -1 : 1; });
     if (!jobs.length) return '';
     return '<h2 class="label">Job pathways ' + esc(areaIn(a)) + '</h2><p class="small muted">' + (jobs.length === 1 ? 'This job has' : 'Each of these ' + jobs.length + ' jobs has') +
-      ' four steps from school into the job, with courses and contacts ' + esc(areaIn(a)) + '.</p><ul class="near-paths">' + jobs.map(function (j) {
+      ' four steps from school into the job, with courses and contacts ' + esc(areaIn(a)) + '.' + (D.pathwayTest ? ' ' + esc(D.pathwayTest.near) : '') + '</p><ul class="near-paths">' + jobs.map(function (j) {
       return '<li><a href="#/job/' + j.id + '"><span>' + esc(j.name) + '</span>' + ic('next') + '</a></li>';
     }).join('') + '</ul>';
   }
