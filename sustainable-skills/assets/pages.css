@@ -116,6 +116,9 @@ th{color:var(--ink);font-weight:700}
 /* The pathway on a job page (data/pathways.js): a picture of the four steps and what each one gets you, the same for
    everyone, then the courses and links for each area in closed sections, so pupils open only the place where they live */
 .page .pathway h2{margin-top:0}
+.pw-test{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:var(--r-md);border-left:5px solid var(--accent);background:var(--accent-tint);color:var(--ink);font-size:15px;line-height:1.5}
+.pw-test svg{flex:none;width:22px;height:22px;margin-top:1px;color:var(--accent-text)}
+.pw-test p{margin:0;max-width:none}
 .page .pw-map{list-style:none;padding:0;margin-top:16px;display:grid;max-width:none}
 .page .pw-map > li{margin:0}
 .pw-stop{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);align-content:start;gap:14px;padding-bottom:18px}

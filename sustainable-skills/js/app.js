@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-07b';
+  S.build = '2026-12-07.3';
   var TOOL = 'Clean Energy Skills';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -281,7 +281,7 @@
     return '<h3 class="pw-local-h">Who to ask ' + esc(areaIn(area)) + '</h3><ul class="pw-list">' + list.map(function (n) {
       return '<li class="pw-item"><a href="' + esc(n.url) + '" target="_blank" rel="noopener"><b>' + esc(n.name) + '</b><span class="vh"> (opens in a new tab)</span></a><p>' + esc(n.what) + '</p></li>';
     }).join('') + '<li class="pw-item"><b>Your school careers adviser</b><p>Ask about ways into work as ' + esc(aAn(j.name)) + ' near you, and which local colleges and employers to look at.</p></li></ul>' +
-      '<p class="small muted">These are general services, not checked for this job. So far only heat pump engineer has a full local pathway in this guide.</p>';
+      '<p class="small muted">These are general services, not checked for this job. This job does not have a full local pathway in this guide yet.</p>';
   }
   function aAn(name) { return (/^[aeiou]/i.test(name) ? 'an ' : 'a ') + (/^[A-Z][a-z]/.test(name) ? name.charAt(0).toLowerCase() + name.slice(1) : name); }
   function pathwayLocal(j, area, print) {
@@ -308,20 +308,24 @@
   function pathwayHtml(j, print) {
     var pw = D.pathways && D.pathways[j.id];
     if (!pw) return print ? '' : '<section class="pathway" aria-labelledby="pw-h"><h2 id="pw-h">Help near you</h2><div class="pw-where"><h3 id="pw-where-h">Where do you live?</h3><p class="small muted">Choose your area to see who can help. It is saved on this device only.</p>' + areaChooser('pw-where-h') + '</div><div class="pw-local" id="pw-local" data-job="' + j.id + '">' + thinLocal(j, now().area) + '</div></section>';
-    return '<section class="pathway" aria-labelledby="pw-h"><h2 id="pw-h">Your pathway into this job</h2><p class="small muted">' + pw.steps.length + ' steps from school into the job, and what each one gets you.</p>' + pathwayMap(pw, j) +
+    var t = D.pathwayTest;   // while the pathways are being tested: a note at the top (see data/pathways.js)
+    return '<section class="pathway" aria-labelledby="pw-h"><h2 id="pw-h">Your pathway into this job</h2>' +
+      (t ? '<div class="pw-test" role="note">' + ic('info') + '<p><strong>' + esc(t.lead) + '</strong> ' + esc(t.text) + '</p></div>' : '') + '<p class="small muted">' + pw.steps.length + ' steps from school into the job, and what each one gets you.</p>' + pathwayMap(pw, j) +
       (print ? '' : '<div class="pw-where"><h3 id="pw-where-h">Where do you live?</h3><p class="small muted">Choose your area to see courses and who to ask for each step. It is saved on this device only.</p>' + areaChooser('pw-where-h') + '</div>') +
       '<div class="pw-local" id="pw-local" data-job="' + j.id + '">' + pathwayLocal(j, now().area, print) + '</div>' +
       (print ? '' : '<p class="small muted">For help choosing, talk to your school careers leader.</p>') + '</section>';
   }
-  // Job pathways for the chosen area, on Near you
+  // Job pathways for the chosen area, on Near you: a short list of links, A to Z
   function nearPaths() {
     var a = now().area;
     if (!a || !D.pathways) return '';
-    var ids = Object.keys(D.pathways).filter(function (id) { return C.JOB[id] && D.pathways[id].entries.some(function (e) { return e.areas.indexOf(a) !== -1; }); });
-    if (!ids.length) return '';
-    return '<h2 class="label">Job pathways ' + esc(areaIn(a)) + '</h2><div class="near-list">' + ids.map(function (id) {
-      return '<a class="near-card" href="#/job/' + id + '"><span class="kicker">Pathway</span><b>' + esc(C.JOB[id].name) + '</b><span>' + D.pathways[id].steps.length + ' steps from school into the job, with courses and who to ask ' + esc(areaIn(a)) + '.</span></a>';
-    }).join('') + '</div>';
+    var jobs = Object.keys(D.pathways).filter(function (id) { return C.JOB[id] && D.pathways[id].entries.some(function (e) { return e.areas.indexOf(a) !== -1; }); })
+      .map(function (id) { return C.JOB[id]; }).sort(function (x, y) { return x.name < y.name ? -1 : 1; });
+    if (!jobs.length) return '';
+    return '<h2 class="label">Job pathways ' + esc(areaIn(a)) + '</h2><p class="small muted">' + (jobs.length === 1 ? 'This job has' : 'Each of these ' + jobs.length + ' jobs has') +
+      ' four steps from school into the job, with courses and who to ask ' + esc(areaIn(a)) + '.' + (D.pathwayTest ? ' ' + esc(D.pathwayTest.near) : '') + '</p><ul class="near-paths">' + jobs.map(function (j) {
+      return '<li><a href="#/job/' + j.id + '"><span>' + esc(j.name) + '</span>' + ic('next') + '</a></li>';
+    }).join('') + '</ul>';
   }
   // After the area changes: tick it everywhere, and redraw what depends on it
   function areaChanged() {
