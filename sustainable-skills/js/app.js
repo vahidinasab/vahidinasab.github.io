@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-07.4';
+  S.build = '2026-12-07.6';
   var TOOL = 'Clean Energy Skills';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -434,6 +434,7 @@
       '<button type="button" class="btn btn-line" data-act="copy">' + ic('copy') + 'Copy text</button>' +
       '<button type="button" class="btn btn-line" data-act="share">' + ic(canShare ? 'share' : 'link') + (canShare ? 'Share a link' : 'Copy a link') + '</button></div>' +
       '<p class="small">Need bigger print? <a href="#/print">Open the large, plain version</a> to print or save as PDF (12 point text, about 9 pages). It also works well with screen readers.</p>' +
+      '<p class="small"><button type="button" class="link inline" data-act="myqr" aria-expanded="false" aria-controls="qr-panel">Show a QR code of my roadmap</button>, for someone to scan from this screen.</p><div class="qr-panel" id="qr-panel" hidden></div>' +
       '<p class="muted small" id="share-note">Your answers stay on this device. A shared link shows your four answers to whoever opens it.</p>' +
       '<p class="muted small">For teachers: <button type="button" class="link inline" data-act="pdf" data-mode="full">download the full version</button>, with every GCSE topic and what the course says.</p>' +
       '<p class="status" id="save-status" role="status"></p>' +
@@ -572,7 +573,7 @@
     gtk: function () { return page('Good to know', ENGLAND_NOTE + '<ul class="ticks">' + D.goodToKnow.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'); },
     intro: function () {
       return { t: 'The 1-minute intro', tab: '', back: '#/', html: '<div class="pad flow"><p class="kicker">Clean Energy Skills</p><h1 tabindex="-1">Watch the 1-minute intro</h1>' +
-        '<video class="intro-video" controls preload="none" playsinline width="1280" height="720" poster="assets/video/clean-energy-skills-intro-poster.jpg" aria-describedby="intro-desc"><source src="assets/video/clean-energy-skills-intro-web.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="assets/video/clean-energy-skills-intro.en.vtt" default><p>Your browser cannot play this video. <a href="assets/video/clean-energy-skills-intro-web.mp4">Download the video (MP4, 2.3 MB)</a>.</p></video>' +
+        '<video class="intro-video" controls preload="none" playsinline width="1280" height="720" poster="assets/video/clean-energy-skills-intro-poster.jpg" aria-describedby="intro-desc"><source src="assets/video/clean-energy-skills-intro-web.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="assets/video/clean-energy-skills-intro.en.vtt" default><p>Your browser cannot play this video. <a href="assets/video/clean-energy-skills-intro-web.mp4">Download the video (MP4, 2.5 MB)</a>.</p></video>' +
         '<p class="note" id="intro-fail" role="status" hidden>The video could not load. It may be blocked on this network. The text below says what it shows.</p>' +
         '<p class="small muted" id="intro-desc">A one-minute video with narration and English captions. It opens with the Clean Energy Skills logo and the figure of 860,000 clean energy jobs expected in the UK by 2030. Phone screen recordings then show the four quick questions, a personal roadmap, a job explained, Search or ask, and the home picture. It ends with the free classroom activity and PDFs, and a QR code that opens the tool.</p>' +
         '<div class="stack"><a class="btn btn-block" href="#/q/1">Build my roadmap</a><a class="btn btn-line btn-block" href="#/roadmap" data-act="example">See an example</a></div></div>' };
@@ -912,6 +913,20 @@
     },
     jobsview: function (b) { ui.jobs = b.getAttribute('data-v'); render(true); var n = $('[data-act="jobsview"][data-v="' + ui.jobs + '"]'); if (n) n.focus(); },
     pdf: function (b) { makePdf(b); },
+    // A QR code of this roadmap's own link, drawn on the device. The library is fetched only now.
+    myqr: function (b) {
+      var panel = document.getElementById('qr-panel'); if (!panel) return;
+      if (!panel.hidden) { panel.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
+      var link = C.roadmapLink(now().state);
+      (window.qrcode ? Promise.resolve() : loadScript('vendor/qrcode-generator-1.4.4.js')).then(function () {
+        var q = window.qrcode(0, 'M'); q.addData(link); q.make();
+        var n = q.getModuleCount(), quiet = 4, d = '';
+        for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + quiet) + ' ' + (r + quiet) + 'h1v1h-1z';
+        panel.innerHTML = '<svg class="my-qr" viewBox="0 0 ' + (n + quiet * 2) + ' ' + (n + quiet * 2) + '" role="img" aria-label="QR code that opens this roadmap" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#FFFFFF"/><path fill="#000000" d="' + d + '"/></svg>' +
+          '<p class="small">Scan it with a phone camera to open this roadmap. Whoever scans it sees ' + (now().view === 'mine' ? 'your four answers' : 'the four answers') + ', nothing else.</p>';
+        panel.hidden = false; b.setAttribute('aria-expanded', 'true'); setStatus('QR code shown.');
+      }, function () { setStatus('The QR code could not be made. Check your connection and try again.'); });
+    },
     classlink: function () { var u = D.config.toolUrl + '#/q/1'; copyText(u, function () { setStatus('Class link copied. It opens on question 1.'); }, function () { setStatus(u); }); },
     print: function () { window.print(); },
     locate: function () {

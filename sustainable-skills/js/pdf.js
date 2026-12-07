@@ -46,11 +46,56 @@
           }
           return w * size / 1000;
         }
+        // ---------- Tags, so a screen reader gets headings and paragraphs in reading order ----------
+        // Every piece of text is wrapped in marked content and listed in the structure tree, in the order it is
+        // drawn. Shapes, the logo, the QR code and the page headers and footers are marked as artifacts (decoration).
+        var T = { elems: [], byPage: [], open: null, art: false };
+        function tagBegin(type, el) {
+          var i = pages.indexOf(page), ids = T.byPage[i];
+          if (!el) { el = { type: type, kids: [] }; T.elems.push(el); }
+          el.kids.push({ pg: i, id: ids.length }); ids.push(el);
+          page.pushOperators(L.PDFOperator.of('BDC', [L.PDFName.of(el.type), doc.context.obj({ MCID: ids.length - 1 })]));
+          T.open = { page: page, el: el };
+          return el;
+        }
+        function tagEnd() { if (T.open) { T.open.page.pushOperators(L.PDFOperator.of('EMC')); T.open = null; } }
+        function watch(pg) {
+          ['drawText', 'drawSvgPath', 'drawLine', 'drawCircle', 'drawImage', 'drawRectangle'].forEach(function (m) {
+            var orig = pg[m];
+            pg[m] = function () {
+              if (T.open && T.open.page === pg) return orig.apply(pg, arguments);
+              var held = T.open, text = m === 'drawText' && !T.art, cur = page;
+              if (text) { page = pg; T.open = null; tagBegin('P'); page = cur; }
+              else pg.pushOperators(L.PDFOperator.of('BMC', [L.PDFName.of('Artifact')]));
+              orig.apply(pg, arguments);
+              if (text) tagEnd(); else pg.pushOperators(L.PDFOperator.of('EMC'));
+              T.open = held;
+            };
+          });
+        }
+        function writeTags() {
+          var ctx = doc.context, N = function (n) { return L.PDFName.of(n); };
+          var rootRef = ctx.nextRef(), docRef = ctx.nextRef(), refs = T.elems.map(function () { return ctx.nextRef(); });
+          T.elems.forEach(function (el, i) {
+            ctx.assign(refs[i], ctx.obj({ Type: 'StructElem', S: el.type, P: docRef, K: el.kids.map(function (k) { return ctx.obj({ Type: 'MCR', Pg: pages[k.pg].ref, MCID: k.id }); }) }));
+          });
+          ctx.assign(docRef, ctx.obj({ Type: 'StructElem', S: 'Document', P: rootRef, K: refs }));
+          var nums = [];
+          pages.forEach(function (p, i) {
+            nums.push(L.PDFNumber.of(i)); nums.push(ctx.obj(T.byPage[i].map(function (el) { return refs[T.elems.indexOf(el)]; })));
+            p.node.set(N('StructParents'), L.PDFNumber.of(i)); p.node.set(N('Tabs'), N('S'));
+          });
+          ctx.assign(rootRef, ctx.obj({ Type: 'StructTreeRoot', K: [docRef], ParentTree: ctx.obj({ Nums: nums }), ParentTreeNextKey: pages.length }));
+          doc.catalog.set(N('StructTreeRoot'), rootRef);
+          doc.catalog.set(N('MarkInfo'), ctx.obj({ Marked: true }));
+        }
         function newPage() {
           page = doc.addPage([W, H]);
-          pages.push(page);
+          pages.push(page); T.byPage.push([]); watch(page);
           y = pages.length === 1 ? 46 : 54;
+          T.art = true;
           if (pages.length > 1) page.drawText(safe('My clean energy skills roadmap · ' + summaryText().split(' · ')[0]), { x: M, y: H - 32, size: 7.5, font: F.reg, color: C.muted });
+          T.art = false;
         }
         function ensure(h) { if (y + h > LIMIT) newPage(); }
         function shape(path, x, top, fill, border, scale) {
@@ -116,7 +161,7 @@
           var base = H - (y + size * (lhF / 2 + 0.25));
           segs.forEach(function (s) {
             var tw = textW(s.f, s.t, size);
-            page.drawText(s.t, { x: x, y: base, size: size, font: s.f, color: s.c || color });
+            page.drawText(s.t + ' ', { x: x, y: base, size: size, font: s.f, color: s.c || color });   // the space keeps words apart when the text is read out or copied
             if (s.u) {
               page.drawLine({ start: { x: x, y: base - 1.8 }, end: { x: x + tw, y: base - 1.8 }, thickness: 0.9, color: C.amberDark });
               addLink(x, base - 3, x + tw, base + size * 0.8, s.u);
@@ -128,18 +173,22 @@
         function row(runs, o) {
           o = o || {};
           var size = o.size || 10, indent = o.indent || 0;
-          return { lines: wrap(typeof runs === 'string' ? [{ t: runs, f: o.font }] : runs, size, (o.width || CW) - indent), size: size, lhF: o.lh || 1.4, indent: indent, color: o.color || C.text, after: o.after || 0, bullet: !!o.bullet };
+          return { lines: wrap(typeof runs === 'string' ? [{ t: runs, f: o.font }] : runs, size, (o.width || CW) - indent), size: size, lhF: o.lh || 1.4, indent: indent, color: o.color || C.text, tag: o.tag || 'P', after: o.after || 0, bullet: !!o.bullet };
         }
         function height(rows) { return rows.reduce(function (h, r) { return h + r.lines.length * r.size * r.lhF + r.after; }, 0); }
         function draw(rows, x0) {
           rows.forEach(function (r) {
             if (r.lines.length > 1 && r.lines.length <= 4) ensure(r.lines.length * r.size * r.lhF); // keep short wrapped rows on one page
+            var el = null;
             r.lines.forEach(function (ln, i) {
               ensure(r.size * r.lhF);
+              if (T.open && T.open.page !== page) tagEnd();
+              if (!T.open) el = tagBegin(r.tag, el);
               if (i === 0 && r.bullet) slash(x0 + r.indent - 10, y + r.size * (r.lhF / 2 - 0.3), 2.6, r.size * 0.62, C.amberDark);
               drawLine(ln, x0 + r.indent, r.size, r.color, r.lhF);
               y += r.size * r.lhF;
             });
+            tagEnd();
             y += r.after;
           });
         }
@@ -167,8 +216,10 @@
         function heading(text, next) {
           ensure(Math.max(90, 35 + (next || 0))); // keep a heading with what follows it
           y += 8;
+          tagBegin('H2');
           slash(M, y + 2, 5, 15, C.amber);
           page.drawText(safe(text), { x: M + 16, y: H - (y + 15), size: 15, font: F.bold, color: C.ink });
+          tagEnd();
           y += 27;
         }
         function linkRows(list, o) {
@@ -225,21 +276,21 @@
           var today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
           // The two-page summary: the four jobs first, then the timeline, next steps, words, advice and the QR code.
-          // "level" tightens the layout (1: timeline without details, 2: no word list) if a roadmap would run to a third page.
+          // "level" tightens the layout (1: timeline without details, 2: no lines for parents, 3: no word list) if a roadmap would run to a third page.
           function summaryPages(logoImg) {
             newPage();
             drawLogo(W - M - 40, y - 4, 40);   // the roadmap's own logo, top right
             slash(M, y, 6, 16, C.amber);
             slash(M + 11, y, 6, 16, C.amber);
             y += 26;
-            para([{ t: 'My clean energy skills roadmap', f: F.bold, c: C.ink }], { size: 20, lh: 1.2, after: 3, width: CW - 100 });
+            para([{ t: 'My clean energy skills roadmap', f: F.bold, c: C.ink }], { size: 20, lh: 1.2, after: 3, width: CW - 100, tag: 'H1' });
             para(summaryText().split(' · ').join(DOT), { size: 10, after: 4 });
             para([{ t: 'Made on ' + today + '. To change your answers or see more, open' }, { t: shortUrl(CONFIG.toolUrl), u: CONFIG.toolUrl }], { size: 8.5, color: C.muted, after: 8 });
 
             var GAP = 10, colW = (CW - GAP) / 2, w = colW - PAD * 2;
             function jobRowsS(r) {
               var j = r.job, rows = [];
-              rows.push(row([{ t: j.name, f: F.bold, c: C.ink }], { size: 11.5, lh: 1.3, width: w, after: 1 }));
+              rows.push(row([{ t: j.name, f: F.bold, c: C.ink }], { size: 11.5, lh: 1.3, width: w, after: 1, tag: 'H3' }));
               rows.push(row([{ t: money(j.pay[0]) + ' to ' + money(j.pay[1]), f: F.bold, c: C.ink }, { t: 'a year' }], { size: 8.5, width: w, after: 4 }));
               rows.push(row(j.what, { size: 8.5, width: w, after: 5 }));
               if (r.im.length) rows.push(row([{ t: 'Why it fits:', f: F.bold }, { t: r.im.map(function (id) { return INT[id].label; }).join(DOT) }], { size: 8.5, width: w, after: 5 }));
@@ -283,8 +334,14 @@
               heading('Near you: ' + NEAR_NAMES[area]);
               NEAR[area].forEach(function (n) { keep([row([{ t: n.name + ':', f: F.bold }, { t: shortUrl(n.url), u: n.url }], { size: 9, indent: 12, bullet: true, after: 2.5 })]); });
             }
+            // For parents and carers: the same lines as on the roadmap. Left out only in the tightest layout.
+            if (level < 2) {
+              var pr = [label('For parents and carers', { width: CW - 24 })];
+              domList(D.parents).forEach(function (it) { pr.push(row(it.text, { size: 8.5, width: CW - 24, indent: 12, bullet: true, after: 2 })); });
+              y += 4; card(pr, C.card, C.cardLine, 4);
+            }
             var used = roadmapWords();
-            if (used.length && level < 2) {
+            if (used.length && level < 3) {
               heading('Words explained');
               used.forEach(function (wd) { keep([row([{ t: wd.t + ':', f: F.bold }, { t: wd.d }], { size: 8.5, indent: 12, bullet: true, after: 2.5 })]); });
             }
@@ -320,7 +377,7 @@
           slash(M, y, 7, 18, C.amber);
           slash(M + 12, y, 7, 18, C.amber);
           y += 30;
-          para([{ t: 'My clean energy skills roadmap', f: F.bold, c: C.ink }], { size: 24, lh: 1.2, after: 6 });
+          para([{ t: 'My clean energy skills roadmap', f: F.bold, c: C.ink }], { size: 24, lh: 1.2, after: 6, tag: 'H1' });
           para(summaryText().split(' · ').join(DOT), { size: 11, after: 5 });
           para([{ t: 'Made on ' + today + ' with Clean Energy Skills, a free online tool that links GCSE topics to jobs in sustainable, local energy. Open it at' }, { t: shortUrl(CONFIG.toolUrl), u: CONFIG.toolUrl }, { t: 'to change your answers.' }], { size: 9, color: C.muted, after: 12 });
 
@@ -339,7 +396,7 @@
           var GAP = 12, colW = (CW - GAP) / 2;
           function jobRows(r) {
             var j = r.job, w = colW - PAD * 2, rows = [];
-            rows.push(row([{ t: j.name, f: F.bold, c: C.ink }], { size: 12.5, lh: 1.3, width: w, after: j.alt ? 0 : 2 }));
+            rows.push(row([{ t: j.name, f: F.bold, c: C.ink }], { size: 12.5, lh: 1.3, width: w, after: j.alt ? 0 : 2, tag: 'H3' }));
             if (j.alt) rows.push(row(j.alt, { size: 8, color: C.muted, width: w, after: 3 }));
             if (j.roles && j.roles.length) rows.push(row(j.roles.map(function (k) { return { t: ROLES[k] + (k === j.roles[j.roles.length - 1] ? '' : ' ·'), f: F.bold, c: k === 'repair' ? C.green : C.muted }; }), { size: 8, width: w, after: 4 }));
             rows.push(row([{ t: money(j.pay[0]) + ' to ' + money(j.pay[1]), f: F.bold, c: C.ink }, { t: 'a year' }], { size: 10, width: w, after: 0 }));
@@ -486,9 +543,10 @@
           }
 
           // A summary that would run to a third page is rebuilt more tightly.
-          if (mode === 'summary' && pages.length > 2 && level < 2) return buildPdf(L, mode, level + 1);
+          if (mode === 'summary' && pages.length > 2 && level < 3) return buildPdf(L, mode, level + 1);
 
           // Footer on every page
+          T.art = true;
           pages.forEach(function (p, i) {
             p.drawLine({ start: { x: M, y: 46 }, end: { x: W - M, y: 46 }, thickness: 0.75, color: C.red });
             p.drawText(safe('Clean Energy Skills · ' + shortUrl(CONFIG.toolUrl) + ' · A guide, not advice'), { x: M, y: 32, size: 7, font: F.reg, color: C.muted });
@@ -496,6 +554,8 @@
             p.drawText(pn, { x: W - M - textW(F.reg, pn, 7), y: 32, size: 7, font: F.reg, color: C.muted });
           });
 
+          T.art = false;
+          writeTags();
           doc.setTitle('My clean energy skills roadmap' + (mode === 'full' ? ', full version' : ''), { showInWindowTitleBar: true });
           doc.setAuthor('Clean Energy Skills');
           doc.setSubject('A personal roadmap from GCSE topics to jobs in sustainable, local energy');

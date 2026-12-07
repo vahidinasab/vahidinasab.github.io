@@ -16,6 +16,7 @@ Plain HTML, CSS and JavaScript. No framework and no build step for the app itsel
 | Keeps the page and its saved scripts in step after an update (see Offline copy) | `js/fresh.js` |
 | The matching rules, saved answers, share links, the email and copied text, the visit counter | `js/core.js` |
 | The two PDFs (loaded only when someone asks for a PDF) | `js/pdf.js` and `vendor/pdf-lib-1.17.1.min.js` |
+| The QR code of a pupil's own roadmap (loaded only when someone asks for it) | `vendor/qrcode-generator-1.4.4.js`, drawn in `js/app.js` |
 | The page frame, the welcome screen and all the styles | `index.html` |
 | The roadmap's logo, and the app icons made from it | `assets/logo.svg`, `assets/icon-*.png` |
 | The QR code picture, in the brand colours with the logo at its centre (written by a script, see below) | `assets/qr.svg` |

@@ -16,6 +16,7 @@ All other rights in the tool, including its code, text, illustrations, job and c
 
 - Fonts in `fonts/` (Archivo and IBM Plex Sans) are used under the SIL Open Font License 1.1. Their licence files are in the same folder.
 - `vendor/pdf-lib-1.17.1.min.js` is pdf-lib, used under the MIT licence (`vendor/LICENSE-pdf-lib.md`).
+- `vendor/qrcode-generator-1.4.4.js` is QR Code Generator for JavaScript by Kazuhiko Arase, used under the MIT licence (`vendor/LICENSE-qrcode-generator.md`).
 - Curriculum quotations come from the Department for Education's GCSE subject content, and job information comes from the official careers website for England. These are Crown copyright and are reused under the Open Government Licence v3.0.
 - The home picture (`images/home-scene-*.jpg`) is an original illustration made for this tool. Its source is `art/home-energy-scene.svg`, and it is covered by the same permissions as the rest of the tool.
 - The sharing picture (`og-image-2026-12.png`, also saved as `og-image.png`) was made for this tool from its own logo, fonts and join-the-dots figure. Its source is `_build/og-image.html`, and it is covered by the same permissions as the rest of the tool, except the University of Salford logo (see below).
