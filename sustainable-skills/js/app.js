@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-07';
+  S.build = '2026-12-07b';
   var TOOL = 'Clean Energy Skills';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -99,7 +99,7 @@
   function chatChips(list) { return list && list.length ? '<div class="chat-chips">' + list.map(function (c) { return '<button type="button" class="chip" data-askq="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' : ''; }
   function botHtml(a, tag) {
     return '<div class="msg bot"><img class="msg-av" src="assets/logo.svg" width="32" height="32" alt=""><div class="msg-b">' +
-      '<span class="vh">The roadmap: </span>' + (tag ? '<p class="msg-tag">' + esc(tag) + '</p>' : '') +
+      '<span class="vh">Answer: </span>' + (tag ? '<p class="msg-tag">' + esc(tag) + '</p>' : '') +
       a.blocks.map(function (b) {
         if (b.t === 'list') return '<ul>' + b.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>';
         return '<p' + (b.t === 'note' ? ' class="msg-note"' : '') + '>' + esc(b.text) + '</p>';
@@ -394,7 +394,8 @@
     return '<div class="near-list">' + D.advice.map(function (a) { return '<a class="near-card" href="' + a.url + '" target="_blank" rel="noopener"><span class="kicker">' + esc(a.kind === 'route' ? 'Also useful in England' : a.where) + '</span><b>' + esc(a.name) + '</b><span>' + esc(a.what) + '</span></a>'; }).join('') + '</div>';
   }
   function familyBlock() {
-    return '<h2>' + (demo() ? 'This pupil\'s four jobs' : 'Your child\'s four jobs') + '</h2><div class="fam-jobs">' + now().top.map(function (r) {
+    return '<div class="note"><p><strong>In short.</strong> This is a free guide from the University of Salford. It links GCSE subjects to ' + D.jobs.length + ' clean energy jobs, with the pay and the ways in for each. There is no sign-up, and your child\'s answers stay on their device.</p><p><strong>What to do.</strong> Read the four jobs below together, then use the questions under "What to ask the school". Most pupils choose their GCSE options in Year 9. The dates and courses here are for schools in England.</p></div>' +
+      '<h2>' + (demo() ? 'This pupil\'s four jobs' : 'Your child\'s four jobs') + '</h2><div class="fam-jobs">' + now().top.map(function (r) {
       var j = r.job;
       return '<article class="fam-job"><h3>' + esc(j.name) + '</h3><p class="fam-pay"><b>' + pay(j) + '</b> a year</p><p class="label">Ways in</p><ul class="plain">' + j.routes.map(function (x) { return '<li><b>' + esc(x.k) + ':</b> ' + esc(x.v) + '</li>'; }).join('') + '</ul><a class="link" href="#/job/' + j.id + '">More about this job<span class="vh">: ' + esc(j.name) + '</span></a></article>';
     }).join('') + '</div><p class="muted small">Pay is for a year, from starting pay to experienced. It is the typical yearly pay on each job\'s official profile.</p>' +
@@ -427,7 +428,7 @@
       '<button type="button" class="btn btn-line" data-act="email" aria-expanded="' + ui.email + '" aria-controls="email-panel">' + ic('mail') + 'Email it</button>' +
       '<button type="button" class="btn btn-line" data-act="copy">' + ic('copy') + 'Copy text</button>' +
       '<button type="button" class="btn btn-line" data-act="share">' + ic(canShare ? 'share' : 'link') + (canShare ? 'Share a link' : 'Copy a link') + '</button></div>' +
-      '<p class="small">Need bigger print? <a href="#/print">Open the large, plain version</a> to print or save as PDF (about 8 pages). It also works well with screen readers.</p>' +
+      '<p class="small">Need bigger print? <a href="#/print">Open the large, plain version</a> to print or save as PDF (12 point text, about 9 pages). It also works well with screen readers.</p>' +
       '<p class="muted small" id="share-note">Your answers stay on this device. A shared link shows your four answers to whoever opens it.</p>' +
       '<p class="muted small">For teachers: <button type="button" class="link inline" data-act="pdf" data-mode="full">download the full version</button>, with every GCSE topic and what the course says.</p>' +
       '<p class="status" id="save-status" role="status"></p>' +
@@ -508,7 +509,7 @@
         var list = D.topics.filter(function (t) { return t.s === sid && (!t.triple || st.sci === 'separate'); });
         return list.length ? '<h3>' + esc(C.subjLabel(sid)) + '</h3><ul>' + list.map(function (t) { return '<li><b>' + esc(t.t) + ':</b> ' + esc(t.use) + '</li>'; }).join('') + '</ul>' : '';
       }).join('');
-      var body = '<p>This version of the roadmap is plain headings and lists, in reading order, so it works well with screen readers. To keep it, print it, or choose Save as PDF in the print window.</p>' +
+      var body = '<p>This version of the roadmap is plain headings and lists, in reading order, with larger print (12 point on paper). It works well with screen readers. To keep it, print it, or choose Save as PDF in the print window.</p>' +
         '<p><button type="button" class="btn" data-act="print">' + ic('down') + 'Print or save as PDF</button></p>' +
         '<p class="muted small">' + (ex || sh ? '' : 'Your answers stay on this device. ') + 'A guide, not advice: talk to your careers adviser before you choose. Information checked ' + esc(D.checked) + '.</p>' +
         '<h2>' + (demo() ? 'Jobs that fit this pupil' : 'Jobs that fit you') + '</h2>' + g.top.map(job).join('') +
@@ -617,7 +618,8 @@
       return { t: 'Teacher mode', tab: 'more', back: '#/more', html: '<div class="pad flow"><p class="kicker">For teachers and careers leaders</p><h1 tabindex="-1">Teaching with Clean Energy Skills</h1><p class="lead">' + esc(t.lead) + '</p>' +
         '<section class="card"><h2>A 20-minute activity</h2><p class="small">' + esc(t.outcome) + '</p><ol class="steps">' + t.steps.map(function (s) { return '<li><span class="mins">' + s.mins + ' min</span><b>' + esc(s.title) + '</b></li>'; }).join('') + '</ol><a class="btn btn-block" href="#/run/1">' + ic('play') + 'Start the activity</a></section>' +
         '<div class="tools"><a class="tool" href="#/qr">' + ic('qr') + '<b>Show the QR code</b></a><a class="tool" href="slides.html">' + ic('board') + '<b>Classroom slides</b></a><a class="tool" href="worksheet.html">' + ic('book') + '<b>Pupil worksheet</b></a><a class="tool" href="poster.html">' + ic('qr') + '<b>QR code poster</b></a><a class="tool tool-wide" href="guide.html">' + ic('book') + '<b>User guide</b><span class="small muted">A short guide to the tool</span></a></div>' +
-        '<p class="small">The full PDF, with every GCSE topic and what the course says, is under Save or share on a roadmap. <a href="teachers.html">Teacher notes, to read or print</a></p>' +
+        '<div class="btn-row"><button type="button" class="btn btn-line" data-act="pdf" data-mode="full">' + ic('down') + 'Download the full teacher PDF</button><button type="button" class="btn btn-line" data-act="classlink">' + ic('link') + 'Copy a class link</button></div>' +
+        '<p class="small">The full PDF has every GCSE topic and what the course says. The class link opens straight on question 1: <span class="share-url">' + esc(D.config.toolUrl + '#/q/1') + '</span>. <a href="teachers.html">Teacher notes, to read or print</a></p><p class="status" id="save-status" role="status"></p>' +
         '<h2>Before the lesson</h2><ul class="ticks">' + t.before.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><h2>Adapting it</h2><ul class="ticks">' + t.adapt.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' };
     },
     run: function (arg) {
@@ -905,6 +907,7 @@
     },
     jobsview: function (b) { ui.jobs = b.getAttribute('data-v'); render(true); var n = $('[data-act="jobsview"][data-v="' + ui.jobs + '"]'); if (n) n.focus(); },
     pdf: function (b) { makePdf(b); },
+    classlink: function () { var u = D.config.toolUrl + '#/q/1'; copyText(u, function () { setStatus('Class link copied. It opens on question 1.'); }, function () { setStatus(u); }); },
     print: function () { window.print(); },
     locate: function () {
       var st = document.getElementById('loc-status'), pos = null, ready = false, over = false;
@@ -937,11 +940,13 @@
     },
     copy: function () {
       var text = C.roadmapText(); closeEmail();
+      // The copied text carries the roadmap's own link, so pasting it into a chat lets a parent open the same roadmap.
+      if (now().view === 'mine' && C.hasAnswers(now().mine)) text += '\n\nOpen this roadmap: ' + C.roadmapLink(now().mine) + '\nIt is free and needs no sign-up. The link shows the four answers, nothing else.';
       copyText(text, function () { hideFallback(); setStatus('Copied. Paste it into a message, email or note.'); C.track('copy'); }, function () { showFallback(text, 'Select all the text in the box below and copy it.'); });
     },
     share: function () {
       var link = C.roadmapLink(now().mine); closeEmail(); hideFallback(); setStatus('');
-      shareLink({ title: 'My clean energy skills roadmap', text: 'My clean energy skills roadmap', url: link }, function () { setStatus('Link copied. Anyone who opens it sees this roadmap, with your four answers.'); }, function () { showFallback(link, 'Select the link in the box below and copy it.'); });
+      shareLink({ title: 'My clean energy skills roadmap', text: 'My clean energy skills roadmap, from school. It is free to open and needs no sign-up.', url: link }, function () { setStatus('Link copied. Anyone who opens it sees this roadmap, with your four answers.'); }, function () { showFallback(link, 'Select the link in the box below and copy it.'); });
     },
     sharetool: function () { shareLink({ title: TOOL, text: 'Join the dots from your GCSEs to clean energy jobs', url: D.config.toolUrl + '?src=share' }, function () { setStatus('Link copied.', 'share-status'); }, function () { setStatus(D.config.toolUrl, 'share-status'); }); },
     copylink: function () { copyText(D.config.toolUrl, function () { setStatus('Link copied.', 'share-status'); C.track('share'); }, function () { setStatus(D.config.toolUrl, 'share-status'); }); },
