@@ -94,10 +94,10 @@
           desc: 'For a T Level you’ll usually need 4 or 5 GCSEs at grades 9 to 4, including English and maths. An advanced apprenticeship asks for 5. A foundation apprenticeship needs no set qualifications.',
           area: 'England', type: 'resource', url: NCS.url, source: [NCS], checked: '2026-12-07', reviewBy: REVIEW },
         { areas: ['gm'], step: 3, title: 'Building Services Engineering foundation apprenticeship (level 2)',
-          desc: 'An 8-month first step into the work for 16 to 21-year-olds, covering heating, heat pumps and plumbing, at Hopwood Hall College.',
+          desc: 'A first step into the work for 16 to 21-year-olds, covering heating, heat pumps and plumbing, at Hopwood Hall College.',
           area: 'Rochdale (Middleton campus)', type: 'apprenticeship', url: HOPWOOD_FA,
           source: [{ label: 'North West Clean Energy Skills Regional Action Plan, Box 5', url: RAP }, { label: 'Hopwood Hall College: Foundation Apprenticeship, Level 2 Building Services Engineering', url: HOPWOOD_FA }],
-          checked: CHECKED, reviewBy: REVIEW },
+          checked: '2026-12-07', reviewBy: REVIEW },
 
         { areas: ['gm'], step: 4, title: 'Low Carbon Heating Technician apprenticeship (level 3)',
           desc: 'A paid job with training at Bolton College, usually 36 months, working with heat pumps, solar thermal systems and their controls.',
