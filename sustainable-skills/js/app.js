@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-06';
+  S.build = '2026-12-07';
   var TOOL = 'Clean Energy Skills';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -398,9 +398,9 @@
   function questionBody(i) {
     var m = now().mine;
     var pill = function (type, name, value, label, checked, off) { return '<label class="choice' + (off ? ' is-off' : '') + '"><input type="' + type + '" name="' + name + '" value="' + value + '"' + (checked ? ' checked' : '') + (off ? ' disabled' : '') + '><span class="c-body">' + label + '</span></label>'; };
-    if (i === 0) return '<div class="choices years" role="radiogroup" aria-label="Year group">' + [7, 8, 9, 10, 11].map(function (y) { return pill('radio', 'year', y, '<span class="vh">Year </span>' + y, m.y === y); }).join('') + '</div>';
+    if (i === 0) return '<p class="hint" id="year-hint">School years in England and Wales. In Scotland, S1 is Year 8 here and S4 is Year 11. In Northern Ireland, pick one year lower than yours.</p><div class="choices years" role="radiogroup" aria-label="Year group" aria-describedby="year-hint">' + [7, 8, 9, 10, 11].map(function (y) { return pill('radio', 'year', y, '<span class="vh">Year </span>' + y, m.y === y); }).join('') + '</div>';
     if (i === 1) { var full = m.interests.length >= C.MAX_INTERESTS; return '<p class="hint" id="int-hint">' + (full ? 'You have picked three. Untick one to swap it.' : 'Pick up to three.') + '</p><div class="choices" role="group" aria-labelledby="q-h int-hint">' + D.interests.map(function (x) { var on = m.interests.indexOf(x.id) !== -1; return pill('checkbox', 'interest', x.id, esc(x.label), on, full && !on); }).join('') + '</div>'; }
-    if (i === 2) return '<p class="hint" id="sci-hint">Everyone takes English, maths and science. Which science course?</p><div class="choices two" role="radiogroup" aria-labelledby="sci-hint">' + pill('radio', 'sci', 'combined', 'Combined science', m.s3 && m.sci === 'combined') + pill('radio', 'sci', 'separate', 'Separate sciences', m.sci === 'separate') + '</div><p class="hint" id="opt-hint">Your options. Electronics and Engineering are not offered at every school.</p><div class="choices" role="group" aria-labelledby="opt-hint">' + D.subjects.filter(function (s) { return !s.core; }).map(function (s) { return pill('checkbox', 'subject', s.id, esc(s.name), m.subjects.indexOf(s.id) !== -1); }).join('') + '</div>';
+    if (i === 2) return '<p class="hint" id="sci-hint">' + (m.y && m.y < 9 ? 'Not chosen yet? Pick what you think you might take. You can change it at any time. ' : '') + 'Everyone takes English, maths and science. Which science course?</p><div class="choices two" role="radiogroup" aria-labelledby="sci-hint">' + pill('radio', 'sci', 'combined', '<b>Combined science</b><small>Counts as two GCSEs</small>', m.s3 && m.sci === 'combined') + pill('radio', 'sci', 'separate', '<b>Separate sciences</b><small>Biology, chemistry and physics: three GCSEs</small>', m.sci === 'separate') + pill('radio', 'sci', 'unsure', '<b>Not sure yet</b><small>That is fine</small>', m.sci === 'unsure') + '</div><p class="hint" id="opt-hint">Your options. Tick any you take or might take, or none. Electronics and Engineering are not offered at every school.</p><div class="choices" role="group" aria-labelledby="opt-hint">' + D.subjects.filter(function (s) { return !s.core; }).map(function (s) { return pill('checkbox', 'subject', s.id, esc(s.name), m.subjects.indexOf(s.id) !== -1); }).join('') + '</div>';
     return '<div class="choices" role="radiogroup" aria-labelledby="q-h">' + D.styles.map(function (s) { return pill('radio', 'style', s.id, '<b>' + esc(s.title) + '</b><small>' + esc(s.desc) + '</small>', m.style === s.id); }).join('') + '</div>';
   }
   function saveBox() {
@@ -427,6 +427,9 @@
     return '<ul class="plain src-list">' + D.sources.concat(D.subjects.map(function (s) { return [s.srcLabel, s.src]; })).concat([[D.separateSrc.label, D.separateSrc.url]]).map(function (s) { return '<li><a href="' + s[1] + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>'; }).join('') + '<li>Official job profiles at nationalcareers.service.gov.uk, linked from each job</li></ul>';
   }
 
+  // Dates, school years and qualifications here are England's. Said once at the top of the screens that depend on it.
+  var ENGLAND_NOTE = '<p class="muted small">These dates and rules are for schools in England. In Scotland, Wales or Northern Ireland they can differ: ask your school, or see <a href="#/near">Near you</a> for your own careers service.</p>';
+
   // ---------- The screens ----------
   var V = {
     q: function (arg) {
@@ -440,7 +443,7 @@
       var g = now(), ex = g.view === 'example', sh = g.view === 'shared', has = C.hasAnswers(g.mine), top = g.top;
       fam = fam === true;
       var rest = C.rankJobs().length - top.length, items = C.timelineItems(), nextDate = items[1] || items[0];
-      var head = '<p class="kicker">' + (ex ? 'Example' : sh ? 'Shared with you' : 'Your roadmap') + '</p><h1 tabindex="-1">' + (ex ? 'Example roadmap' : sh ? 'A roadmap shared with you' : 'Your clean energy skills roadmap') + '</h1>';
+      var head = '<p class="kicker">' + (fam ? 'For families' : ex ? 'Example' : sh ? 'Shared with you' : 'Your roadmap') + '</p><h1 tabindex="-1">' + (ex ? (fam ? 'For families: an example roadmap' : 'Example roadmap') : sh ? 'A roadmap shared with you' : 'Your clean energy skills roadmap') + '</h1>';
       if (ex || sh) {
         head += (sh ? '<p class="sum">' + esc(C.summaryText()) + '</p>' : '') + '<div class="note"><p><strong>' + (sh ? 'Someone shared this roadmap with you.' : 'This is an example.') + '</strong> ' + (sh ? 'It was built from their answers, not yours.' : esc(C.EXAMPLE_WHO)) + (has ? ' Your own answers are still saved.' : ' Answer the four questions to see your own.') + '</p><div class="btn-row">' +
           (has ? '<button type="button" class="btn" data-act="mine">Back to my roadmap</button>' : '<a class="btn" href="#/q/1">Start my own roadmap</a>') + (sh ? '<button type="button" class="btn btn-line" data-act="useshared">' + (has ? 'Replace my answers with these' : 'Use these answers as mine') + '</button>' : '') + '</div></div>';
@@ -510,7 +513,7 @@
     jobs: function () {
       var g = now(), all = C.rankJobs(), top = g.top;
       var item = function (r) { var j = r.job; return '<a class="row" href="#/job/' + j.id + '"><span class="row-t"><b>' + esc(j.name) + '</b><span>' + pay(j) + '</span></span>' + ic('next') + '</a>'; };
-      return { t: 'All the jobs', tab: 'roadmap', back: '#/roadmap', html: '<div class="pad flow"><h1 tabindex="-1">All ' + all.length + ' jobs</h1><h2>' + (demo() ? 'Jobs that fit this pupil' : 'Jobs that fit you') + '</h2><div class="rows">' + top.map(item).join('') + '</div><h2>More clean energy jobs to explore</h2><div class="rows">' + all.filter(function (r) { return top.indexOf(r) === -1; }).map(item).join('') + '</div><p class="muted small">Pay is for a year, from starting pay to experienced.</p></div>' };
+      return { t: 'All the jobs', tab: 'roadmap', back: '#/roadmap', html: '<div class="pad flow"><h1 tabindex="-1">All ' + all.length + ' jobs</h1><h2>' + (demo() ? 'Jobs that fit this pupil' : 'Jobs that fit you') + '</h2><div class="rows">' + top.map(item).join('') + '</div><h2>More clean energy jobs to explore</h2><div class="rows">' + all.filter(function (r) { return !top.some(function (t) { return t.job.id === r.job.id; }); }).map(item).join('') + '</div><p class="muted small">Pay is for a year, from starting pay to experienced.</p></div>' };
     },
     home: function (arg) {
       ui.part = C.PART[arg] ? arg : null;
@@ -520,7 +523,7 @@
     near: function () {
       return { t: 'Near you', tab: 'near', html: '<div class="pad flow"><h1 tabindex="-1">Near you</h1><p class="muted" id="near-hint">Where do you live? This is saved on this device only, like your answers.</p>' + areaChooser('near-hint') + '<div class="near-list" id="near-list" aria-live="polite">' + nearList() + '</div><div class="flow" id="near-paths" aria-live="polite">' + nearPaths() + '</div></div>' };
     },
-    dates: function () { return page(demo() ? 'Timeline for this pupil' : 'Your timeline', datesList()); },
+    dates: function () { return page(demo() ? 'Timeline for this pupil' : 'Your timeline', ENGLAND_NOTE + datesList()); },
     next: function () { return page('What to do next', nextList() + '<h2>For parents and carers</h2>' + parentsList()); },
     topics: function () { return page('GCSE topics to look out for', '<p class="muted small">From the Department for Education\'s subject content for each GCSE in England. Exam boards add detail, so your course may cover more.</p>' + topicsBlock()); },
     links: function () {
@@ -530,7 +533,7 @@
         return '<div class="conn-row"><h2>' + esc(C.subjLabel(s)) + '</h2>' + (jobs.length ? '<div class="tags">' + jobs.map(function (e) { return '<a class="tag tag-link" href="#/job/' + e.j + '">' + esc(C.JOB[e.j].name) + '</a>'; }).join('') + '</div>' : '<p class="muted small">None of these four jobs.</p>') + '</div>';
       }).join('') + '</div>');
     },
-    gtk: function () { return page('Good to know', '<ul class="ticks">' + D.goodToKnow.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'); },
+    gtk: function () { return page('Good to know', ENGLAND_NOTE + '<ul class="ticks">' + D.goodToKnow.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'); },
     intro: function () {
       return { t: 'The 1-minute intro', tab: '', back: '#/', html: '<div class="pad flow"><p class="kicker">Clean Energy Skills</p><h1 tabindex="-1">Watch the 1-minute intro</h1>' +
         '<video class="intro-video" controls preload="none" playsinline width="1280" height="720" poster="assets/video/clean-energy-skills-intro-poster.jpg" aria-describedby="intro-desc"><source src="assets/video/clean-energy-skills-intro-web.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="assets/video/clean-energy-skills-intro.en.vtt" default><p>Your browser cannot play this video. <a href="assets/video/clean-energy-skills-intro-web.mp4">Download the video (MP4, 2.3 MB)</a>.</p></video>' +
@@ -921,6 +924,13 @@
       }, 1000);
     }
   };
+  // "Skip to the content" stays on the screen that is showing and moves to its heading (its #app address would otherwise load the welcome screen).
+  $('.skip').addEventListener('click', function (e) {
+    e.preventDefault();
+    var h = $('h1', view.hidden ? welcome : view) || document.getElementById('app');
+    try { h.focus({ preventScroll: true }); } catch (err) { h.focus(); }
+    h.scrollIntoView();
+  });
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-act],[data-part],[data-send],[data-dm]') : null;
     if (!t) return;

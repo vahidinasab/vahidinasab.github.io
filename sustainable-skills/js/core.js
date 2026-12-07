@@ -61,14 +61,14 @@
     if (s && typeof s === 'object') {
       if ([7, 8, 9, 10, 11].indexOf(s.y) !== -1) out.y = s.y;
       if (Array.isArray(s.interests)) out.interests = s.interests.filter(function (i) { return !!INT[i]; }).slice(0, MAX_INTERESTS);
-      if (s.sci === 'separate') out.sci = 'separate';
+      if (s.sci === 'separate' || s.sci === 'unsure') out.sci = s.sci;   // 'unsure' is the "Not sure yet" answer: the roadmap then uses the topics every science course shares
       if (Array.isArray(s.subjects)) out.subjects = s.subjects.filter(function (i) { return SUBJ[i] && !SUBJ[i].core; });
       if (STYLE_BONUS[s.style]) out.style = s.style;
-      out.s3 = !!s.s3 || out.subjects.length > 0 || out.sci === 'separate';
+      out.s3 = !!s.s3 || out.subjects.length > 0 || out.sci !== 'combined';
     }
     return out;
   }
-  function hasAnswers(s) { return !!(s.y || s.interests.length || s.subjects.length || s.style || s.sci === 'separate' || s.s3); }
+  function hasAnswers(s) { return !!(s.y || s.interests.length || s.subjects.length || s.style || s.sci !== 'combined' || s.s3); }
   function answeredCount(s) { return (s.y ? 1 : 0) + (s.interests.length ? 1 : 0) + (s.s3 ? 1 : 0) + (s.style ? 1 : 0); }
   function loadMine() {
     try {
@@ -90,12 +90,12 @@
   var mine = loadMine();
   // A link can reopen a roadmap. The answers travel after the # in the address, which browsers never send to a server.
   function encodeState(s) {
-    return [s.y || 0, s.interests.join('-') || 0, s.s3 ? (s.sci === 'separate' ? 's' : 'c') : 'n', s.subjects.join('-') || 0, s.style || 0].join('.');
+    return [s.y || 0, s.interests.join('-') || 0, s.s3 ? (s.sci === 'separate' ? 's' : s.sci === 'unsure' ? 'u' : 'c') : 'n', s.subjects.join('-') || 0, s.style || 0].join('.');
   }
   function decodeState(code) {
     var p = String(code).split('.');
     if (p.length !== 5) return null;
-    var st = cleanState({ y: Number(p[0]), interests: p[1] === '0' ? [] : p[1].split('-'), sci: p[2] === 's' ? 'separate' : 'combined', subjects: p[3] === '0' ? [] : p[3].split('-'), style: p[4], s3: p[2] !== 'n' });
+    var st = cleanState({ y: Number(p[0]), interests: p[1] === '0' ? [] : p[1].split('-'), sci: p[2] === 's' ? 'separate' : p[2] === 'u' ? 'unsure' : 'combined', subjects: p[3] === '0' ? [] : p[3].split('-'), style: p[4], s3: p[2] !== 'n' });
     return hasAnswers(st) && encodeState(st) === code ? st : null;   // anything that is not a real set of answers is ignored
   }
   function sharedFromAddress() {
@@ -123,7 +123,7 @@
     return TOPICS.filter(function (t) { return chosen.indexOf(t.s) !== -1 && (!t.triple || state.sci === 'separate'); });
   }
   function subjLabel(id) {
-    if (id === 'science') return state.sci === 'separate' ? 'Separate sciences' : 'Combined science';
+    if (id === 'science') return state.sci === 'separate' ? 'Separate sciences' : state.s3 && state.sci === 'combined' ? 'Combined science' : 'Science';   // the course is named only once the pupil has chosen it
     return SUBJ[id].name;
   }
   function rankJobs() {
@@ -229,7 +229,8 @@
     var parts = [];
     parts.push(state.y ? 'Year ' + state.y : 'Year not chosen yet');
     if (state.interests.length) parts.push('enjoys ' + joinList(state.interests.map(function (i) { return INT[i].short; })));
-    parts.push('takes ' + joinList(chosenSubjects().map(function (id) { return id === 'dt' ? 'D&T' : lower(subjLabel(id)); })));
+    if (!state.s3) parts.push('GCSE subjects not chosen yet');
+    else parts.push((state.sci === 'unsure' ? 'not sure of the science course yet · takes ' : 'takes ') + joinList(chosenSubjects().map(function (id) { return id === 'dt' ? 'D&T' : lower(subjLabel(id)); })));
     if (state.style) parts.push(STYLE_PHRASE[state.style]);
     return parts.join(' · ');
   }
@@ -351,7 +352,7 @@
     get: function () { return { mine: mine, state: state, view: view, top: currentTop, area: area, shared: shared }; },
     setView: setView,
     answer: function (patch) { Object.keys(patch).forEach(function (k) { mine[k] = patch[k]; }); saveMine(); setView('mine'); },
-    reset: function () { mine = cleanState({}); saveMine(); setView('mine'); },
+    reset: function () { mine = cleanState({}); saveMine(); setView('mine'); area = ''; try { window.localStorage.removeItem(AREA_KEY); } catch (e) { /* nothing was saved */ } },   // Start again clears the answers and the area, as the privacy page says
     useShared: function () { if (!shared) return; mine = cleanState(JSON.parse(JSON.stringify(shared))); saveMine(); setView('mine'); },
     readShared: function () { var st = sharedFromAddress(); if (st) { shared = st; setView('shared'); } return !!st; },
     setArea: function (a) { area = NEAR[a] ? a : ''; try { if (area) window.localStorage.setItem(AREA_KEY, area); else window.localStorage.removeItem(AREA_KEY); } catch (e) { /* not saved, still shown */ } }
