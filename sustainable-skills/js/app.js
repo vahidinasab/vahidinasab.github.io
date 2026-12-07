@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-06';
+  S.build = '2026-12-07';
   var TOOL = 'Clean Energy Skills';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -35,7 +35,7 @@
   function row(icon, title, sub, href) {
     return '<a class="row" href="' + href + '"><span class="row-ic">' + ic(icon) + '</span><span class="row-t"><b>' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</span>' + ic('next') + '</a>';
   }
-  var GUIDE = '<p class="guide"><strong>Use this to explore, then talk to your careers adviser before you choose.</strong> Courses, grades and pay can change, and this roadmap does not know your own situation. Information checked ' + esc(D.checked) + '. <a href="#/advice">Where to get advice</a></p>';
+  var GUIDE = '<p class="guide"><strong>Use this to explore, then talk to your careers adviser before you choose.</strong> Courses, grades and pay can change, and this roadmap does not know your own situation. Pay and job facts checked ' + esc(D.checked) + '. <a href="#/advice">Where to get advice</a></p>';
   // The same picture file is used on every screen, so it is fetched once: the small file on phones, and on
   // tablets and laptops the file that suits the screen (the large one on sharp screens).
   var PIC_SIZES = '(max-width: 899px) 100vw, 620px';
@@ -54,7 +54,7 @@
     return '<div class="scene' + (o.lit ? ' has-lit' : '') + '"' + (o.still ? ' role="img" aria-label="' + esc(o.label || 'The home picture') + '"' : '') + '>' +
       picture() +
       (o.moving ? '<div class="moving" id="moving" aria-hidden="true"></div>' : '') + dots +
-      (o.moving ? '<button type="button" class="pause" data-act="pause" aria-pressed="' + (!ui.moving) + '">' + ic(ui.moving ? 'pause' : 'play') + '<span>' + (ui.moving ? 'Pause' : 'Play') + '</span><span class="vh"> the moving picture</span></button>' : '') + '</div>';
+      (o.moving ? '<button type="button" class="pause" data-act="pause">' + ic(ui.moving ? 'pause' : 'play') + '<span>' + (ui.moving ? 'Pause' : 'Play') + '</span><span class="vh"> the moving picture</span></button>' : '') + '</div>';
   }
   function placeDots(root) {
     $all('.dot[data-x]', root).forEach(function (d) { d.style.left = d.getAttribute('data-x') + '%'; d.style.top = d.getAttribute('data-y') + '%'; });
@@ -248,7 +248,13 @@
     var body = e.routes.length ? e.routes.map(function (r) {
       return '<p class="entry-r"><b>' + esc(r.k) + ':</b> ' + esc(r.lead) + '</p>' + (r.items.length ? '<ul class="entry-l">' + r.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : '');
     }).join('') : '<p>The official job profile does not list entry requirements for this job.</p>';
-    return '<h2 class="label">What GCSEs do I need?</h2>' + body + '<p class="muted small">From the official ' + esc(from) + ', checked ' + esc(D.entryChecked) + '.</p>';
+    var all = e.routes.map(function (r) { return r.items.join(' '); }).join(' ');
+    var open = /no specific qualifications/i.test(all), gcse = /GCSE/.test(all), alev = /A levels?/.test(all);
+    var top = open ? '<p class="note entry-n"><strong>One way in has no set grades:</strong> a foundation apprenticeship. The other ways in are listed below.</p>' : '';
+    var help = (gcse ? '<p class="muted small">“Grades 9 to 4” means a grade 4 or higher. “Or equivalent” means another qualification at the same level.</p>' : '') +
+      (alev && !gcse ? '<p class="muted small">This profile lists what you need after your GCSEs. Ask your school or college which GCSE grades their A level courses ask for.</p>' : '') +
+      '<p class="muted small">Grades lower than you hoped? These are the usual requirements, not a closed door. If you do not get a grade 4 in English or maths, you keep studying it after 16. Talk to your careers adviser about your own situation.</p>';
+    return '<h2 class="label">What GCSEs do I need?</h2>' + top + body + help + '<p class="muted small">From the official ' + esc(from) + ', checked ' + esc(D.entryChecked) + '.</p>';
   }
   // A pathway: a picture of four steps from school into the job, the same for everyone, then courses and contacts
   // for the area the pupil chooses (data/pathways.js). Only some jobs have one.
@@ -286,7 +292,7 @@
       return '<li class="pw-step"><h4><span class="pw-n" aria-hidden="true">' + (i + 1) + '</span><span class="vh">Step ' + (i + 1) + ': </span>' + esc(s.name) + '</h4>' +
         (items ? '<ul class="pw-list">' + items + '</ul>' : '<p class="pw-list pw-none">Your school careers leader can help with this step.</p>') + '</li>';
     }).join('');
-    return '<h3 class="pw-local-h">Courses and contacts ' + esc(areaIn(area)) + '</h3><p class="small muted">Checked ' + esc(monthYear(newest)) + '. Each link goes to the organisation’s own page.' +
+    return '<h3 class="pw-local-h">Courses and contacts ' + esc(areaIn(area)) + '</h3><p class="small muted">Local links checked ' + esc(monthYear(newest)) + '. Each link goes to the organisation’s own page.' +
       (pw.notes && pw.notes[area] ? ' ' + esc(pw.notes[area]).replace('Near you', near) : '') + '</p><ol class="pw-steps">' + steps + '</ol>';
   }
   function pathwayHtml(j, print) {
@@ -398,9 +404,9 @@
   function questionBody(i) {
     var m = now().mine;
     var pill = function (type, name, value, label, checked, off) { return '<label class="choice' + (off ? ' is-off' : '') + '"><input type="' + type + '" name="' + name + '" value="' + value + '"' + (checked ? ' checked' : '') + (off ? ' disabled' : '') + '><span class="c-body">' + label + '</span></label>'; };
-    if (i === 0) return '<div class="choices years" role="radiogroup" aria-label="Year group">' + [7, 8, 9, 10, 11].map(function (y) { return pill('radio', 'year', y, '<span class="vh">Year </span>' + y, m.y === y); }).join('') + '</div>';
+    if (i === 0) return '<p class="hint" id="year-hint">School years in England and Wales. In Scotland, S1 is Year 8 here and S4 is Year 11. In Northern Ireland, pick one year lower than yours.</p><div class="choices years" role="radiogroup" aria-label="Year group" aria-describedby="year-hint">' + [7, 8, 9, 10, 11].map(function (y) { return pill('radio', 'year', y, '<span class="vh">Year </span>' + y, m.y === y); }).join('') + '</div>';
     if (i === 1) { var full = m.interests.length >= C.MAX_INTERESTS; return '<p class="hint" id="int-hint">' + (full ? 'You have picked three. Untick one to swap it.' : 'Pick up to three.') + '</p><div class="choices" role="group" aria-labelledby="q-h int-hint">' + D.interests.map(function (x) { var on = m.interests.indexOf(x.id) !== -1; return pill('checkbox', 'interest', x.id, esc(x.label), on, full && !on); }).join('') + '</div>'; }
-    if (i === 2) return '<p class="hint" id="sci-hint">Everyone takes English, maths and science. Which science course?</p><div class="choices two" role="radiogroup" aria-labelledby="sci-hint">' + pill('radio', 'sci', 'combined', 'Combined science', m.s3 && m.sci === 'combined') + pill('radio', 'sci', 'separate', 'Separate sciences', m.sci === 'separate') + '</div><p class="hint" id="opt-hint">Your options. Electronics and Engineering are not offered at every school.</p><div class="choices" role="group" aria-labelledby="opt-hint">' + D.subjects.filter(function (s) { return !s.core; }).map(function (s) { return pill('checkbox', 'subject', s.id, esc(s.name), m.subjects.indexOf(s.id) !== -1); }).join('') + '</div>';
+    if (i === 2) return '<p class="hint" id="sci-hint">' + (m.y && m.y < 9 ? 'Not chosen yet? Pick what you think you might take. You can change it at any time. ' : '') + 'Everyone takes English, maths and science. Which science course?</p><div class="choices two" role="radiogroup" aria-labelledby="sci-hint">' + pill('radio', 'sci', 'combined', '<b>Combined science</b><small>Counts as two GCSEs</small>', m.s3 && m.sci === 'combined') + pill('radio', 'sci', 'separate', '<b>Separate sciences</b><small>Biology, chemistry and physics: three GCSEs</small>', m.sci === 'separate') + pill('radio', 'sci', 'unsure', '<b>Not sure yet</b><small>That is fine</small>', m.sci === 'unsure') + '</div><p class="hint" id="opt-hint">Your options. Tick any you take or might take, or none. Electronics and Engineering are not offered at every school.</p><div class="choices" role="group" aria-labelledby="opt-hint">' + D.subjects.filter(function (s) { return !s.core; }).map(function (s) { return pill('checkbox', 'subject', s.id, esc(s.name), m.subjects.indexOf(s.id) !== -1); }).join('') + '</div>';
     return '<div class="choices" role="radiogroup" aria-labelledby="q-h">' + D.styles.map(function (s) { return pill('radio', 'style', s.id, '<b>' + esc(s.title) + '</b><small>' + esc(s.desc) + '</small>', m.style === s.id); }).join('') + '</div>';
   }
   function saveBox() {
@@ -410,9 +416,9 @@
       '<button type="button" class="btn btn-line" data-act="email" aria-expanded="' + ui.email + '" aria-controls="email-panel">' + ic('mail') + 'Email it</button>' +
       '<button type="button" class="btn btn-line" data-act="copy">' + ic('copy') + 'Copy text</button>' +
       '<button type="button" class="btn btn-line" data-act="share">' + ic(canShare ? 'share' : 'link') + (canShare ? 'Share a link' : 'Copy a link') + '</button></div>' +
+      '<p class="small">Need bigger print? <a href="#/print">Open the large, plain version</a> to print or save as PDF (about 8 pages). It also works well with screen readers.</p>' +
       '<p class="muted small" id="share-note">Your answers stay on this device. A shared link shows your four answers to whoever opens it.</p>' +
       '<p class="muted small">For teachers: <button type="button" class="link inline" data-act="pdf" data-mode="full">download the full version</button>, with every GCSE topic and what the course says.</p>' +
-      '<p class="muted small">Using a screen reader? <a href="#/print">Print or save as PDF</a> from a plain version of your roadmap that works well with screen readers.</p>' +
       '<p class="status" id="save-status" role="status"></p>' +
       '<div class="email-panel" id="email-panel"' + (ui.email ? '' : ' hidden') + '><p class="label">A designed email, with your four jobs</p><div class="email-preview" id="email-preview" tabindex="0" role="group" aria-label="Preview of the designed email"></div>' +
       '<p id="email-h"><strong>Which email do you use?</strong> Choose one. The designed email is copied for you and a new message opens. Then press and hold in the message, or right-click, and choose Paste.</p>' +
@@ -427,6 +433,9 @@
     return '<ul class="plain src-list">' + D.sources.concat(D.subjects.map(function (s) { return [s.srcLabel, s.src]; })).concat([[D.separateSrc.label, D.separateSrc.url]]).map(function (s) { return '<li><a href="' + s[1] + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>'; }).join('') + '<li>Official job profiles at nationalcareers.service.gov.uk, linked from each job</li></ul>';
   }
 
+  // Dates, school years and qualifications here are England's. Said once at the top of the screens that depend on it.
+  var ENGLAND_NOTE = '<p class="muted small">These dates and rules are for schools in England. In Scotland, Wales or Northern Ireland they can differ: ask your school, or see <a href="#/near">Near you</a> for your own careers service.</p>';
+
   // ---------- The screens ----------
   var V = {
     q: function (arg) {
@@ -440,7 +449,7 @@
       var g = now(), ex = g.view === 'example', sh = g.view === 'shared', has = C.hasAnswers(g.mine), top = g.top;
       fam = fam === true;
       var rest = C.rankJobs().length - top.length, items = C.timelineItems(), nextDate = items[1] || items[0];
-      var head = '<p class="kicker">' + (ex ? 'Example' : sh ? 'Shared with you' : 'Your roadmap') + '</p><h1 tabindex="-1">' + (ex ? 'Example roadmap' : sh ? 'A roadmap shared with you' : 'Your clean energy skills roadmap') + '</h1>';
+      var head = '<p class="kicker">' + (fam ? 'For families' : ex ? 'Example' : sh ? 'Shared with you' : 'Your roadmap') + '</p><h1 tabindex="-1">' + (ex ? (fam ? 'For families: an example roadmap' : 'Example roadmap') : sh ? 'A roadmap shared with you' : 'Your clean energy skills roadmap') + '</h1>';
       if (ex || sh) {
         head += (sh ? '<p class="sum">' + esc(C.summaryText()) + '</p>' : '') + '<div class="note"><p><strong>' + (sh ? 'Someone shared this roadmap with you.' : 'This is an example.') + '</strong> ' + (sh ? 'It was built from their answers, not yours.' : esc(C.EXAMPLE_WHO)) + (has ? ' Your own answers are still saved.' : ' Answer the four questions to see your own.') + '</p><div class="btn-row">' +
           (has ? '<button type="button" class="btn" data-act="mine">Back to my roadmap</button>' : '<a class="btn" href="#/q/1">Start my own roadmap</a>') + (sh ? '<button type="button" class="btn btn-line" data-act="useshared">' + (has ? 'Replace my answers with these' : 'Use these answers as mine') + '</button>' : '') + '</div></div>';
@@ -510,7 +519,7 @@
     jobs: function () {
       var g = now(), all = C.rankJobs(), top = g.top;
       var item = function (r) { var j = r.job; return '<a class="row" href="#/job/' + j.id + '"><span class="row-t"><b>' + esc(j.name) + '</b><span>' + pay(j) + '</span></span>' + ic('next') + '</a>'; };
-      return { t: 'All the jobs', tab: 'roadmap', back: '#/roadmap', html: '<div class="pad flow"><h1 tabindex="-1">All ' + all.length + ' jobs</h1><h2>' + (demo() ? 'Jobs that fit this pupil' : 'Jobs that fit you') + '</h2><div class="rows">' + top.map(item).join('') + '</div><h2>More clean energy jobs to explore</h2><div class="rows">' + all.filter(function (r) { return top.indexOf(r) === -1; }).map(item).join('') + '</div><p class="muted small">Pay is for a year, from starting pay to experienced.</p></div>' };
+      return { t: 'All the jobs', tab: 'roadmap', back: '#/roadmap', html: '<div class="pad flow"><h1 tabindex="-1">All ' + all.length + ' jobs</h1><h2>' + (demo() ? 'Jobs that fit this pupil' : 'Jobs that fit you') + '</h2><div class="rows">' + top.map(item).join('') + '</div><h2>More clean energy jobs to explore</h2><div class="rows">' + all.filter(function (r) { return !top.some(function (t) { return t.job.id === r.job.id; }); }).map(item).join('') + '</div><p class="muted small">Pay is for a year, from starting pay to experienced.</p></div>' };
     },
     home: function (arg) {
       ui.part = C.PART[arg] ? arg : null;
@@ -520,7 +529,7 @@
     near: function () {
       return { t: 'Near you', tab: 'near', html: '<div class="pad flow"><h1 tabindex="-1">Near you</h1><p class="muted" id="near-hint">Where do you live? This is saved on this device only, like your answers.</p>' + areaChooser('near-hint') + '<div class="near-list" id="near-list" aria-live="polite">' + nearList() + '</div><div class="flow" id="near-paths" aria-live="polite">' + nearPaths() + '</div></div>' };
     },
-    dates: function () { return page(demo() ? 'Timeline for this pupil' : 'Your timeline', datesList()); },
+    dates: function () { return page(demo() ? 'Timeline for this pupil' : 'Your timeline', ENGLAND_NOTE + datesList()); },
     next: function () { return page('What to do next', nextList() + '<h2>For parents and carers</h2>' + parentsList()); },
     topics: function () { return page('GCSE topics to look out for', '<p class="muted small">From the Department for Education\'s subject content for each GCSE in England. Exam boards add detail, so your course may cover more.</p>' + topicsBlock()); },
     links: function () {
@@ -530,10 +539,11 @@
         return '<div class="conn-row"><h2>' + esc(C.subjLabel(s)) + '</h2>' + (jobs.length ? '<div class="tags">' + jobs.map(function (e) { return '<a class="tag tag-link" href="#/job/' + e.j + '">' + esc(C.JOB[e.j].name) + '</a>'; }).join('') + '</div>' : '<p class="muted small">None of these four jobs.</p>') + '</div>';
       }).join('') + '</div>');
     },
-    gtk: function () { return page('Good to know', '<ul class="ticks">' + D.goodToKnow.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'); },
+    gtk: function () { return page('Good to know', ENGLAND_NOTE + '<ul class="ticks">' + D.goodToKnow.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'); },
     intro: function () {
       return { t: 'The 1-minute intro', tab: '', back: '#/', html: '<div class="pad flow"><p class="kicker">Clean Energy Skills</p><h1 tabindex="-1">Watch the 1-minute intro</h1>' +
         '<video class="intro-video" controls preload="none" playsinline width="1280" height="720" poster="assets/video/clean-energy-skills-intro-poster.jpg" aria-describedby="intro-desc"><source src="assets/video/clean-energy-skills-intro-web.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="assets/video/clean-energy-skills-intro.en.vtt" default><p>Your browser cannot play this video. <a href="assets/video/clean-energy-skills-intro-web.mp4">Download the video (MP4, 2.3 MB)</a>.</p></video>' +
+        '<p class="note" id="intro-fail" role="status" hidden>The video could not load. It may be blocked on this network. The text below says what it shows.</p>' +
         '<p class="small muted" id="intro-desc">A one-minute video with narration and English captions. It opens with the Clean Energy Skills logo and the figure of 860,000 clean energy jobs expected in the UK by 2030. Phone screen recordings then show the four quick questions, a personal roadmap, a job explained, Search or ask, and the home picture. It ends with the free classroom activity and PDFs, and a QR code that opens the tool.</p>' +
         '<div class="stack"><a class="btn btn-block" href="#/q/1">Build my roadmap</a><a class="btn btn-line btn-block" href="#/roadmap" data-act="example">See an example</a></div></div>' };
     },
@@ -674,6 +684,11 @@
     },
     families: function () { A.roadmap(); },
     home: function () { loadMoving(); },
+    // A school filter can block the video file. Say so, as the player itself only sits at 0:00.
+    intro: function () {
+      var v = $('.intro-video'), src = v && v.querySelector('source'), fail = function () { var n = $('#intro-fail'); if (n) n.hidden = false; };
+      if (v) v.addEventListener('error', fail); if (src) src.addEventListener('error', fail);
+    },
     search: function () { var q = document.getElementById('search-q'); if (q && q.value) { try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) { /* not every browser allows this on a search box */ } } },
     about: function () { loadStats(); }
   };
@@ -854,11 +869,14 @@
     mine: function () { if (C.hasAnswers(now().mine)) C.setView('mine'); go('#/roadmap'); return true; },
     useshared: function () { C.useShared(); returning = false; announce('These answers are now yours.'); go('#/roadmap'); },
     card: function (b) { moveCard(Number(b.getAttribute('data-arg'))); },
-    reset: function () { C.reset(); returning = false; ui.email = false; announce('Your answers are cleared.'); if (route.name === 'q') go('#/q/1'); else { toast('Your answers are cleared from this device.'); go('#/'); } updateWelcome(); },
+    reset: function () {
+      // Start again sits next to the main button, so check before clearing real answers.
+      if (C.hasAnswers(now().mine) && !window.confirm('Clear all your answers and start again?')) return;
+      C.reset(); returning = false; ui.email = false; announce('Your answers are cleared.'); if (route.name === 'q') go('#/q/1'); else { toast('Your answers are cleared from this device.'); go('#/'); } updateWelcome(); },
     pause: function (b) {
       ui.moving = !ui.moving;
       var svg = $('#moving svg'); if (svg && svg.pauseAnimations) { if (ui.moving) svg.unpauseAnimations(); else svg.pauseAnimations(); }
-      b.setAttribute('aria-pressed', String(!ui.moving)); b.parentNode.classList.toggle('is-paused', !ui.moving);
+      b.parentNode.classList.toggle('is-paused', !ui.moving);
       $('use', b).setAttribute('href', '#i-' + (ui.moving ? 'pause' : 'play')); $('span', b).textContent = ui.moving ? 'Pause' : 'Play';
     },
     pdf: function (b) { makePdf(b); },
@@ -921,6 +939,13 @@
       }, 1000);
     }
   };
+  // "Skip to the content" stays on the screen that is showing and moves to its heading (its #app address would otherwise load the welcome screen).
+  $('.skip').addEventListener('click', function (e) {
+    e.preventDefault();
+    var h = $('h1', view.hidden ? welcome : view) || document.getElementById('app');
+    try { h.focus({ preventScroll: true }); } catch (err) { h.focus(); }
+    h.scrollIntoView();
+  });
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-act],[data-part],[data-send],[data-dm]') : null;
     if (!t) return;
@@ -974,7 +999,7 @@
       document.getElementById('int-hint').textContent = full ? 'You have picked three. Untick one to swap it.' : 'Pick up to three.';
     }
     var m = now().mine, count = C.answeredCount(m);
-    announce('Saved. ' + count + ' of 4 questions answered.');
+    announce(C.saveFailed() ? 'This device cannot keep your answers. Download the PDF before you close the page.' : 'Saved. ' + count + ' of 4 questions answered.');
     if (m.y && count >= 2) C.track('own');
   });
   window.addEventListener('hashchange', function () {

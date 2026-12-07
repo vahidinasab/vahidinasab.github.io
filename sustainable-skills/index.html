@@ -10,7 +10,7 @@
 <script>try{var t=localStorage.getItem('gcse-clean-energy-roadmap-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>GCSEs to clean energy jobs: free roadmap for Years 7 to 11</title>
 <meta name="description" content="Free for pupils in Years 7 to 11, parents and teachers. Answer four questions to see clean energy jobs that fit you, their pay and the GCSE topics they use.">
-<meta name="sles-build" content="2026-12-06">
+<meta name="sles-build" content="2026-12-07">
 <link rel="canonical" href="https://vahidinasab.github.io/sustainable-skills/">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#032A3B" media="(prefers-color-scheme: dark)">
@@ -122,7 +122,7 @@
 :root{
   --navy:#032A3B; --red:#D71A20; --stone:#D8D2C4; --pin:#D71A20;
   --accent:#D71A20; --accent-d:#D71A20; --on-accent:#FFFFFF; --tint:#ECE9E1;
-  --bg:#EEF1F3; --bg-0:rgba(238,241,243,0); --surface:#FFFFFF; --sunk:#E3E8EC; --line:#D5DDE4; --line-2:#8E9BA8;
+  --bg:#EEF1F3; --bg-0:rgba(238,241,243,0); --surface:#FFFFFF; --sunk:#E3E8EC; --line:#D5DDE4; --line-2:#788693;
   --ink:#032A3B; --text:#1D3542; --muted:#55626E; --focus:#032A3B; --sel-bg:#032A3B; --sel-fg:#FFFFFF;
   --show-light:block; --show-dark:none; --night:none; --night-vis:visible; --sky:linear-gradient(#C3DCEF 0 58%,#A8C78B 58%);
   --display:"Archivo","Arial Narrow",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
@@ -222,6 +222,7 @@ button,input,textarea{font:inherit;color:inherit}
 .row:last-child{border-bottom:0} .row > .ic:last-child{color:var(--line-2)}
 .row-ic{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:12px;background:var(--tint);color:var(--accent-d);flex:none}
 .row-t{display:grid;min-width:0;flex:1} .row-t b{color:var(--ink)} .row-t span{font-size:.875rem;color:var(--muted)}
+input::placeholder{color:var(--muted);opacity:1}
 .field{display:block;width:100%;padding:.6rem .75rem;border:1.5px solid var(--line-2);border-radius:var(--r-s);background:var(--surface);color:var(--text);font-size:.9375rem;line-height:1.45}
 .toast{position:fixed;left:1rem;right:1rem;bottom:calc(var(--nav-h) + 1rem + env(safe-area-inset-bottom,0px));z-index:50;max-width:28rem;margin:0 auto;padding:.8rem 1rem;border-radius:14px;background:var(--sel-bg);color:var(--sel-fg);font-size:.9375rem;font-weight:600;text-align:center;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 .toast.on{opacity:1;transform:none}
@@ -284,7 +285,7 @@ html.immersive-on{scroll-padding-top:1rem;scroll-padding-bottom:9rem}
 .hint{color:var(--muted);font-size:.9375rem} .choices + .hint{margin-top:1.5rem}
 .privacy{font-size:.875rem;color:var(--muted)}
 .choices{display:grid;gap:.6rem}
-.choices.two{grid-template-columns:1fr 1fr} .choices.years{grid-template-columns:repeat(5,1fr);gap:.5rem}
+.choices.two{grid-template-columns:1fr 1fr} .choices.two > :nth-child(3):last-child{grid-column:1 / -1} .choices.years{grid-template-columns:repeat(5,1fr);gap:.5rem}
 .choice{position:relative;display:block}
 .choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .c-body{display:flex;flex-direction:column;justify-content:center;min-height:3.75rem;padding:.7rem 1rem;border:2px solid var(--line-2);border-radius:16px;background:var(--surface);color:var(--ink);font-weight:600;font-size:1.0625rem;line-height:1.25;transition:transform .12s ease,background-color .12s ease}
@@ -442,7 +443,7 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 .map-card h2{font-size:1.125rem} .map-card > * + *{margin-top:.5rem}
 .dotmap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(2.5rem,.5fr) minmax(0,1fr);align-items:center}
 .dm-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.dm-lines path{fill:none;stroke:var(--line-2);stroke-linecap:round;opacity:.75}
+.dm-lines path{fill:none;stroke:var(--line-2);stroke-linecap:round}
 .dm-lines path.hot{stroke:var(--accent-d);opacity:1}
 .dm-col{position:relative;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem}
 .dm-left{grid-column:1} .dm-right{grid-column:3}
@@ -560,6 +561,12 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 }
 
 /* ---------- Motion and print ---------- */
+/* Short windows, such as 400% zoom or a phone on its side: the bars stop sticking, so they cannot cover the content. */
+@media (max-height:28rem) and (max-width:899px){
+  .shell{display:flex;flex-direction:column} .col{padding-bottom:0;min-width:0}
+  .bar{position:static} .nav{position:static;order:2} .q-foot{position:static;background:none}
+  html{scroll-padding-top:1rem;scroll-padding-bottom:1rem} .toast{bottom:1rem}
+}
 @media (prefers-reduced-motion: reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important;scroll-behavior:auto !important}}
 /* ---------- High-contrast mode (Windows "Contrast themes"): show what is chosen with an outline, not a background ---------- */
 @media (forced-colors:active){
@@ -639,6 +646,7 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
             <a class="btn btn-line btn-block" id="go2" href="#/roadmap" data-act="example">See an example</a>
             <a class="btn btn-line btn-block" id="go-intro" href="#/intro"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Watch the 1-minute intro</a>
           </div>
+          <p class="muted small w-fact">Free. No sign-up. Built for schools in England. In Scotland, Wales or Northern Ireland? The jobs are the same, and <a href="#/near">Near you</a> has your own careers service.</p>
           <p class="welcome-back" id="welcome-back" hidden>Welcome back. Your answers are saved on this device.</p>
           <form class="home-ask" id="home-ask" role="search" aria-label="Ask a question">
             <label class="home-ask-l" for="home-q"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg>Got a question?</label>

@@ -29,7 +29,9 @@
     advice: ['careers adviser', 'careers advisor', 'careers advice', 'advice', 'who can help', 'talk to someone', 'official'],
     word: ['what is', "what's", 'what are', 'what does', 'mean', 'meaning', 'explain', 'define'],
     entry: ['gcses do i need', 'gcses do you need', 'gcses i need', 'gcses you need', 'what gcses', 'which gcses', 'how many gcses', 'grades do i need', 'grades do you need', 'what grades', 'entry requirement', 'qualifications do i need', 'qualifications do you need'],
-    top: ['highest paid', 'best paid', 'most money', 'pays most', 'pay the most', 'earn the most', 'highest pay', 'highest salary'],
+    top: ['highest paid', 'best paid', 'most money', 'pays most', 'pays the most', 'pay most', 'pay the most', 'paid the most', 'earn most', 'earn the most', 'earns the most', 'highest pay', 'highest paying', 'best pay', 'best paying', 'highest salary', 'best salary'],
+    nodegree: ['without university', 'without uni', 'without going to uni', 'without a degree', 'without degree', 'no degree', 'no university', 'not go to uni', 'not going to uni', "don't need a degree", 'do not need a degree', "don't need university", 'not need a degree', 'not need university', "don't want to go to uni", 'do not want to go to uni', 'instead of university', 'instead of uni', 'straight from school'],
+    degree: ['need a degree', 'needs a degree', 'need university', 'need to go to uni', 'degree jobs', 'jobs with a degree', 'through university', 'with a degree'],
     hello: ['hi', 'hello', 'hey', 'help', 'what can you do', 'how does this work', 'how does it work', 'how does the tool work', 'how does the app work', 'how do i use', 'how can i use', 'how do you use', 'how should i use', 'how to use', 'how do i start', 'get started', 'getting started', 'what is this tool', 'what is this app', 'what does this tool do', 'what does this app do', 'user guide', 'manual', 'instructions'],
     thanks: ['thanks', 'thank you', 'cheers']
   };
@@ -78,6 +80,7 @@
 
   // ---------- Pieces of answers, always copied from the data ----------
   function jobLinks(j) { return [{ href: '#/job/' + j.id, label: 'See ' + j.name }, { href: j.url, label: 'Official job profile', ext: true }]; }
+  var NO_UNI = ['Apprenticeship', 'T Level', 'College', 'Qualification', 'Experience', 'Work'];   // ways in that do not need a university place
   function payLine(j) { return j.name + ': ' + C.payText(j) + '.'; }
   function topicsOfJob(j, subj) { return D.topics.filter(function (t) { return t.jobs.indexOf(j.id) !== -1 && (!subj || t.s === subj.id); }); }
   function topicLine(t) { return C.SUBJ[t.s].name + ': ' + t.t + (t.triple ? ' (separate ' + t.triple + ' only)' : '') + '. ' + t.use; }
@@ -122,6 +125,29 @@
     if (I.entry && !subjects.length) I.topics = false;   // "What GCSEs do I need?" asks for entry requirements, not topics
 
     if (I.thanks && q.split(' ').length < 6) { out.blocks.push(p('You are welcome. Ask another question at any time.')); return out; }
+
+    // Jobs with a way in that does not need university, and jobs that ask for a degree
+    if ((I.nodegree || I.degree) && !J.length) {
+      var byPay = function (a, b) { return b.pay[1] - a.pay[1]; };
+      var noUni = function (j) { return j.routes.filter(function (r) { return NO_UNI.indexOf(r.k) !== -1; })[0]; };
+      var open = D.jobs.filter(noUni).sort(byPay), closed = D.jobs.filter(function (j) { return !noUni(j); }).sort(byPay);
+      var names = closed.map(function (j) { return j.name; }).join(', ');
+      if (I.nodegree) {
+        out.blocks.push(p('These jobs have a way in that does not need a university place. Highest pay for experienced workers first:'),
+          list(open.slice(0, 5).map(function (j) { var r = noUni(j); return payLine(j) + ' Way in: ' + r.k + ', ' + r.v + '.'; })));
+        out.blocks.push(p(open.length + ' of the ' + D.jobs.length + ' jobs in this guide have a way in like this.' + (closed.length ? ' A degree is the only way in listed for: ' + names + '.' : '')));
+        out.links = open.slice(0, 2).map(function (j) { return { href: '#/job/' + j.id, label: 'See ' + j.name }; });
+      } else {
+        var some = D.jobs.filter(function (j) { return noUni(j) && j.routes.some(function (r) { return r.k.indexOf('Degree') === 0; }); }).sort(byPay);
+        out.blocks.push(p(closed.length ? 'A degree is the only way in listed for: ' + names + '.' : 'No job in this guide lists a degree as its only way in.'));
+        if (some.length) out.blocks.push(p('These jobs list a degree or degree apprenticeship as one way in, with other ways in too:'), list(some.map(payLine)));
+        out.blocks.push(p('The other jobs in this guide are usually started through an apprenticeship, a T Level or a college course.'));
+        out.links = closed.concat(some).slice(0, 2).map(function (j) { return { href: '#/job/' + j.id, label: 'See ' + j.name }; });
+      }
+      out.blocks.push(note('Each job page lists all its ways in. Pay depends on where you work and your experience. ' + CHECK));
+      out.links.push({ href: '#/jobs', label: 'All the jobs, with pay' });
+      return out;
+    }
 
     // Highest pay
     if (I.top && !J.length) {
@@ -172,6 +198,8 @@
     }
 
     // Meaning of a word (T Level, apprenticeship...)
+    // Everyday words such as "clean energy" are explained only when the question asks what they mean.
+    if (!I.word) words = words.filter(function (w) { return !w.ask; });
     if (words.length && (I.word || q.split(' ').length <= 5)) {
       out.blocks.push(list(words.slice(0, 3).map(function (w) { return w.t + ': ' + w.d; })));
       out.links = [{ href: '#/words', label: 'All the words explained' }];
