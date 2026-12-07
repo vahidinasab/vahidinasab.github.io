@@ -303,15 +303,17 @@
       '<div class="pw-local" id="pw-local" data-job="' + j.id + '">' + pathwayLocal(j, now().area, print) + '</div>' +
       (print ? '' : '<p class="small muted">For help choosing, talk to your school careers leader.</p>') + '</section>';
   }
-  // Job pathways for the chosen area, on Near you
+  // Job pathways for the chosen area, on Near you: a short list of links, A to Z
   function nearPaths() {
     var a = now().area;
     if (!a || !D.pathways) return '';
-    var ids = Object.keys(D.pathways).filter(function (id) { return C.JOB[id] && D.pathways[id].entries.some(function (e) { return e.areas.indexOf(a) !== -1; }); });
-    if (!ids.length) return '';
-    return '<h2 class="label">Job pathways ' + esc(areaIn(a)) + '</h2><div class="near-list">' + ids.map(function (id) {
-      return '<a class="near-card" href="#/job/' + id + '"><span class="kicker">Pathway</span><b>' + esc(C.JOB[id].name) + '</b><span>' + D.pathways[id].steps.length + ' steps from school into the job, with courses and contacts ' + esc(areaIn(a)) + '.</span></a>';
-    }).join('') + '</div>';
+    var jobs = Object.keys(D.pathways).filter(function (id) { return C.JOB[id] && D.pathways[id].entries.some(function (e) { return e.areas.indexOf(a) !== -1; }); })
+      .map(function (id) { return C.JOB[id]; }).sort(function (x, y) { return x.name < y.name ? -1 : 1; });
+    if (!jobs.length) return '';
+    return '<h2 class="label">Job pathways ' + esc(areaIn(a)) + '</h2><p class="small muted">' + (jobs.length === 1 ? 'This job has' : 'Each of these ' + jobs.length + ' jobs has') +
+      ' four steps from school into the job, with courses and contacts ' + esc(areaIn(a)) + '.</p><ul class="near-paths">' + jobs.map(function (j) {
+      return '<li><a href="#/job/' + j.id + '"><span>' + esc(j.name) + '</span>' + ic('next') + '</a></li>';
+    }).join('') + '</ul>';
   }
   // After the area changes: tick it everywhere, and redraw what depends on it
   function areaChanged() {
