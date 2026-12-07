@@ -35,7 +35,7 @@
   function row(icon, title, sub, href) {
     return '<a class="row" href="' + href + '"><span class="row-ic">' + ic(icon) + '</span><span class="row-t"><b>' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</span>' + ic('next') + '</a>';
   }
-  var GUIDE = '<p class="guide"><strong>Use this to explore, then talk to your careers adviser before you choose.</strong> Courses, grades and pay can change, and this roadmap does not know your own situation. Information checked ' + esc(D.checked) + '. <a href="#/advice">Where to get advice</a></p>';
+  var GUIDE = '<p class="guide"><strong>Use this to explore, then talk to your careers adviser before you choose.</strong> Courses, grades and pay can change, and this roadmap does not know your own situation. Pay and job facts checked ' + esc(D.checked) + '. <a href="#/advice">Where to get advice</a></p>';
   // The same picture file is used on every screen, so it is fetched once: the small file on phones, and on
   // tablets and laptops the file that suits the screen (the large one on sharp screens).
   var PIC_SIZES = '(max-width: 899px) 100vw, 620px';
@@ -54,7 +54,7 @@
     return '<div class="scene' + (o.lit ? ' has-lit' : '') + '"' + (o.still ? ' role="img" aria-label="' + esc(o.label || 'The home picture') + '"' : '') + '>' +
       picture() +
       (o.moving ? '<div class="moving" id="moving" aria-hidden="true"></div>' : '') + dots +
-      (o.moving ? '<button type="button" class="pause" data-act="pause" aria-pressed="' + (!ui.moving) + '">' + ic(ui.moving ? 'pause' : 'play') + '<span>' + (ui.moving ? 'Pause' : 'Play') + '</span><span class="vh"> the moving picture</span></button>' : '') + '</div>';
+      (o.moving ? '<button type="button" class="pause" data-act="pause">' + ic(ui.moving ? 'pause' : 'play') + '<span>' + (ui.moving ? 'Pause' : 'Play') + '</span><span class="vh"> the moving picture</span></button>' : '') + '</div>';
   }
   function placeDots(root) {
     $all('.dot[data-x]', root).forEach(function (d) { d.style.left = d.getAttribute('data-x') + '%'; d.style.top = d.getAttribute('data-y') + '%'; });
@@ -292,7 +292,7 @@
       return '<li class="pw-step"><h4><span class="pw-n" aria-hidden="true">' + (i + 1) + '</span><span class="vh">Step ' + (i + 1) + ': </span>' + esc(s.name) + '</h4>' +
         (items ? '<ul class="pw-list">' + items + '</ul>' : '<p class="pw-list pw-none">Your school careers leader can help with this step.</p>') + '</li>';
     }).join('');
-    return '<h3 class="pw-local-h">Courses and contacts ' + esc(areaIn(area)) + '</h3><p class="small muted">Checked ' + esc(monthYear(newest)) + '. Each link goes to the organisation’s own page.' +
+    return '<h3 class="pw-local-h">Courses and contacts ' + esc(areaIn(area)) + '</h3><p class="small muted">Local links checked ' + esc(monthYear(newest)) + '. Each link goes to the organisation’s own page.' +
       (pw.notes && pw.notes[area] ? ' ' + esc(pw.notes[area]).replace('Near you', near) : '') + '</p><ol class="pw-steps">' + steps + '</ol>';
   }
   function pathwayHtml(j, print) {
@@ -416,9 +416,9 @@
       '<button type="button" class="btn btn-line" data-act="email" aria-expanded="' + ui.email + '" aria-controls="email-panel">' + ic('mail') + 'Email it</button>' +
       '<button type="button" class="btn btn-line" data-act="copy">' + ic('copy') + 'Copy text</button>' +
       '<button type="button" class="btn btn-line" data-act="share">' + ic(canShare ? 'share' : 'link') + (canShare ? 'Share a link' : 'Copy a link') + '</button></div>' +
+      '<p class="small">Need bigger print? <a href="#/print">Open the large, plain version</a> to print or save as PDF (about 8 pages). It also works well with screen readers.</p>' +
       '<p class="muted small" id="share-note">Your answers stay on this device. A shared link shows your four answers to whoever opens it.</p>' +
       '<p class="muted small">For teachers: <button type="button" class="link inline" data-act="pdf" data-mode="full">download the full version</button>, with every GCSE topic and what the course says.</p>' +
-      '<p class="muted small">Using a screen reader? <a href="#/print">Print or save as PDF</a> from a plain version of your roadmap that works well with screen readers.</p>' +
       '<p class="status" id="save-status" role="status"></p>' +
       '<div class="email-panel" id="email-panel"' + (ui.email ? '' : ' hidden') + '><p class="label">A designed email, with your four jobs</p><div class="email-preview" id="email-preview" tabindex="0" role="group" aria-label="Preview of the designed email"></div>' +
       '<p id="email-h"><strong>Which email do you use?</strong> Choose one. The designed email is copied for you and a new message opens. Then press and hold in the message, or right-click, and choose Paste.</p>' +
@@ -543,6 +543,7 @@
     intro: function () {
       return { t: 'The 1-minute intro', tab: '', back: '#/', html: '<div class="pad flow"><p class="kicker">Clean Energy Skills</p><h1 tabindex="-1">Watch the 1-minute intro</h1>' +
         '<video class="intro-video" controls preload="none" playsinline width="1280" height="720" poster="assets/video/clean-energy-skills-intro-poster.jpg" aria-describedby="intro-desc"><source src="assets/video/clean-energy-skills-intro-web.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="assets/video/clean-energy-skills-intro.en.vtt" default><p>Your browser cannot play this video. <a href="assets/video/clean-energy-skills-intro-web.mp4">Download the video (MP4, 2.3 MB)</a>.</p></video>' +
+        '<p class="note" id="intro-fail" role="status" hidden>The video could not load. It may be blocked on this network. The text below says what it shows.</p>' +
         '<p class="small muted" id="intro-desc">A one-minute video with narration and English captions. It opens with the Clean Energy Skills logo and the figure of 860,000 clean energy jobs expected in the UK by 2030. Phone screen recordings then show the four quick questions, a personal roadmap, a job explained, Search or ask, and the home picture. It ends with the free classroom activity and PDFs, and a QR code that opens the tool.</p>' +
         '<div class="stack"><a class="btn btn-block" href="#/q/1">Build my roadmap</a><a class="btn btn-line btn-block" href="#/roadmap" data-act="example">See an example</a></div></div>' };
     },
@@ -683,6 +684,11 @@
     },
     families: function () { A.roadmap(); },
     home: function () { loadMoving(); },
+    // A school filter can block the video file. Say so, as the player itself only sits at 0:00.
+    intro: function () {
+      var v = $('.intro-video'), src = v && v.querySelector('source'), fail = function () { var n = $('#intro-fail'); if (n) n.hidden = false; };
+      if (v) v.addEventListener('error', fail); if (src) src.addEventListener('error', fail);
+    },
     search: function () { var q = document.getElementById('search-q'); if (q && q.value) { try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) { /* not every browser allows this on a search box */ } } },
     about: function () { loadStats(); }
   };
@@ -870,7 +876,7 @@
     pause: function (b) {
       ui.moving = !ui.moving;
       var svg = $('#moving svg'); if (svg && svg.pauseAnimations) { if (ui.moving) svg.unpauseAnimations(); else svg.pauseAnimations(); }
-      b.setAttribute('aria-pressed', String(!ui.moving)); b.parentNode.classList.toggle('is-paused', !ui.moving);
+      b.parentNode.classList.toggle('is-paused', !ui.moving);
       $('use', b).setAttribute('href', '#i-' + (ui.moving ? 'pause' : 'play')); $('span', b).textContent = ui.moving ? 'Pause' : 'Play';
     },
     pdf: function (b) { makePdf(b); },
@@ -993,7 +999,7 @@
       document.getElementById('int-hint').textContent = full ? 'You have picked three. Untick one to swap it.' : 'Pick up to three.';
     }
     var m = now().mine, count = C.answeredCount(m);
-    announce('Saved. ' + count + ' of 4 questions answered.');
+    announce(C.saveFailed() ? 'This device cannot keep your answers. Download the PDF before you close the page.' : 'Saved. ' + count + ' of 4 questions answered.');
     if (m.y && count >= 2) C.track('own');
   });
   window.addEventListener('hashchange', function () {

@@ -45,7 +45,7 @@ const slides = sizes.map((s, i) => {
   w.unshift('');
   return '<section class="sl" aria-labelledby="t' + (i + 1) + '">\n' +
     '  <h2 class="vh" id="t' + (i + 1) + '">Slide ' + (i + 1) + ' of ' + pages + ': ' + esc(title) + '</h2>\n' +
-    '  <img src="' + OUT + '/' + s.name + '" width="' + s.w + '" height="' + s.h + '" alt=""' + (i ? ' loading="lazy"' : '') + ' decoding="async">\n' +
+    '  <img src="' + OUT + '/' + s.name + '" width="' + s.w + '" height="' + s.h + '" alt="Picture of slide ' + (i + 1) + ': ' + esc(title) + '"' + (i ? ' loading="lazy"' : '') + ' decoding="async">\n' +
     '  <div class="vh">' + w.slice(1).map((p) => '<p>' + esc(p) + '</p>').join('') + '</div>\n</section>';
 }).join('\n');
 

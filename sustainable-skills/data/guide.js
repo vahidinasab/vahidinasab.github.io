@@ -191,7 +191,7 @@
     lead: "A free, 20-minute activity that helps pupils in Years 7 to 11 see how the GCSE topics they study now lead to jobs in clean, local energy.",
     outcome: "By the end, pupils can: name at least two jobs in clean, local energy; link one topic from a GCSE subject they study to one of those jobs; and describe one way into that job.",
     steps: [
-      { mins: 5, title: "Starter", text: "Show slides 1 to 3. On the board, open The home in the roadmap and tap two or three parts of the picture, such as the heat pump and the solar panels. Ask: which school subjects turn up here? Who installs it?" },
+      { mins: 5, title: "Starter", text: "Show slides 1 to 3. On the board, open The home in the roadmap and tap two or three parts of the picture, such as the heat pump and the solar panels. Ask: which school subjects turn up here? Who installs it? Then show slide 4: topics you study, used in real jobs." },
       { mins: 10, title: "Build a roadmap", text: "Show slide 5. Pupils scan the QR code, answer the four questions and read their four jobs. They fill in the worksheet: one job, one GCSE topic it uses, one way in, and one question for a careers adviser." },
       { mins: 5, title: "Share", text: "Use slide 6. In pairs: which job surprised you? Which of your subjects linked to the most jobs? Finish with slide 7: pupils download their PDF or email it home." }
     ],

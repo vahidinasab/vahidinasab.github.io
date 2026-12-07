@@ -122,7 +122,7 @@
 :root{
   --navy:#032A3B; --red:#D71A20; --stone:#D8D2C4; --pin:#D71A20;
   --accent:#D71A20; --accent-d:#D71A20; --on-accent:#FFFFFF; --tint:#ECE9E1;
-  --bg:#EEF1F3; --bg-0:rgba(238,241,243,0); --surface:#FFFFFF; --sunk:#E3E8EC; --line:#D5DDE4; --line-2:#8E9BA8;
+  --bg:#EEF1F3; --bg-0:rgba(238,241,243,0); --surface:#FFFFFF; --sunk:#E3E8EC; --line:#D5DDE4; --line-2:#788693;
   --ink:#032A3B; --text:#1D3542; --muted:#55626E; --focus:#032A3B; --sel-bg:#032A3B; --sel-fg:#FFFFFF;
   --show-light:block; --show-dark:none; --night:none; --night-vis:visible; --sky:linear-gradient(#C3DCEF 0 58%,#A8C78B 58%);
   --display:"Archivo","Arial Narrow",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
@@ -222,6 +222,7 @@ button,input,textarea{font:inherit;color:inherit}
 .row:last-child{border-bottom:0} .row > .ic:last-child{color:var(--line-2)}
 .row-ic{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:12px;background:var(--tint);color:var(--accent-d);flex:none}
 .row-t{display:grid;min-width:0;flex:1} .row-t b{color:var(--ink)} .row-t span{font-size:.875rem;color:var(--muted)}
+input::placeholder{color:var(--muted);opacity:1}
 .field{display:block;width:100%;padding:.6rem .75rem;border:1.5px solid var(--line-2);border-radius:var(--r-s);background:var(--surface);color:var(--text);font-size:.9375rem;line-height:1.45}
 .toast{position:fixed;left:1rem;right:1rem;bottom:calc(var(--nav-h) + 1rem + env(safe-area-inset-bottom,0px));z-index:50;max-width:28rem;margin:0 auto;padding:.8rem 1rem;border-radius:14px;background:var(--sel-bg);color:var(--sel-fg);font-size:.9375rem;font-weight:600;text-align:center;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 .toast.on{opacity:1;transform:none}
@@ -442,7 +443,7 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 .map-card h2{font-size:1.125rem} .map-card > * + *{margin-top:.5rem}
 .dotmap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(2.5rem,.5fr) minmax(0,1fr);align-items:center}
 .dm-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.dm-lines path{fill:none;stroke:var(--line-2);stroke-linecap:round;opacity:.75}
+.dm-lines path{fill:none;stroke:var(--line-2);stroke-linecap:round}
 .dm-lines path.hot{stroke:var(--accent-d);opacity:1}
 .dm-col{position:relative;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem}
 .dm-left{grid-column:1} .dm-right{grid-column:3}
