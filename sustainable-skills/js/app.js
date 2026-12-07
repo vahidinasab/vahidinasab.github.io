@@ -248,7 +248,13 @@
     var body = e.routes.length ? e.routes.map(function (r) {
       return '<p class="entry-r"><b>' + esc(r.k) + ':</b> ' + esc(r.lead) + '</p>' + (r.items.length ? '<ul class="entry-l">' + r.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : '');
     }).join('') : '<p>The official job profile does not list entry requirements for this job.</p>';
-    return '<h2 class="label">What GCSEs do I need?</h2>' + body + '<p class="muted small">From the official ' + esc(from) + ', checked ' + esc(D.entryChecked) + '.</p>';
+    var all = e.routes.map(function (r) { return r.items.join(' '); }).join(' ');
+    var open = /no specific qualifications/i.test(all), gcse = /GCSE/.test(all), alev = /A levels?/.test(all);
+    var top = open ? '<p class="note entry-n"><strong>One way in has no set grades:</strong> a foundation apprenticeship. The other ways in are listed below.</p>' : '';
+    var help = (gcse ? '<p class="muted small">“Grades 9 to 4” means a grade 4 or higher. “Or equivalent” means another qualification at the same level.</p>' : '') +
+      (alev && !gcse ? '<p class="muted small">This profile lists what you need after your GCSEs. Ask your school or college which GCSE grades their A level courses ask for.</p>' : '') +
+      '<p class="muted small">Grades lower than you hoped? These are the usual requirements, not a closed door. If you do not get a grade 4 in English or maths, you keep studying it after 16. Talk to your careers adviser about your own situation.</p>';
+    return '<h2 class="label">What GCSEs do I need?</h2>' + top + body + help + '<p class="muted small">From the official ' + esc(from) + ', checked ' + esc(D.entryChecked) + '.</p>';
   }
   // A pathway: a picture of four steps from school into the job, the same for everyone, then courses and contacts
   // for the area the pupil chooses (data/pathways.js). Only some jobs have one.

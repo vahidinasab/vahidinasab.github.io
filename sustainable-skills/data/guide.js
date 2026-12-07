@@ -102,6 +102,9 @@
 
   // Plain-English meanings for the words in "Ways in", the timeline and Good to know. "m" finds the word in a job's routes.
   D.words = [
+    { t: 'Clean energy', ask: true, m: /clean energy/i, d: 'Energy that adds little or no carbon dioxide to the air, such as power from the sun, the wind and water. Using it helps to slow climate change.' },
+    { t: 'Renewable energy', ask: true, m: /renewable/i, d: 'Energy from sources that do not run out, such as the sun, the wind and water.' },
+    { t: 'Low carbon', ask: true, m: /low carbon/i, d: 'Gives off little carbon dioxide, the main gas that is heating up the planet. A heat pump is one kind of low carbon heating.' },
     { t: 'Apprenticeship', m: /apprenticeship/i, d: 'A real job with training. You are paid, learn at work and study part of the time, often at a college. You can start from age 16.' },
     { t: 'Foundation apprenticeship', m: /foundation apprenticeship/i, d: 'A first step into a type of work for 16 to 21-year-olds. You do not need set grades to start.' },
     { t: 'Degree apprenticeship', m: /degree apprenticeship/i, d: 'An apprenticeship that ends with a university degree. You earn a wage and do not pay course fees.' },
@@ -112,6 +115,11 @@
     { t: 'HND', m: /\bHND\b/, d: 'Higher National Diploma: a work-focused course, usually two years, at a college or university.' },
     { t: 'Foundation degree', m: /foundation degree/i, d: 'A work-focused course, usually two years. You can often add a third year to turn it into a full degree.' },
     { t: 'Degree', m: /(^|\| )Degree:/, d: 'A university course, usually three years if you study full time.' },
+    { t: 'Postgraduate', ask: true, m: /postgraduate/i, d: 'Study you do after a first university degree, such as a master\'s degree.' },
+    { t: 'Equivalent', ask: true, m: /\bequivalent\b/i, d: 'Another qualification at the same level as the one named.' },
+    { t: 'Sixth form', ask: true, m: /sixth form/i, d: 'Years 12 and 13, for ages 16 to 18, at a school or a sixth form college. Many pupils there take A levels.' },
+    { t: 'GCSE options', ask: true, m: /gcse options|options evening/i, d: 'The GCSE subjects you choose yourself, on top of English, maths and science. Most schools ask you to choose in Year 9, some in Year 8.' },
+    { t: 'Careers adviser', ask: true, m: /careers (adviser|leader)/i, d: 'A trained person who helps you think about jobs and courses. Your school has a careers leader who can set up a meeting for you.' },
     { t: 'College', m: /(^|\| )College:/, d: 'A further education college. It runs courses for 16 to 19-year-olds and adults, including T Levels and apprenticeship training.' },
     { t: 'Accreditation scheme', m: /accreditation scheme/i, d: 'An approved body that checks energy assessors are trained, and lets them issue energy certificates for homes.' },
     { t: 'MCS-certified', m: /\bMCS\b/, d: 'Checked by MCS, the Microgeneration Certification Scheme, which sets standards for small renewable energy products and the people who fit them.' }

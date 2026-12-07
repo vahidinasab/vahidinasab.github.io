@@ -198,6 +198,8 @@
     }
 
     // Meaning of a word (T Level, apprenticeship...)
+    // Everyday words such as "clean energy" are explained only when the question asks what they mean.
+    if (!I.word) words = words.filter(function (w) { return !w.ask; });
     if (words.length && (I.word || q.split(' ').length <= 5)) {
       out.blocks.push(list(words.slice(0, 3).map(function (w) { return w.t + ': ' + w.d; })));
       out.links = [{ href: '#/words', label: 'All the words explained' }];
