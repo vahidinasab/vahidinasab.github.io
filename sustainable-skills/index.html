@@ -560,6 +560,12 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 }
 
 /* ---------- Motion and print ---------- */
+/* Short windows, such as 400% zoom or a phone on its side: the bars stop sticking, so they cannot cover the content. */
+@media (max-height:28rem) and (max-width:899px){
+  .shell{display:flex;flex-direction:column} .col{padding-bottom:0;min-width:0}
+  .bar{position:static} .nav{position:static;order:2} .q-foot{position:static;background:none}
+  html{scroll-padding-top:1rem;scroll-padding-bottom:1rem} .toast{bottom:1rem}
+}
 @media (prefers-reduced-motion: reduce){*{transition-duration:.001ms !important;animation-duration:.001ms !important;scroll-behavior:auto !important}}
 /* ---------- High-contrast mode (Windows "Contrast themes"): show what is chosen with an outline, not a background ---------- */
 @media (forced-colors:active){

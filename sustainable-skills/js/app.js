@@ -863,7 +863,10 @@
     mine: function () { if (C.hasAnswers(now().mine)) C.setView('mine'); go('#/roadmap'); return true; },
     useshared: function () { C.useShared(); returning = false; announce('These answers are now yours.'); go('#/roadmap'); },
     card: function (b) { moveCard(Number(b.getAttribute('data-arg'))); },
-    reset: function () { C.reset(); returning = false; ui.email = false; announce('Your answers are cleared.'); if (route.name === 'q') go('#/q/1'); else { toast('Your answers are cleared from this device.'); go('#/'); } updateWelcome(); },
+    reset: function () {
+      // Start again sits next to the main button, so check before clearing real answers.
+      if (C.hasAnswers(now().mine) && !window.confirm('Clear all your answers and start again?')) return;
+      C.reset(); returning = false; ui.email = false; announce('Your answers are cleared.'); if (route.name === 'q') go('#/q/1'); else { toast('Your answers are cleared from this device.'); go('#/'); } updateWelcome(); },
     pause: function (b) {
       ui.moving = !ui.moving;
       var svg = $('#moving svg'); if (svg && svg.pauseAnimations) { if (ui.moving) svg.unpauseAnimations(); else svg.pauseAnimations(); }
