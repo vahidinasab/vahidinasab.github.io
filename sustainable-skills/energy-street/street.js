@@ -1,5 +1,5 @@
 // Energy Street: the page. Number 12, six upgrades, a running dashboard and an end screen.
-// The 3D street (scene.js and three.js) loads only on devices that can show WebGL; everything on it is also in the list.
+// The 3D street (scene.js, kit.js and three.js) loads only on devices that can show WebGL; everything on it is also in the list.
 // Nothing is saved or sent anywhere: no cookies, no storage, no analytics, no visit counter.
 import { prepare, allStates, shown, fmt, STEPS } from './model.js';
 import { UPGRADES } from './upgrades.js';
@@ -19,9 +19,6 @@ let sel = 0;            // which upgrade the card shows
 let view = 'street';    // 'street' or 'list'
 let scene = null;       // the 3D street, once loaded
 let added = -1;         // the upgrade that has just been added, so the street can show it arriving
-// Prototype designs, picked with ?design=living, cutaway or explore. Without one, the approved street is used.
-const DESIGNS = { living: ['./designs/living.js', 'Living street'], cutaway: ['./designs/cutaway.js', 'Cutaway house'], explore: ['./designs/explore.js', 'Explore on foot'] };
-const DESIGN = DESIGNS[new URLSearchParams(location.search).get('design') || document.documentElement.dataset.design || ''] || null;
 
 const pct = (a, b) => Math.round((1 - b / a) * 100);
 const jobsSoFar = () => new Set(UPGRADES.slice(0, done).flatMap((u) => u.jobs));
@@ -116,7 +113,8 @@ function draw() {
 
 function streetLabel() {
   const added = UPGRADES.slice(0, done).map((u) => u.title.toLowerCase());
-  return 'A 3D street of six semi-detached houses. Number 12, with a red door, is outlined in red. Numbered buttons mark its six upgrades. ' +
+  return 'A 3D street of six semi-detached houses. Number 12, with a red door, is outlined in red, and its front and roof can open to show the rooms, the loft, the pipes and the wiring. ' +
+    'Coloured dots show where gas, heat and electricity flow. Numbered buttons mark its six upgrades. ' +
     (added.length ? 'Added so far: ' + added.join(', ') + '.' : 'It still has a gas boiler and a petrol car.');
 }
 
@@ -215,9 +213,8 @@ async function start() {
 
   if (hasWebGL()) {
     try {
-      const { makeScene } = await import(DESIGN ? DESIGN[0] : './scene.js');
+      const { makeScene } = await import('./scene.js');
       scene = makeScene($('scene'), $('overlay'), { label: streetLabel(), onSelect: (i) => select(i, false) });
-      if (DESIGN) $('eyebrow').textContent = 'Prototype: ' + DESIGN[1];
       if (scene.hint) $('hint').textContent = scene.hint;
       if (scene.toggles && scene.toggles.length) {
         const box = $('extras');

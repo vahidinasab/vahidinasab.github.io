@@ -95,7 +95,8 @@ A 3D street at `energy-street/` where pupils take one house, Number 12, from gas
 | The sums for Number 12 after 0 to 6 upgrades. No page code, so it also runs in Node | `energy-street/model.js` |
 | The six upgrades: words, jobs, GCSE topics and the "Try it" questions | `energy-street/upgrades.js` |
 | The page: dashboard, cards, list view and end screen | `energy-street/index.html`, `street.js`, `street.css` |
-| The 3D street, drawn from simple shapes (no model files or pictures) | `energy-street/scene.js` |
+| The 3D street, drawn from simple shapes (no model files or pictures). Number 12 is a cutaway house: its front slides down and its roof lifts to show the rooms, pipes and wiring, with coloured dots for gas, heat and electricity | `energy-street/scene.js` |
+| The shared pieces the street is built from: houses, upgrades, the drawing loop and the energy flows | `energy-street/kit.js` |
 | three.js 0.187.0, minified once, with its MIT licence and a note of how it was made | `vendor/three/` |
 | "Where the numbers come from", written from the assumptions | `energy-street/sources.html` (by `_build/build-street.mjs`) |
 | Tests for the numbers, the jobs and topics, and the "Try it" answers | `_build/street-model.test.mjs` |

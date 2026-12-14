@@ -1,5 +1,5 @@
-// Energy Street design kit: the shared pieces the three designs are built from.
-// Everything is made in code: shapes, and small textures painted on a canvas when the page opens, so there are no
+// Energy Street kit: the street, its houses, Number 12's upgrades, the drawing loop and the energy flows.
+// scene.js builds the cutaway house from these pieces. Everything is made in code: shapes, and small textures painted on a canvas when the page opens, so there are no
 // model or picture files to download. It draws only while something moves, and turns shadows off on slow devices.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -127,7 +127,7 @@ export const TEX = {
       for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { g.fillStyle = shade('#CCC4B6', (rnd() - 0.5) * 0.06); g.fillRect(c * 32 + 1, r * 32 + 1, 30, 30); }
     }));
   },
-  window() {   // glass with white frames and glazing bars; the same picture lights up at night
+  window() {   // glass with white frames and glazing bars
     return texCache.w || (texCache.w = canvasTex(64, 64, (g, w, h) => {
       const grad = g.createLinearGradient(0, 0, w, h);
       grad.addColorStop(0, '#6F8FA8'); grad.addColorStop(1, '#2E4A63');
@@ -135,13 +135,6 @@ export const TEX = {
       g.fillStyle = '#F4F2EC';
       g.fillRect(0, 0, w, 5); g.fillRect(0, h - 5, w, 5); g.fillRect(0, 0, 5, h); g.fillRect(w - 5, 0, 5, h);
       g.fillRect(w / 2 - 2, 0, 4, h); g.fillRect(0, h * 0.34, w, 3);
-    }));
-  },
-  glow() {     // what a lit window looks like at night
-    return texCache.gl || (texCache.gl = canvasTex(64, 64, (g, w, h) => {
-      g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#FFC978'; g.fillRect(5, 5, w - 10, h - 10);
-      g.fillStyle = '#000'; g.fillRect(w / 2 - 2, 0, 4, h); g.fillRect(0, h * 0.34, w, 3);
     }));
   },
   solar() {
@@ -193,7 +186,7 @@ export const M = {
   grass: () => mat('grass', () => new THREE.MeshLambertMaterial({ map: TEX.grass() })),
   asphalt: () => mat('asphalt', () => new THREE.MeshLambertMaterial({ map: TEX.asphalt() })),
   paving: () => mat('paving', () => new THREE.MeshLambertMaterial({ map: TEX.paving() })),
-  glass: () => mat('glass', () => new THREE.MeshLambertMaterial({ map: TEX.window(), emissive: '#FFFFFF', emissiveMap: TEX.glow(), emissiveIntensity: 0 }))
+  glass: () => mat('glass', () => new THREE.MeshLambertMaterial({ map: TEX.window() }))
 };
 
 export function mk(geo, material, x, y, z, parent, shadows = true) {
@@ -225,7 +218,7 @@ export function createWorld(box, overlay, opts) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
 
-  // The sky: a dome that fades from the horizon to the top. Day and night are two sets of colours.
+  // The sky: a dome that fades from the horizon to the top.
   const skyU = { top: { value: new THREE.Color('#5E9BD1') }, bottom: { value: new THREE.Color('#DCEBF5') } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 12), new THREE.ShaderMaterial({
     uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
@@ -368,42 +361,6 @@ export function createWorld(box, overlay, opts) {
   return world;
 }
 
-// ---------- Day and night ----------
-export function setTimeOfDay(world, night) {
-  const { skyU, sun, hemi, scene } = world;
-  skyU.top.value.set(night ? '#0B1B33' : '#5E9BD1');
-  skyU.bottom.value.set(night ? '#2C3F5E' : '#DCEBF5');
-  scene.fog.color.set(night ? '#22324D' : '#DCEBF5');
-  sun.color.set(night ? '#9DB4E0' : '#FFF1DA');
-  sun.intensity = night ? 0.45 : 2.4;
-  hemi.intensity = night ? 0.55 : 1.6;
-  hemi.color.set(night ? '#8EA6D6' : '#FFFFFF');
-  M.glass().emissiveIntensity = night ? 1 : 0;
-  scene.traverse((o) => { if (o.userData.lamp) o.material.emissiveIntensity = night ? 1.4 : 0; });
-  world.draw();
-}
-
-// ---------- People, cars and vans ----------
-export function person(colours = {}) {
-  const c = Object.assign({ vest: '#F2C744', top: '#2F4E6E', skin: '#C58C5C', hat: '#FFFFFF', legs: '#2F3B4A' }, colours);
-  const g = new THREE.Group();
-  const leg = (x) => { const p = new THREE.Group(); p.position.set(x, 0.85, 0); mk(B(0.2, 0.82, 0.24), M.col(c.legs), 0, -0.42, 0, p); g.add(p); return p; };
-  const arm = (x) => { const p = new THREE.Group(); p.position.set(x, 1.55, 0); mk(B(0.15, 0.7, 0.18), M.col(c.top), 0, -0.33, 0, p); g.add(p); return p; };
-  const L = leg(-0.13), R = leg(0.13), AL = arm(-0.36), AR = arm(0.36);
-  mk(B(0.56, 0.72, 0.3), M.col(c.top), 0, 1.24, 0, g);
-  mk(B(0.58, 0.5, 0.32), M.col(c.vest), 0, 1.3, 0, g);
-  mk(new THREE.SphereGeometry(0.19, 10, 8), M.col(c.skin), 0, 1.82, 0, g);
-  if (c.hat) {
-    mk(new THREE.SphereGeometry(0.21, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.col(c.hat), 0, 1.9, 0, g);
-    mk(new THREE.CylinderGeometry(0.27, 0.27, 0.03, 12), M.col(c.hat), 0, 1.9, 0.03, g);
-  }
-  g.userData.walk = (phase, amount = 1) => {
-    const s = Math.sin(phase) * 0.55 * amount;
-    L.rotation.x = s; R.rotation.x = -s; AL.rotation.x = -s * 0.8; AR.rotation.x = s * 0.8;
-  };
-  return g;
-}
-
 function profileMesh(points, width, material, bevel = 0.06) {
   const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
   const geo = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 1 });
@@ -433,20 +390,7 @@ export function car(colour) {
   g.children.forEach((c) => { if (c.geometry.type === 'BoxGeometry' || c.geometry.type === 'CylinderGeometry') c.position.x -= 2.1; });
   return g;
 }
-// A work van, 5 m long, pointing along +x, with a coloured stripe and a name on the side.
-export function van(stripe, name) {
-  const g = new THREE.Group();
-  g.add(profileMesh([[0, 0.38], [5, 0.38], [5, 2.3], [1.4, 2.3], [0.95, 1.95], [0.5, 1.2], [0, 1.05]], 1.9, M.col('#F6F6F3')));
-  g.add(profileMesh([[0.62, 1.25], [1.02, 1.9], [1.5, 1.9], [1.5, 1.25]], 1.98, M.col('#26343F'), 0.02));
-  const side = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 0.75), new THREE.MeshLambertMaterial({ map: TEX.label(name, stripe, '#FFFFFF', 512, 128) }));
-  side.position.set(0.85, 1.35, 1.02);
-  g.add(side);
-  const side2 = side.clone(); side2.position.z = -1.02; side2.rotation.y = Math.PI; g.add(side2);
-  wheels(g, [0.95, 4.0], 0.88);
-  g.children.forEach((c) => { if (c.geometry.type === 'CylinderGeometry') c.position.x -= 2.5; });
-  return g;
-}
-
+// A tree and a street lamp.
 export function tree(x, z, s = 1) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
@@ -462,8 +406,7 @@ export function lamp(x, z, facing = -1) {
   g.position.set(x, 0, z);
   mk(new THREE.CylinderGeometry(0.08, 0.12, 5.2, 8), M.col('#4B5660'), 0, 2.6, 0, g);
   mk(B(0.12, 0.12, 1.0), M.col('#4B5660'), 0, 5.15, facing * 0.45, g);
-  const head = mk(B(0.5, 0.18, 0.32), new THREE.MeshLambertMaterial({ color: '#E9E3D0', emissive: '#FFD58A', emissiveIntensity: 0 }), 0, 5.05, facing * 0.9, g, false);
-  head.userData.lamp = true;
+  mk(B(0.5, 0.18, 0.32), M.col('#E9E3D0'), 0, 5.05, facing * 0.9, g, false);
   return g;
 }
 
@@ -558,7 +501,7 @@ export function buildHalf(g, cx, side, brick, door, o = {}) {
   return refs;
 }
 
-// ---------- Number 12's upgrades (shared by the designs) ----------
+// ---------- Number 12's upgrades ----------
 export function buildUpgrades(world) {
   const { scene } = world;
   const up = {};
@@ -665,7 +608,6 @@ export function defaultViews() {
     [[-3, 7, 21], [-11, 1.2, 7.2]]
   ].map(([a, b]) => [new THREE.Vector3(...a), new THREE.Vector3(...b)]);
 }
-export const defaultHome = () => [new THREE.Vector3(H12 + 19, 16, 35), new THREE.Vector3(H12 - 1, 2.6, 0.5)];
 
 // A pop: an upgrade grows into place.
 export function pop(world, obj) {
