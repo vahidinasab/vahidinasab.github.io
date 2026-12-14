@@ -18,6 +18,10 @@ let done = 0;           // how many upgrades have been added
 let sel = 0;            // which upgrade the card shows
 let view = 'street';    // 'street' or 'list'
 let scene = null;       // the 3D street, once loaded
+let added = -1;         // the upgrade that has just been added, so the street can show it arriving
+// Prototype designs, picked with ?design=living, cutaway or explore. Without one, the approved street is used.
+const DESIGNS = { living: ['./designs/living.js', 'Living street'], cutaway: ['./designs/cutaway.js', 'Cutaway house'], explore: ['./designs/explore.js', 'Explore on foot'] };
+const DESIGN = DESIGNS[new URLSearchParams(location.search).get('design') || document.documentElement.dataset.design || ''] || null;
 
 const pct = (a, b) => Math.round((1 - b / a) * 100);
 const jobsSoFar = () => new Set(UPGRADES.slice(0, done).flatMap((u) => u.jobs));
@@ -104,9 +108,10 @@ function draw() {
   else $('steps').innerHTML = UPGRADES.map((u, i) => `<li class="es-up card" aria-labelledby="up-${u.id}-list">${card(i, 3)}</li>`).join('');
   end();
   if (scene) {
-    scene.show(done);
+    scene.show(done, added);
     scene.label(streetLabel());
   }
+  added = -1;
 }
 
 function streetLabel() {
@@ -139,6 +144,7 @@ function select(i, fromPin) {
 function add(i) {
   if (i !== done) return;
   done++;
+  added = i;
   const s = shown(S[done]);
   $('d-live').textContent = `${UPGRADES[i].title} added. Number 12 now buys ${fmt(s.kwh)} kWh of energy, spends £${fmt(s.bill)} on bills and fuel, and makes ${fmt(s.co2)} kg of carbon a year.`;
   draw();
@@ -171,6 +177,7 @@ function setView(v) {
   $('list').hidden = v !== 'list';
   $('app').classList.toggle('is-list', v === 'list');
   $('whole').hidden = v !== 'street';
+  $('extras').hidden = v !== 'street' || !(scene && scene.toggles && scene.toggles.length);
   draw();
 }
 
@@ -208,9 +215,25 @@ async function start() {
 
   if (hasWebGL()) {
     try {
-      const { makeScene } = await import('./scene.js');
-      scene = makeScene($('scene'), $('overlay'), { label: streetLabel() });
+      const { makeScene } = await import(DESIGN ? DESIGN[0] : './scene.js');
+      scene = makeScene($('scene'), $('overlay'), { label: streetLabel(), onSelect: (i) => select(i, false) });
+      if (DESIGN) $('eyebrow').textContent = 'Prototype: ' + DESIGN[1];
+      if (scene.hint) $('hint').textContent = scene.hint;
+      if (scene.toggles && scene.toggles.length) {
+        const box = $('extras');
+        box.innerHTML = scene.toggles.map((t, k) => `<button type="button" class="btn btn-ghost" data-toggle="${k}" aria-pressed="${!!t.on}">${esc(t.label)}</button>`).join('');
+        box.hidden = false;
+        box.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-toggle]');
+          if (!b) return;
+          const t = scene.toggles[+b.dataset.toggle], on = b.getAttribute('aria-pressed') !== 'true';
+          b.setAttribute('aria-pressed', String(on));
+          t.set(on);
+          if (t.say) $('d-live').textContent = t.say(on);
+        });
+      }
     } catch (e) {
+      console.error(e);
       scene = null;
     }
   }

@@ -41,7 +41,7 @@
 </header>
 
 <main id="main" class="wrap page es">
-  <p class="eyebrow">Explore</p>
+  <p class="eyebrow" id="eyebrow">Explore</p>
   <h1 id="main-h">Energy Street</h1>
   <p class="lead">Take one house, Number 12, from gas heating to near net zero, one upgrade at a time. Meet the people who do the work and the GCSE subjects they use.</p>
   <p class="es-loading" id="loading">Loading the street.</p>
@@ -54,6 +54,7 @@
         <button type="button" data-view="list" aria-pressed="false">List</button>
       </div>
       <button class="btn btn-ghost" type="button" id="whole">See the whole street</button>
+      <div class="es-extras" id="extras" role="group" aria-label="Ways to see the street" hidden></div>
     </div>
 
     <p class="note es-msg" id="scene-msg" role="status" hidden></p>
@@ -65,7 +66,7 @@
           <button type="button" data-pin="0">1</button><button type="button" data-pin="1">2</button><button type="button" data-pin="2">3</button><button type="button" data-pin="3">4</button><button type="button" data-pin="4">5</button><button type="button" data-pin="5">6</button>
         </div>
       </div>
-      <p class="small muted es-hint">Drag to turn the street, and pinch or scroll to zoom. Tap a number to see that upgrade.</p>
+      <p class="small muted es-hint" id="hint">Drag to turn the street, and pinch or scroll to zoom. Tap a number to see that upgrade.</p>
     </section>
     <section class="es-dash" aria-labelledby="dash-h">
       <div class="es-dash-top">

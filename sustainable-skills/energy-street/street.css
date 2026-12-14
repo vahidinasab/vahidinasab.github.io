@@ -118,3 +118,11 @@
 .es-kind{display:block;width:max-content;margin-top:4px;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line-strong);color:var(--muted)}
 .es-kind-illustrative{border-color:var(--accent);color:var(--accent-text)}
 .es-kind-worked{border-style:dashed}
+
+/* Prototype designs: extra view buttons, and the colour key for the heat camera and energy flows */
+.es-extras{display:flex;flex-wrap:wrap;gap:8px}
+.es-extras .btn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.es-key{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px 12px;max-width:calc(100% - 20px);padding:6px 10px;border-radius:10px;background:rgba(3,42,59,.82);color:#FFFFFF;font:600 13px/1.3 var(--body);pointer-events:none}
+.es-key span{display:inline-flex;align-items:center;gap:6px}
+.es-key i{display:inline-block;width:14px;height:10px;border-radius:3px}
+.es-key .es-ramp{width:70px;background:linear-gradient(90deg,#1B2A80,#7A2BB0,#E0352B,#FF9A1F,#FFE96A)}
