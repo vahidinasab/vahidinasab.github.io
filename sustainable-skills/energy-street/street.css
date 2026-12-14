@@ -108,3 +108,13 @@
 .page .es-end h3{margin-top:18px}
 
 @media print{.es-left,.es-tools,.es-reset,.es-act,.es-hint{display:none}.es-app{display:block}}
+
+/* Where the numbers come from (sources.html) */
+.es-sources table{max-width:none}
+.es-scroll{overflow-x:auto;max-width:100%}
+.es-src{min-width:640px;font-size:15px}
+.es-src th[scope="row"]{min-width:12em}
+.es-num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.es-kind{display:block;width:max-content;margin-top:4px;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line-strong);color:var(--muted)}
+.es-kind-illustrative{border-color:var(--accent);color:var(--accent-text)}
+.es-kind-worked{border-style:dashed}

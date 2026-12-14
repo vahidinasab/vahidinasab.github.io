@@ -138,12 +138,12 @@ export function makeScene(box, overlay, opts) {
   up.heatpump.position.set(H12 - 3.6, 0, -1.2);
   up.heatpump.rotation.y = -Math.PI / 2;
   scene.add(up.heatpump);
-  // 4. Solar panels on the front of the roof.
+  // 4. Solar panels on the front slope of Number 12's half of the roof (3 by 2, sitting just above the tiles).
   up.solar = new THREE.Group();
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) {
-    mesh(B(1.0, 0.06, 1.5), '#1E3550', -1.6 + i * 1.08, 0, j * 1.6, up.solar);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
+    mesh(B(1.0, 0.06, 1.5), '#1E3550', -1.08 + i * 1.08, 0, j * 1.6, up.solar);
   }
-  up.solar.position.set(H12 + 0.2, 6.15, 1.35);
+  up.solar.position.set(-1.9, 5.2 + (4 - 1.6) * 0.75 + 0.07, 1.6);   // the slope falls 0.75 for every 1 forward
   up.solar.rotation.x = Math.atan2(3, 4);
   scene.add(up.solar);
   // 5. The electric car and its charger.
@@ -178,7 +178,7 @@ export function makeScene(box, overlay, opts) {
     { at: [H12 + 1.3, 1.6, FRONT + 0.4], n: [0, 0, 1] },        // 1 assessment: the front door
     { at: [H12 - 2.5, 5.6, 3.4], n: [0, 0.6, 1] },             // 2 insulation: the loft, at the front eaves
     { at: [H12 - 3.6, 1.4, -1.2], n: [-1, 0, 0] },             // 3 heat pump: the side wall
-    { at: [H12 + 1.2, 7.0, 1.9], n: [0, 0.8, 0.6] },           // 4 solar: the panels on the roof
+    { at: [-1.9, 7.2, 2.2], n: [0, 0.8, 0.6] },                // 4 solar: the panels on the roof
     { at: [-8, 2.2, 5.5], n: [0, 0.5, 1] },                    // 5 the car on the drive
     { at: [-12, 2.6, 8.3], n: [0, 0.5, 1] }                    // 6 the street battery
   ].map((a) => ({ at: new THREE.Vector3(...a.at), n: new THREE.Vector3(...a.n).normalize() }));
@@ -216,7 +216,7 @@ export function makeScene(box, overlay, opts) {
     [[H12 + 8, 6, 18], [H12 + 1, 1.8, FRONT]],          // 1 the front door
     [[H12 + 6, 12, 18], [H12 - 1.5, 5, 2]],             // 2 the loft
     [[-13, 10, 13], [H12 - 3.6, 1.2, -1]],              // 3 the heat pump, seen across the drive
-    [[H12 + 7, 15, 20], [H12 + 0.2, 6.3, 1.6]],         // 4 the solar panels
+    [[H12 + 8, 15, 19], [-1.9, 6.4, 2.2]],              // 4 the solar panels
     [[-1, 6, 17], [-8, 1, 4.5]],                        // 5 the car and charger
     [[-3, 7, 22], [-11, 1.2, 7.5]]                      // 6 the street battery
   ].map(([a, b]) => [new THREE.Vector3(...a), new THREE.Vector3(...b)]);
