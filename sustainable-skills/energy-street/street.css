@@ -126,3 +126,6 @@
 .es-key span{display:inline-flex;align-items:center;gap:6px}
 .es-key i{display:inline-block;width:14px;height:10px;border-radius:3px}
 .es-key .es-ramp{width:70px;background:linear-gradient(90deg,#1B2A80,#7A2BB0,#E0352B,#FF9A1F,#FFE96A)}
+.es-key .es-dot{width:11px;height:11px;border-radius:50%}
+.es-overlay > .es-tag{pointer-events:none;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:#032A3B;font:700 12px/1.4 var(--body);white-space:nowrap;box-shadow:0 1px 4px rgba(3,42,59,.3)}
+.es-tag[hidden]{display:none}

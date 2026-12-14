@@ -3,7 +3,7 @@
 // that shows where heat escapes, moving dots that show where energy flows, and a work van for each upgrade.
 import {
   THREE, H12, FRONT, createWorld, buildStreet, buildUpgrades, showUpgrades, UPGRADE_PARTS, defaultAnchors, defaultViews,
-  defaultHome, setTimeOfDay, person, van, pop, mk, M
+  defaultHome, setTimeOfDay, person, van, pop, mk, M, makeFlows, FLOW
 } from './kit.js';
 
 const VANS = [
@@ -71,49 +71,16 @@ export function makeScene(box, overlay, opts) {
   key.innerHTML = '<span><i class="es-ramp"></i>cold to hot</span><span>Hot means heat is escaping</span>';
   box.appendChild(key);
 
-  // ---------- Energy flows: dots that move along a path ----------
-  const flows = [];
-  function flow(points, colour, when) {
-    const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
-    const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 8, 6), new THREE.MeshBasicMaterial({ color: colour }), 7);
-    dots.frustumCulled = false;
-    scene.add(dots);
-    flows.push({ curve, dots, when, t: Math.random() });
-  }
+  // ---------- Energy flows ----------
+  const flows = makeFlows(world, () => flowsOn && !heat);
   const PANEL = [-1.9, 6.9, 2.4], WALL = [H12 + 2, 2.6, FRONT + 0.2], CAR = [-8, 1.4, 3.2], BATT = [-12, 2.2, 7.6], HP = [H12 - 3.6, 1.0, -1.2];
-  flow([PANEL, [-1.6, 5.4, 4.3], WALL], '#FFD23F', () => n >= 4 && !night);                         // solar into the house
-  flow([HP, [H12 - 3.3, 1.8, 0.2], [H12 - 2.6, 2.2, 1.6]], '#FF7A2F', () => n >= 3);                  // heat from the heat pump
-  flow([WALL, [-6, 1.6, 5.6], CAR], '#FFD23F', () => n >= 5 && !night);                             // charging the car
-  flow([CAR, [-6, 1.6, 5.6], WALL], '#7FE0A6', () => n >= 5 && night);                              // the car powering the house
-  flow([WALL, [-8, 2.0, 7.8], BATT], '#FFD23F', () => n >= 6 && !night);                            // spare solar to the battery
-  flow([BATT, [-8, 2.0, 7.8], WALL], '#7FE0A6', () => n >= 6 && night);                             // the battery in the evening
-  const m4 = new THREE.Matrix4(), pt = new THREE.Vector3();
-  function placeFlows(dt) {
-    let any = false;
-    for (const f of flows) {
-      const on = flowsOn && !heat && f.when();
-      f.dots.visible = on;
-      if (!on) continue;
-      any = true;
-      f.t = (f.t + dt * 0.25) % 1;
-      for (let i = 0; i < 7; i++) { f.curve.getPointAt((f.t + i / 7) % 1, pt); m4.makeTranslation(pt.x, pt.y, pt.z); f.dots.setMatrixAt(i, m4); }
-      f.dots.instanceMatrix.needsUpdate = true;
-    }
-    return any;
-  }
-  // The dots move for half a minute after anything happens, then rest, so the laptop is not kept busy.
-  let flowStop = null, idle = 0;
-  function wakeFlows() {
-    idle = 0;
-    if (flowStop || reduced) { placeFlows(0.016); world.draw(); return; }
-    flowStop = world.animate((dt) => {
-      idle += dt;
-      const any = placeFlows(dt);
-      if (!any || idle > 30) { flowStop = null; return false; }
-      return true;
-    });
-  }
-  ['pointerdown', 'keydown', 'wheel'].forEach((ev) => box.addEventListener(ev, wakeFlows, { passive: true }));
+  flows.add([PANEL, [-1.6, 5.4, 4.3], WALL], FLOW.elec, () => n >= 4 && !night);                    // solar into the house
+  flows.add([HP, [H12 - 3.3, 1.8, 0.2], [H12 - 2.6, 2.2, 1.6]], FLOW.heat, () => n >= 3);             // heat from the heat pump
+  flows.add([WALL, [-6, 1.6, 5.6], CAR], FLOW.elec, () => n >= 5 && !night);                        // charging the car
+  flows.add([CAR, [-6, 1.6, 5.6], WALL], FLOW.stored, () => n >= 5 && night);                       // the car powering the house
+  flows.add([WALL, [-8, 2.0, 7.8], BATT], FLOW.elec, () => n >= 6 && !night);                       // spare solar to the battery
+  flows.add([BATT, [-8, 2.0, 7.8], WALL], FLOW.stored, () => n >= 6 && night);                      // the battery in the evening
+  const wakeFlows = flows.wake;
 
   // ---------- A van and a worker for each upgrade ----------
   let job = null;
@@ -191,7 +158,7 @@ export function makeScene(box, overlay, opts) {
     toggles: [
       { label: 'Night', on: false, set: (on) => { night = on; setTimeOfDay(world, on); paintHeat(); wakeFlows(); }, say: (on) => on ? 'Night. The windows and street lights are on. After upgrade 5, the car and the street battery power Number 12 in the evening.' : 'Day.' },
       { label: 'Heat camera', on: false, set: (on) => { heat = on; paintHeat(); wakeFlows(); }, say: (on) => on ? 'Heat camera on. Hot colours show heat escaping. Number 12 turns cool once it is insulated.' : 'Heat camera off.' },
-      { label: 'Energy flows', on: true, set: (on) => { flowsOn = on; placeFlows(0); wakeFlows(); world.draw(); }, say: (on) => on ? 'Energy flows on. Yellow dots are electricity, orange dots are heat and green dots are stored energy.' : 'Energy flows off.' }
+      { label: 'Energy flows', on: true, set: (on) => { flowsOn = on; flows.place(0); wakeFlows(); world.draw(); }, say: (on) => on ? 'Energy flows on. Yellow dots are electricity, orange dots are heat and green dots are stored energy.' : 'Energy flows off.' }
     ]
   };
 }

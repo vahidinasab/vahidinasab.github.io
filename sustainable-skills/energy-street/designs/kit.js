@@ -680,3 +680,63 @@ export function pop(world, obj) {
     return k < 1;
   });
 }
+
+// ---------- Energy flows: coloured dots that move along a path ----------
+// Each flow has a path (or a function that returns one, for paths that move), a colour and a test for when it shows.
+// The dots move for half a minute after anything happens, then rest, so a laptop is not kept busy.
+export const FLOW = { gas: '#4F8BD6', heat: '#FF7A2F', elec: '#FFD23F', stored: '#7FE0A6', loss: '#E0352B' };
+export function makeFlows(world, gate = () => true) {
+  const { scene, reduced } = world;
+  const list = [], m4 = new THREE.Matrix4(), pt = new THREE.Vector3();
+  const curveOf = (pts) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+  function add(points, colour, when, o = {}) {
+    const curve = curveOf(typeof points === 'function' ? points() : points);
+    const count = o.count || Math.max(4, Math.round(curve.getLength() / 0.9));
+    const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(o.size || 0.13, 8, 6), new THREE.MeshBasicMaterial({ color: colour }), count);
+    dots.frustumCulled = false;
+    dots.visible = false;
+    scene.add(dots);
+    list.push({ points, curve, dots, count, when, speed: o.speed || 1.8, t: Math.random() });
+  }
+  function rebuild() { for (const f of list) if (typeof f.points === 'function') f.curve = curveOf(f.points()); }
+  function place(dt) {
+    let any = false;
+    for (const f of list) {
+      const on = gate() && f.when();
+      f.dots.visible = on;
+      if (!on) continue;
+      any = true;
+      f.t = (f.t + dt * f.speed / f.curve.getLength()) % 1;
+      for (let i = 0; i < f.count; i++) { f.curve.getPointAt((f.t + i / f.count) % 1, pt); m4.makeTranslation(pt.x, pt.y, pt.z); f.dots.setMatrixAt(i, m4); }
+      f.dots.instanceMatrix.needsUpdate = true;
+    }
+    return any;
+  }
+  let stop = null, idle = 0;
+  function wake() {
+    idle = 0;
+    if (stop || reduced) { place(0.016); world.draw(); return; }
+    stop = world.animate((dt) => {
+      idle += dt;
+      if (!place(dt) || idle > 30) { stop = null; return false; }
+      return true;
+    });
+  }
+  ['pointerdown', 'keydown', 'wheel'].forEach((ev) => world.box.addEventListener(ev, wake, { passive: true }));
+  return { add, rebuild, place, wake };
+}
+
+// A key in the corner of the street: a list of coloured marks and what they mean.
+export function makeKey(box, rows) {
+  const key = document.createElement('div');
+  key.className = 'es-key';
+  for (const [c, t] of rows) {
+    const row = document.createElement('span'), dot = document.createElement('i');
+    dot.className = 'es-dot';
+    dot.style.background = c;
+    row.append(dot, t);
+    key.appendChild(row);
+  }
+  box.appendChild(key);
+  return key;
+}
