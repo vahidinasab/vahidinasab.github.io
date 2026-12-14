@@ -114,6 +114,6 @@ test('the try it answers are right', () => {
 
 test('the words follow the house style', () => {
   const text = JSON.stringify(A) + JSON.stringify(UPGRADES.map((u) => [u.title, u.what, u.how, u.tryIt(p)]));
-  assert.doesNotMatch(text, /—/, 'no em dashes');
+  assert.doesNotMatch(text, /\u2014/, 'no em dashes');
   for (const u of UPGRADES) assert.equal(u.what.split(/(?<=[.!?])\s+/).length, 2, `${u.id}: two sentences`);
 });
