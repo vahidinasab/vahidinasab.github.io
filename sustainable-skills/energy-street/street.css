@@ -129,3 +129,14 @@
 .es-key .es-dot{width:11px;height:11px;border-radius:50%}
 .es-overlay > .es-tag{pointer-events:none;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:#032A3B;font:700 12px/1.4 var(--body);white-space:nowrap;box-shadow:0 1px 4px rgba(3,42,59,.3)}
 .es-tag[hidden]{display:none}
+.street-scene .es-mission{position:absolute;left:10px;top:10px;margin:0;max-width:calc(100% - 170px);padding:6px 10px;border-radius:10px;background:rgba(3,42,59,.85);color:#FFFFFF;font:700 13px/1.35 var(--body);pointer-events:none}
+.street-scene .es-map{position:absolute;right:10px;top:10px;width:140px;height:75px;border:2px solid #FFFFFF;border-radius:8px;box-shadow:0 1px 6px rgba(3,42,59,.35);pointer-events:none}
+.street-scene .es-map[hidden]{display:none}
+.es-talk{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:8px 8px 8px 14px;border-radius:14px;background:#FFFFFF;color:#032A3B;font:700 14px/1.3 var(--body);box-shadow:0 2px 10px rgba(3,42,59,.35)}
+.es-talk[hidden]{display:none}
+.es-talk .btn{min-height:40px;padding:6px 16px}
+.es-stick{display:none;position:absolute;left:14px;bottom:70px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.9);touch-action:none}
+.es-stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 6px rgba(3,42,59,.4)}
+@media (pointer:coarse){.es-stick{display:block}}
+.es-stick.is-on{display:block}
+@media (max-width:520px){.street-scene .es-map{width:104px;height:56px}.street-scene .es-mission{max-width:calc(100% - 134px);font-size:12px}}
