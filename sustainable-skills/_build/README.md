@@ -99,6 +99,7 @@ A 3D street at `energy-street/` where pupils take one house, Number 12, from gas
 | three.js 0.187.0, minified once, with its MIT licence and a note of how it was made | `vendor/three/` |
 | "Where the numbers come from", written from the assumptions | `energy-street/sources.html` (by `_build/build-street.mjs`) |
 | Tests for the numbers, the jobs and topics, and the "Try it" answers | `_build/street-model.test.mjs` |
+| The training pack: case study, teacher guide, worksheet, answers and a 10-slide outline, with every figure from `model.js` | `energy-street/training/` (by `_build/build-training.mjs`) |
 
 **Sources.** Ofgem (typical use and the price cap), DESNZ (greenhouse gas conversion factors, fuel prices, smart meter savings, community batteries), the Energy Saving Trust (insulation, heat pump and solar savings, and the prices behind them), PVGIS (solar yield for Manchester), the Department for Transport (car mileage) and a BEIS storage report (battery efficiency). Where there is no official figure, the value is marked "example value" in the file and on the page.
 
@@ -107,6 +108,7 @@ A 3D street at `energy-street/` where pupils take one house, Number 12, from gas
 ```bash
 node --test _build/street-model.test.mjs     # the tests say what moved; update the expected values only if the change is right
 node _build/build-street.mjs                  # rewrites sources.html
+node _build/build-training.mjs                # rewrites the training pack
 ```
 
 Check the prices at least every three months, when Ofgem changes the price cap. Results are rounded for display (100 kWh, £10, 10 kg) and always called estimates for a typical home.

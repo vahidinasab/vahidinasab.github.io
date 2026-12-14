@@ -117,3 +117,18 @@ test('the words follow the house style', () => {
   assert.doesNotMatch(text, /\u2014/, 'no em dashes');
   for (const u of UPGRADES) assert.equal(u.what.split(/(?<=[.!?])\s+/).length, 2, `${u.id}: two sentences`);
 });
+
+test('the training pack matches the model (run node _build/build-training.mjs after a change)', async () => {
+  const { trainingFiles } = await import('./build-training.mjs');
+  const files = trainingFiles();
+  assert.deepEqual(Object.keys(files).sort(), ['answers.md', 'case-study.md', 'slides-outline.md', 'teacher-guide.md', 'worksheet.md']);
+  for (const [name, text] of Object.entries(files)) {
+    assert.equal(readFileSync(here('../energy-street/training/' + name), 'utf8'), text, name + ' is out of date');
+    assert.doesNotMatch(text, /\u2014/, name + ': no em dashes');
+  }
+  assert.match(files['answers.md'], /about 74%/);
+  assert.match(files['answers.md'], /Upgrade 5, electric car and a two-way charger, cut 1,320 kg/);
+  assert.match(files['slides-outline.md'], /860,000/);
+  assert.equal((files['slides-outline.md'].match(/^## Slide \d+\./gm) || []).length, 10);
+  assert.match(files['teacher-guide.md'], /Benchmark 4/);
+});
