@@ -425,7 +425,7 @@ export function trainingPage(files = trainingFiles()) {
 ${mdToHtml(files[p.file], p)}
   </section>`).join('\n\n');
   const title = 'Energy Street training pack | Clean Energy Skills';
-  const desc = 'A free 20-minute classroom activity for Energy Street, with a pupil worksheet and answers, the Number 12 case study and a training slides outline.';
+  const desc = 'A free 20-minute classroom activity for Energy Street, with a pupil worksheet and answers, the Number 12 case study and ten training slides with speaker notes.';
   const html = `<!doctype html>
 <!-- Clean Energy Skills. © 2026 Vahid Vahidinasab. Written by _build/build-training.mjs from energy-street/model.js, assumptions.json and upgrades.js: change those, not this file. -->
 <html lang="en-GB">
