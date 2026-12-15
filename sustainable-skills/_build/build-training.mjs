@@ -319,8 +319,159 @@ ${estimates}
   return files;
 }
 
+// The same pack as one page on the site, energy-street/training/index.html, in the site's own style.
+// The Markdown files stay for anyone who wants to copy or edit them; teachers use this page.
+const PARTS = [
+  ['teacher-guide.md', 'teacher-guide', 'Teacher guide', 'the 20-minute classroom activity, with learning outcomes, timings and discussion questions.'],
+  ['worksheet.md', 'worksheet', 'Pupil worksheet', 'the six "Try it" questions and two stretch questions, to print for each pupil.'],
+  ['answers.md', 'answers', 'Answers', 'full working for every worksheet question.'],
+  ['case-study.md', 'case-study', 'Case study', 'the Number 12 story, step by step, with the figures and jobs at each upgrade.'],
+  ['slides-outline.md', 'slides-outline', 'Training slides outline', 'ten slides for training teachers and careers advisers, with what to say.'],
+];
+const escH = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function href(url) {
+  const md = url.match(/^([a-z-]+)\.md$/);
+  if (md) return { url: '#' + md[1] };
+  if (url.startsWith(SITE)) {
+    const rest = url.slice(SITE.length);
+    return { url: rest.startsWith('energy-street/') ? '../' + rest.slice('energy-street/'.length) : '../../' + rest };
+  }
+  return { url, external: true };
+}
+
+// Bold, italics and links, the only inline Markdown the pack uses. Text is escaped first.
+function inline(text) {
+  let out = escH(text);
+  out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => {
+    const h = href(u.replace(/&amp;/g, '&'));
+    return `<a href="${escH(h.url)}"${h.external ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
+  });
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  out = out.replace(/(^|[\s(])\*([^*\s][^*]*[^*\s])\*(?=[\s.,;:)]|$)/g, '$1<i>$2</i>');
+  out = out.replace(/_{6,}/g, '<span class="es-blank"></span>');
+  return out;
+}
+
+// A small Markdown converter for the parts of Markdown the pack uses: headings, paragraphs, lists (one level of
+// nesting) and tables. Heading levels move down one, so each part's title is an h2 on the page.
+function mdToHtml(md, part) {
+  const lines = md.replace(/^<!--[\s\S]*?-->\s*/, '').split('\n');
+  const out = [];
+  let tables = 0;
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    const h = line.match(/^(#{1,3}) (.+)$/);
+    if (h) {
+      const level = h[1].length + 1;
+      out.push(level === 2 ? `<h2 id="${part.id}">${inline(h[2])}</h2>` : `<h${level}>${inline(h[2])}</h${level}>`);
+      i++; continue;
+    }
+    if (line.startsWith('|')) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
+      const cells = (r) => r.replace(/^\|\s*|\s*\|$/g, '').split(/\s*\|\s*/);
+      const head = cells(rows[0]);
+      const body = rows.slice(2).map(cells);
+      tables++;
+      out.push(`<div class="es-scroll" role="region" aria-label="${escH(part.title)}: table ${tables}" tabindex="0">
+<table class="es-src es-pack-table">
+<thead><tr>${head.map((c) => `<th scope="col">${c ? inline(c) : '<span class="vh">What</span>'}</th>`).join('')}</tr></thead>
+<tbody>
+${body.map((r) => `<tr>${r.map((c, n) => (n === 0 ? `<th scope="row">${inline(c)}</th>` : `<td>${inline(c)}</td>`)).join('')}</tr>`).join('\n')}
+</tbody>
+</table>
+</div>`);
+      continue;
+    }
+    if (line.startsWith('- ')) {
+      const items = [];
+      while (i < lines.length && /^( {2})?- /.test(lines[i])) {
+        const sub = lines[i].startsWith('  ');
+        const text = inline(lines[i].replace(/^ *- /, ''));
+        if (sub && items.length) items[items.length - 1].sub.push(text); else items.push({ text, sub: [] });
+        i++;
+      }
+      out.push(`<ul class="short">\n${items.map((it) => `<li>${it.text}${it.sub.length ? `<ul>${it.sub.map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}</li>`).join('\n')}\n</ul>`);
+      continue;
+    }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,3} |\||- )/.test(lines[i])) para.push(lines[i++]);
+    const text = para.join(' ');
+    out.push(/^_+$/.test(text) ? '<p class="es-blank-line" aria-hidden="true"></p>' : `<p>${inline(text)}</p>`);
+  }
+  return out.join('\n');
+}
+
+export function trainingPage(files = trainingFiles()) {
+  const index = fs.readFileSync(path.join(ROOT, 'energy-street', 'index.html'), 'utf8');
+  const ICON = (index.match(/<link rel="icon" href="[^"]+">/) || [''])[0];
+  const THEME = (index.match(/<script>try\{var t=localStorage[^<]+<\/script>/) || [''])[0];
+  const FOOT = index.slice(index.indexOf('<footer class="foot">'), index.indexOf('</footer>') + '</footer>'.length)
+    .replace(/href="\.\.\//g, 'href="../../');
+  if (!ICON || !THEME || !FOOT.includes('foot-in')) throw new Error('Could not read the page frame from energy-street/index.html');
+  const parts = PARTS.map(([file, id, title, what]) => ({ file, id, title, what }));
+  const contents = parts.map((p) => `    <li><a href="#${p.id}">${escH(p.title)}</a>: ${escH(p.what)}</li>`).join('\n');
+  const sections = parts.map((p) => `  <section class="es-pack-part" aria-labelledby="${p.id}">
+${mdToHtml(files[p.file], p)}
+  </section>`).join('\n\n');
+  const title = 'Energy Street training pack | Clean Energy Skills';
+  const desc = 'A free 20-minute classroom activity for Energy Street, with a pupil worksheet and answers, the Number 12 case study and a training slides outline.';
+  const html = `<!doctype html>
+<!-- Clean Energy Skills. © 2026 Vahid Vahidinasab. Written by _build/build-training.mjs from energy-street/model.js, assumptions.json and upgrades.js: change those, not this file. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mxCi+vPYiUK10f50D/roLGoh85u7qJYsAqAk9/JiP4Q='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>${escH(title)}</title>
+<meta name="description" content="${escH(desc)}">
+<link rel="canonical" href="${STREET}training/">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#032A3B" media="(prefers-color-scheme: dark)">
+${THEME}
+${ICON}
+<link rel="stylesheet" href="../../assets/pages.css">
+<link rel="stylesheet" href="../street.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../../"><img src="../../assets/logo.svg" width="28" height="28" alt="">Clean Energy Skills</a>
+    <a class="btn" href="../">Open Energy Street</a>
+  </div>
+</header>
+
+<main id="main" class="wrap page es-sources es-pack">
+  <p class="crumbs"><a href="../../">Clean Energy Skills</a> / <a href="../../teachers.html">For teachers</a> / Energy Street training pack</p>
+  <h1>Energy Street training pack</h1>
+  <p class="lead">Everything you need to use <a href="../">Energy Street</a> with a class, or to show it to other teachers and careers advisers. Pupils take one house, Number 12, from gas heating to near net zero, and meet the clean energy jobs and GCSE subjects behind each upgrade.</p>
+  <div class="note">
+    <p>Every figure here is worked out by Energy Street itself, from official UK sources, so it always matches the page. They are estimates for a typical home. See <a href="../sources.html">where the numbers come from</a>.</p>
+    <p>Each part starts on a new page when you print, so you can print just the pages you need, such as the worksheet.</p>
+  </div>
+  <h2 id="contents-h" class="es-pack-contents-h">In this pack</h2>
+  <ul class="short" aria-labelledby="contents-h">
+${contents}
+  </ul>
+
+${sections}
+</main>
+
+${FOOT}
+</body>
+</html>
+`;
+  if (html.includes(String.fromCharCode(8212))) throw new Error('Long dash in the training page');   // house style: none anywhere
+  return html;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   fs.mkdirSync(OUT, { recursive: true });
-  for (const [name, text] of Object.entries(trainingFiles())) fs.writeFileSync(path.join(OUT, name), text);
-  console.log('Wrote energy-street/training/: ' + Object.keys(trainingFiles()).join(', '));
+  const files = trainingFiles();
+  for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(OUT, name), text);
+  fs.writeFileSync(path.join(OUT, 'index.html'), trainingPage(files));
+  console.log('Wrote energy-street/training/: ' + Object.keys(files).join(', ') + ', index.html');
 }

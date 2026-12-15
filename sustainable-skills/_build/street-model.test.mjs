@@ -126,6 +126,12 @@ test('the training pack matches the model (run node _build/build-training.mjs af
     assert.equal(readFileSync(here('../energy-street/training/' + name), 'utf8'), text, name + ' is out of date');
     assert.doesNotMatch(text, /\u2014/, name + ': no em dashes');
   }
+  const { trainingPage } = await import('./build-training.mjs');
+  const page = trainingPage(files);
+  assert.equal(readFileSync(here('../energy-street/training/index.html'), 'utf8'), page, 'training/index.html is out of date');
+  assert.doesNotMatch(page, /\u2014/, 'training page: no em dashes');
+  assert.doesNotMatch(page.replace(/<!--[\s\S]*?-->/g, ''), /\*\*|\]\(|\.md"|_{3}|^#/m, 'training page: no Markdown left over');
+  for (const id of ['teacher-guide', 'worksheet', 'answers', 'case-study', 'slides-outline']) assert.match(page, new RegExp(`<h2 id="${id}">`), id + ' section');
   assert.match(files['answers.md'], /about 74%/);
   assert.match(files['answers.md'], /Upgrade 5, electric car and a two-way charger, cut 1,320 kg/);
   assert.match(files['slides-outline.md'], /860,000/);
