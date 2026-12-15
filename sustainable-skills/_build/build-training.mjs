@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { prepare, allStates, shown, fmt, STEPS } from '../energy-street/model.js';
 import { UPGRADES } from '../energy-street/upgrades.js';
@@ -20,7 +21,8 @@ const JOBS_PLAN = 'https://www.gov.uk/government/publications/clean-energy-jobs-
 const JOBS_NEWS = 'https://www.gov.uk/government/news/clean-energy-jobs-boom-to-bring-thousands-of-new-jobs';
 const CAREERS_GUIDANCE = 'https://www.gov.uk/government/publications/careers-guidance-provision-for-young-people-in-schools/careers-guidance-and-access-for-education-and-training-providers';
 
-export function trainingFiles() {
+// Everything the pack works out from model.js, assumptions.json, upgrades.js and the jobs and subjects data.
+function figures() {
   const A = JSON.parse(fs.readFileSync(path.join(ROOT, 'energy-street', 'assumptions.json'), 'utf8'));
   const p = prepare(A);
   const S = allStates(p);
@@ -46,6 +48,11 @@ export function trainingFiles() {
   const kg = (x) => fmt(x) + ' kg';
   const money = (x) => '£' + fmt(x);
   const checked = new Date(A.about.updated + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return { A, p, S, D, DATA, JOB, SUBJ, slug, jobLink, subjLink, subjects, ALL_JOBS, ALL_SUBJ, pct, a0, z, kg, money, checked };
+}
+
+export function trainingFiles() {
+  const { A, p, S, D, DATA, JOB, SUBJ, slug, jobLink, subjLink, subjects, ALL_JOBS, ALL_SUBJ, pct, a0, z, kg, money, checked } = figures();
   const head = (title) => `<!-- Written by _build/build-training.mjs from energy-street/model.js and assumptions.json. Change the numbers there, then run it again. -->\n\n# ${title}\n\n`;
   const estimates = `*All figures are estimates for a typical home, worked out by Energy Street from official UK sources and rounded (energy to 100 kWh, money to £10, carbon to 10 kg). Prices were checked on ${checked}. See [where the numbers come from](${SOURCES}).*`;
   const stepTable = () => '| Step | Energy bought (kWh a year) | Bills and fuel (a year) | Carbon (kg CO2e a year) |\n| --- | --- | --- | --- |\n' +
@@ -326,7 +333,7 @@ const PARTS = [
   ['worksheet.md', 'worksheet', 'Pupil worksheet', 'the six "Try it" questions and two stretch questions, to print for each pupil.'],
   ['answers.md', 'answers', 'Answers', 'full working for every worksheet question.'],
   ['case-study.md', 'case-study', 'Case study', 'the Number 12 story, step by step, with the figures and jobs at each upgrade.'],
-  ['slides-outline.md', 'slides-outline', 'Training slides outline', 'ten slides for training teachers and careers advisers, with what to say.'],
+  ['slides-outline.md', 'slides-outline', 'Training slides outline', 'what goes on each of the ten training slides and what to say, to read or print.'],
 ];
 const escH = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -413,6 +420,7 @@ export function trainingPage(files = trainingFiles()) {
   if (!ICON || !THEME || !FOOT.includes('foot-in')) throw new Error('Could not read the page frame from energy-street/index.html');
   const parts = PARTS.map(([file, id, title, what]) => ({ file, id, title, what }));
   const contents = parts.map((p) => `    <li><a href="#${p.id}">${escH(p.title)}</a>: ${escH(p.what)}</li>`).join('\n');
+  const deckItem = `    <li><a href="slides.html"><b>Training slides</b></a>: ten slides to present to teachers and careers advisers, with speaker notes. They run in any browser: use the arrow keys, F for full screen and N for the notes.</li>`;
   const sections = parts.map((p) => `  <section class="es-pack-part" aria-labelledby="${p.id}">
 ${mdToHtml(files[p.file], p)}
   </section>`).join('\n\n');
@@ -454,6 +462,7 @@ ${ICON}
   </div>
   <h2 id="contents-h" class="es-pack-contents-h">In this pack</h2>
   <ul class="short" aria-labelledby="contents-h">
+${deckItem}
 ${contents}
   </ul>
 
@@ -468,10 +477,287 @@ ${FOOT}
   return html;
 }
 
+// ---------- The training slides (energy-street/training/slides.html) ----------
+// Ten designed slides for training teachers and careers advisers, in the same style as the classroom slides
+// (slides.html), with what to say from slides-outline.md as speaker notes. The figures come from figures().
+function qrSvg(text) {
+  const box = { };
+  vm.createContext(box);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'vendor', 'qrcode-generator-1.4.4.js'), 'utf8') + '\nthis.qrcode = qrcode;', box);
+  const q = box.qrcode(0, 'M');
+  q.addData(text);
+  q.make();
+  const n = q.getModuleCount(), quiet = 4, size = n + 2 * quiet;
+  let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + quiet} ${r + quiet}h1v1h-1z`;
+  return `<svg class="qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="QR code for Energy Street"><rect width="${size}" height="${size}" fill="#FFFFFF"/><path d="${d}" fill="#032A3B"/></svg>`;
+}
+
+const sha = (text) => "'sha256-" + crypto.createHash('sha256').update(text, 'utf8').digest('base64') + "'";
+
+export function trainingSlides(files = trainingFiles()) {
+  const F = figures();
+  const { p, S, D, DATA, JOB, SUBJ, ALL_JOBS, ALL_SUBJ, pct, a0, z, money, checked } = F;
+  const e = escH;
+
+  // What to say, taken from the outline so there is one copy of it.
+  const outline = files['slides-outline.md'];
+  const notes = [...outline.matchAll(/^## Slide (\d+)\. (.+)$([\s\S]*?)(?=^## |\n\*All figures)/gm)].map((m) => ({
+    n: +m[1], title: m[2], say: (m[3].match(/^- Say: (.+)$/m) || [])[1] || ''
+  }));
+  if (notes.length !== 10 || notes.some((x, k) => x.n !== k + 1 || !x.say)) throw new Error('Could not read the ten slides from slides-outline.md');
+  const plain = (t) => e(t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'));
+
+  // Slide 3: three GCSE topics and the jobs that use them, from the upgrades.
+  const pair = (up, subj, topic) => {
+    const u = UPGRADES[up];
+    const t = DATA.topics.find((x) => x.s === subj && x.t === topic);
+    const job = t && u.topics.some(([s2, t2]) => s2 === subj && t2 === topic) && u.jobs.find((j) => t.jobs.includes(j));
+    if (!job) throw new Error(`No job in upgrade ${up + 1} uses ${subj}: ${topic}`);
+    return { subj: SUBJ[subj].name, topic, job: JOB[job].name };
+  };
+  const pairs = [pair(1, 'science', 'Insulation'), pair(0, 'maths', 'Percentages and growth'), pair(5, 'computing', 'Networks')];
+
+  const card = (i) => {
+    const u = UPGRADES[i], b = D(S[i]), c = D(S[i + 1]);
+    const same = b.co2 === c.co2 && b.bill === c.bill;
+    return `<li class="up"><span class="num">${i + 1}</span><h3>${e(u.title)}</h3><p class="who">${u.jobs.map((j) => e(JOB[j].name)).join(', ')}</p>` +
+      (same ? '<p class="chg">The plan for everything that follows</p>'
+        : `<p class="chg"><span>Carbon</span> ${fmt(b.co2)} <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>${fmt(c.co2)} kg</b></p><p class="chg"><span>Bills</span> ${money(b.bill)} <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>${money(c.bill)}</b></p>`) + '</li>';
+  };
+
+  // The carbon chart on slide 7: one bar per step, heights set in the style sheet.
+  const co2 = S.map((s) => D(s).co2), top = Math.max(...co2);
+  const barCss = co2.map((v, k) => `.bars .b${k}{height:${(v / top * 100).toFixed(1)}%}`).join('');
+  const bars = co2.map((v, k) => `<li><span class="bar b${k}${k === STEPS ? ' last' : ''}"><b>${fmt(v)}</b></span><span class="lab">${k ? k : 'Start'}</span></li>`).join('');
+
+  const foot = (n) => `<div class="s-foot" aria-hidden="true"><img src="../../assets/logo.svg" alt=""><span>Energy Street training</span><i></i><b>${n}</b></div>`;
+  const slide = (n, cls, body) => `  <section class="slide${cls ? ' ' + cls : ''}" aria-label="Slide ${n} of 10: ${e(notes[n - 1].title)}"${n > 1 ? ' hidden' : ''}>
+${body}
+${n > 1 ? '    ' + foot(n) + '\n' : ''}    <aside class="say" aria-label="Speaker notes"><b>Say:</b> ${plain(notes[n - 1].say)}</aside>
+  </section>`;
+
+  const slides = [
+    slide(1, 'title', `    <img class="s-logo" src="../../assets/logo.svg" alt="Clean Energy Skills">
+    <p class="kicker">Energy Street: training for teachers and careers advisers</p>
+    <h2 class="t1">Clean energy jobs start in GCSE lessons</h2>
+    <p>One house, ${STEPS} upgrades, ${ALL_JOBS.length} jobs and ${ALL_SUBJ.length} GCSE subjects.</p>
+    <p class="src s-copy">© 2026 Professor Vahid Vahidinasab, University of Salford. All rights reserved. Free to use and share for education, but not for any commercial use.</p>`),
+    slide(2, '', `    <p class="kicker">The jobs are coming</p>
+    <div class="grow"><div><p class="big muted-big">440,000</p><p class="yr">in 2023</p></div><p class="arrow" aria-hidden="true">&#8594;</p><div><p class="big">860,000</p><p class="yr">by 2030</p></div></div>
+    <h2>clean energy jobs in the UK: the workforce is expected to nearly double</h2>
+    <p class="src">Source: Department for Energy Security and Net Zero, Clean Energy Jobs Plan, 19 October 2025</p>`),
+    slide(3, '', `    <p class="kicker">The gap</p>
+    <h2>Pupils learn the skills, but rarely see the jobs</h2>
+    <ul class="gap">
+${pairs.map((x) => `      <li><span class="chip"><small>${e(x.subj)}</small>${e(x.topic)}</span><span class="q" aria-hidden="true">?</span><span class="vh"> is used by a </span><span class="chip job"><small>Clean energy job</small>${e(x.job)}</span></li>`).join('\n')}
+    </ul>
+    <p class="note">Many pupils have never heard of a domestic energy assessor or a heat pump engineer.</p>`),
+    slide(4, '', `    <p class="kicker">The tool</p>
+    <div class="two">
+      <div class="scene"><img class="scene-photo" src="../../images/energy-street-800.jpg" width="800" height="450" alt="Energy Street: a 3D street with Number 12 opened up like a dolls' house"></div>
+      <ul class="ticks">
+        <li><b>${DATA.subjects.length} GCSE subjects</b> and <b>${DATA.jobs.length} clean energy jobs</b></li>
+        <li>Four quick questions give each pupil a roadmap of matching jobs</li>
+        <li>Pay and ways in from the official careers website for England</li>
+        <li><b>Energy Street:</b> upgrade one house and meet the jobs behind it</li>
+        <li>Free, no sign-up, nothing saved or sent</li>
+      </ul>
+    </div>`),
+    slide(5, '', `    <p class="kicker">Meet Number 12</p>
+    <div class="two">
+      <div class="scene"><img class="scene-photo" src="../../images/energy-street-start-1280.jpg" width="1280" height="720" alt="Number 12 opened up at the start: a gas boiler, no insulation and a petrol car on the drive, with heat escaping through the roof and walls"></div>
+      <div class="stack">
+        <h2>A 1930s semi with a gas boiler, no insulation and a petrol car</h2>
+        <dl class="stats">
+          <div><dt>Energy bought</dt><dd>${fmt(a0.kwh)} <small>kWh</small></dd></div>
+          <div><dt>Bills and fuel</dt><dd>${money(a0.bill)}</dd></div>
+          <div><dt>Carbon</dt><dd>${fmt(a0.co2)} <small>kg</small></dd></div>
+        </dl>
+        <p class="src">A year, home and car together. Estimates for a typical home, from Ofgem, DESNZ, the Energy Saving Trust and PVGIS.</p>
+      </div>
+    </div>`),
+    slide(6, '', `    <p class="kicker">The walk-through: upgrades 1 to 3</p>
+    <h2 class="vh">Upgrades 1 to 3, and who does the work</h2>
+    <ol class="ups">${[0, 1, 2].map(card).join('')}</ol>`),
+    slide(7, '', `    <p class="kicker">The walk-through: upgrades 4 to 6</p>
+    <h2 class="vh">Upgrades 4 to 6, and the carbon at each step</h2>
+    <div class="two even">
+      <ol class="ups col">${[3, 4, 5].map(card).join('')}</ol>
+      <figure class="chart">
+        <figcaption><b>Carbon a year (kg)</b>, at the start and after each upgrade</figcaption>
+        <ol class="bars" aria-label="Carbon a year in kg: ${co2.map((v, k) => (k ? 'after upgrade ' + k : 'at the start') + ' ' + fmt(v)).join(', ')}">${bars}</ol>
+        <p class="result"><b>${pct(a0.co2, z.co2)}% less carbon</b> and about <b>${money(a0.bill - z.bill)} a year</b> less on bills and fuel</p>
+      </figure>
+    </div>`),
+    slide(8, '', `    <p class="kicker">In the classroom</p>
+    <h2>A 20-minute activity</h2>
+    <ol class="time">
+      <li class="t5"><b>5 min</b><span>Starter</span><small>Number 12 on the board: where does it waste energy?</small></li>
+      <li class="t10"><b>10 min</b><span>Upgrade Number 12</span><small>In pairs, upgrades 2 to 6 and two "Try it" questions</small></li>
+      <li class="t5"><b>5 min</b><span>Share</span><small>The end screen, then Build my roadmap</small></li>
+    </ol>
+    <ul class="ticks small-ticks">
+      <li>Teacher guide, worksheet and answers: free in the training pack</li>
+      <li>Works on Chromebooks; without 3D, the same content as a list</li>
+    </ul>`),
+    slide(9, '', `    <p class="kicker">Careers education: Gatsby Benchmark 4</p>
+    <blockquote class="quote"><p>"Every year, in every subject, every pupil should have opportunities to learn how the knowledge and skills developed in that subject helps people to gain entry to, and be more effective workers within, a wide range of careers."</p></blockquote>
+    <p class="src">Source: Department for Education, Careers guidance and access for education and training providers</p>
+    <p>Each "Try it" question is a real GCSE maths or science skill, used on a real job's figures.</p>`),
+    slide(10, '', `    <p class="kicker">Trust, privacy and next steps</p>
+    <div class="qr-row">
+      ${qrSvg(STREET)}
+      <div class="stack">
+        <h2>Try it with one class this term</h2>
+        <p class="url">vahidinasab.github.io/sustainable-skills/energy-street</p>
+        <ul class="ticks">
+          <li>No accounts, no cookies, nothing saved or sent</li>
+          <li>Every figure has a source and a date</li>
+          <li>The training pack: teacher guide, worksheet, answers and case study</li>
+        </ul>
+      </div>
+    </div>`)
+  ];
+
+  // The classroom slides' look, read from slides.html so the two decks stay the same.
+  const deck = fs.readFileSync(path.join(ROOT, 'slides.html'), 'utf8');
+  const baseCss = (deck.match(/<style>([\s\S]*?)<\/style>/) || [])[1];
+  const baseJs = (deck.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/) || [])[1];
+  if (!baseCss || !baseJs || !baseJs.includes("getElementById('full')")) throw new Error('Could not read the slide style from slides.html');
+  const css = baseCss.replace(/url\(fonts\//g, 'url(../../fonts/') + `
+/* Energy Street training slides */
+.slide h2.t1{font-size:2.7em}
+.slide.title h2.t1{color:#FFFFFF}
+.vh{position:absolute !important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.slide h3{margin:0;color:var(--ink);font-size:.95em;line-height:1.15}
+.two.even{grid-template-columns:1fr 1fr}
+.stack{display:grid;gap:.7em;align-content:center}
+.stack h2{font-size:1.45em}
+.grow{display:flex;align-items:center;gap:1em}
+.grow .big{font-size:3.8em}
+.muted-big{color:var(--muted)}
+.yr{font-weight:700;color:var(--muted);font-size:.8em}
+.arrow{font-size:2.6em;color:var(--accent);font-weight:700}
+.gap{list-style:none;padding:0;display:grid;gap:.6em}
+.gap li{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.8em}
+.chip{display:grid;padding:.45em .8em;border-radius:.4em;background:var(--tint);color:var(--ink);font-weight:700;font-size:.9em;line-height:1.2}
+.chip small{font-size:.65em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.chip.job{background:var(--ink);color:#FFFFFF}
+.chip.job small{color:#D8D2C4}
+.q{display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--accent);color:#FFFFFF;font-weight:800;font-family:"Archivo",Arial,sans-serif}
+.note{font-size:.8em;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;margin:0}
+.stats div{background:var(--tint);border-radius:.4em;padding:.5em .6em;border-top:.18em solid var(--accent)}
+.stats dt{font-size:.6em;font-weight:700;color:var(--muted)}
+.stats dd{margin:0;font-family:"Archivo",Arial,sans-serif;font-weight:800;font-size:1.25em;color:var(--ink);white-space:nowrap}
+.stats small{font-size:.55em}
+.ups{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:3%}
+.ups.col{grid-template-columns:1fr;gap:.45em}
+.up{position:relative;background:var(--tint);border-radius:.45em;padding:.8em .9em .8em 2.9em;display:grid;gap:.25em;align-content:start;border-left:.2em solid var(--accent)}
+.ups.col .up{padding:.4em .6em .4em 2.5em;gap:.1em}
+.up .num{position:absolute;left:.7em;top:.7em;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--ink);color:#FFFFFF;font-weight:800;font-size:.9em}
+.ups.col .num{top:.45em;left:.5em;font-size:.75em}
+.ups.col h3{font-size:.75em}
+.who{font-size:.68em;color:var(--text)}
+.ups.col .who{font-size:.55em}
+.chg{font-size:.7em;color:var(--muted)}
+.ups.col .chg{font-size:.55em;display:inline}
+.chg span:first-child{display:inline-block;min-width:3.6em;font-weight:700}
+.chg i{font-style:normal;color:var(--accent);font-weight:700}
+.chg b{color:var(--ink)}
+.chart{margin:0;display:grid;gap:.5em;align-content:center}
+.chart figcaption{font-size:.6em;color:var(--muted)}
+.chart figcaption b{color:var(--ink)}
+.bars{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(${co2.length},1fr);gap:.35em;height:7.5em;align-items:end}
+.bars li{display:grid;grid-template-rows:1fr auto;height:100%;align-items:end;text-align:center}
+.bar{display:flex;align-items:flex-start;justify-content:center;background:var(--muted);border-radius:.2em .2em 0 0;min-height:1.4em}
+.bar.last{background:var(--accent)}
+.bar b{font-size:.45em;color:#FFFFFF;padding-top:.3em}
+.lab{font-size:.5em;font-weight:700;color:var(--muted);padding-top:.3em}
+${barCss}
+.result{font-size:.72em;color:var(--text)}
+.result b{color:var(--ink)}
+.time{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:5fr 10fr 5fr;gap:.4em}
+.time li{display:grid;gap:.2em;padding:.7em .8em;border-radius:.4em;background:var(--tint);color:var(--ink);align-content:start}
+.time li.t10{background:var(--ink);color:#FFFFFF}
+.time b{font-family:"Archivo",Arial,sans-serif;font-size:1.3em}
+.time span{font-weight:700}
+.time small{font-size:.62em;line-height:1.3}
+.small-ticks{font-size:.78em}
+.quote{margin:0;padding:.2em 0 .2em 1em;border-left:.25em solid var(--accent)}
+.quote p{font-size:1.05em;line-height:1.35;color:var(--ink);font-weight:700}
+.qr{width:10em;height:10em}
+.say{display:none}
+.notes-on .say{display:block;position:absolute;left:0;right:0;bottom:0;padding:.6em 5.2%;background:#FFF8D6;color:#1D3542;font-size:.55em;line-height:1.35;border-top:2px solid #E2C74A;z-index:2}
+@media screen and (max-width:640px) and (orientation:portrait){
+  .two,.two.even,.ups,.stats,.time,.qr-row{grid-template-columns:1fr}
+  .slide{padding-bottom:4em}
+  .grow{flex-wrap:wrap;gap:.2em .6em}
+  .grow .big{font-size:2.4em}
+  .arrow{font-size:1.8em}
+  .gap li{grid-template-columns:1fr}
+  .gap .q{justify-self:center}
+  .notes-on .say{position:static}
+}
+@media print{.say{display:none !important}}
+`;
+  const notesJs = `
+(function () {
+  'use strict';
+  var b = document.getElementById('notes');
+  function set(on) { document.body.classList.toggle('notes-on', on); b.setAttribute('aria-pressed', String(on)); }
+  b.addEventListener('click', function () { set(!document.body.classList.contains('notes-on')); });
+  document.addEventListener('keydown', function (e) { if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'n' || e.key === 'N')) b.click(); });
+})();
+`;
+  const title = 'Energy Street training slides | Clean Energy Skills';
+  const desc = 'Ten slides for training teachers and careers advisers to use Energy Street, with speaker notes. Use the arrow keys to move between slides.';
+  const csp = `default-src 'self'; script-src 'self' ${sha(baseJs)} ${sha(notesJs)}; style-src 'self' ${sha(css)}; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`;
+  const index = fs.readFileSync(path.join(ROOT, 'energy-street', 'index.html'), 'utf8');
+  const ICON = (index.match(/<link rel="icon" href="[^"]+">/) || [''])[0];
+  const html = `<!doctype html>
+<!-- Energy Street training slides. © 2026 Vahid Vahidinasab. Written by _build/build-training.mjs from energy-street/model.js, assumptions.json, upgrades.js and slides-outline.md: change those, not this file. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
+<title>${e(title)}</title>
+<meta name="description" content="${e(desc)}">
+<link rel="canonical" href="${STREET}training/slides.html">
+${ICON}
+<style>${css}</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-live="polite" tabindex="0" aria-label="Current slide. On a phone, scroll to read it all.">
+<h1 class="vh">Energy Street training slides</h1>
+${slides.join('\n\n')}
+</main>
+
+<nav class="controls" aria-label="Slide controls">
+  <button type="button" id="prev">Previous</button>
+  <span class="count" id="count">1 / 10</span>
+  <button type="button" id="next">Next</button>
+  <button type="button" id="full">Full screen</button>
+  <button type="button" id="notes" aria-pressed="false">Speaker notes</button>
+  <a href="./">Training pack</a>
+</nav>
+
+<script>${baseJs}</script>
+<script>${notesJs}</script>
+</body>
+</html>
+`;
+  if (html.includes(String.fromCharCode(8212))) throw new Error('Long dash in the training slides');   // house style: none anywhere
+  return html;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   fs.mkdirSync(OUT, { recursive: true });
   const files = trainingFiles();
   for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(OUT, name), text);
   fs.writeFileSync(path.join(OUT, 'index.html'), trainingPage(files));
-  console.log('Wrote energy-street/training/: ' + Object.keys(files).join(', ') + ', index.html');
+  fs.writeFileSync(path.join(OUT, 'slides.html'), trainingSlides(files));
+  console.log('Wrote energy-street/training/: ' + Object.keys(files).join(', ') + ', index.html, slides.html');
 }
