@@ -132,6 +132,13 @@ test('the training pack matches the model (run node _build/build-training.mjs af
   assert.doesNotMatch(page, /\u2014/, 'training page: no em dashes');
   assert.doesNotMatch(page.replace(/<!--[\s\S]*?-->/g, ''), /\*\*|\]\(|\.md"|_{3}|^#/m, 'training page: no Markdown left over');
   for (const id of ['teacher-guide', 'worksheet', 'answers', 'case-study', 'slides-outline']) assert.match(page, new RegExp(`<h2 id="${id}">`), id + ' section');
+  const { trainingSlides } = await import('./build-training.mjs');
+  const deck = trainingSlides(files);
+  assert.equal(readFileSync(here('../energy-street/training/slides.html'), 'utf8'), deck, 'training/slides.html is out of date');
+  assert.equal((deck.match(/<section class="slide/g) || []).length, 10, 'ten training slides');
+  assert.equal((deck.match(/<aside class="say"/g) || []).length, 10, 'speaker notes on every slide');
+  assert.doesNotMatch(deck, /\u2014/, 'training slides: no em dashes');
+  assert.match(page, /href="slides.html"/, 'the pack links the slides');
   assert.match(files['answers.md'], /about 74%/);
   assert.match(files['answers.md'], /Upgrade 5, electric car and a two-way charger, cut 1,320 kg/);
   assert.match(files['slides-outline.md'], /860,000/);

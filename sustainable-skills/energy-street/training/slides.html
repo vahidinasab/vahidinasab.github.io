@@ -1,0 +1,359 @@
+<!doctype html>
+<!-- Energy Street training slides. © 2026 Vahid Vahidinasab. Written by _build/build-training.mjs from energy-street/model.js, assumptions.json, upgrades.js and slides-outline.md: change those, not this file. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aEUkdkp+rFDlTcBGNTaJzG7QFItSub7ZmhlQRs1e2Ok=' 'sha256-MBHMae70KUYT6N+0u0YO/3VNckcJ6ELUBMFCNwK88Vc='; style-src 'self' 'sha256-4H5wZd57CY13ayouPmnt8OijacydspPhN9YtTxwZ7ws='; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Energy Street training slides | Clean Energy Skills</title>
+<meta name="description" content="Ten slides for training teachers and careers advisers to use Energy Street, with speaker notes. Use the arrow keys to move between slides.">
+<link rel="canonical" href="https://vahidinasab.github.io/sustainable-skills/energy-street/training/slides.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%23032A3B%22/%3E%3Cpath%20d=%22M12%2047%2024%2036%2034%2043%2046%2022%22%20fill=%22none%22%20stroke=%22%23FFFFFF%22%20stroke-width=%224.5%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2212%22%20cy=%2247%22%20r=%225%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2224%22%20cy=%2236%22%20r=%225%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2234%22%20cy=%2243%22%20r=%225%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2246%22%20cy=%2221%22%20r=%2211.5%22%20fill=%22%23D71A20%22%20stroke=%22%23FFFFFF%22%20stroke-width=%223%22/%3E%3Cpath%20d=%22M48.2%2012.5%2040.6%2022.6h4.6l-1.6%207%207.8-10.4h-4.7z%22%20fill=%22%23FFFFFF%22/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Archivo";font-weight:800;font-display:swap;src:url(../../fonts/archivo-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(../../fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:700;font-display:swap;src:url(../../fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2")}
+:root{--ink:#032A3B;--text:#1D3542;--muted:#56626F;--accent:#D71A20;--accent-text:#D71A20;--tint:#ECE9E1;--line:#DCE2EA;--band:#032A3B;--band-2:#02202D;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%}
+body{margin:0;background:var(--band-2);color:var(--text);font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;display:grid;grid-template-rows:1fr auto}
+.stage{display:grid;place-items:center;padding:2vmin;min-height:0}
+.slide{width:min(96vw,calc((100vh - 76px) * 16 / 9));aspect-ratio:16/9;background:#FFFFFF;border-radius:14px;padding:4.2% 5.2%;display:grid;align-content:center;gap:3%;overflow:hidden;position:relative;font-size:clamp(14px,2.05vw,40px)}
+:fullscreen .slide{border-radius:0;width:min(100vw,calc(100vh * 16 / 9))}
+.slide h1,.slide h2{margin:0;color:var(--ink);font-family:"Archivo","Arial Narrow",Arial,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.slide h1{font-size:2.7em}
+.slide h2{font-size:1.9em}
+.slide p,.slide ul{margin:0}
+.kicker{display:flex;align-items:center;gap:.95em;color:var(--ink);font-weight:700;font-size:.8em}
+.kicker::before{content:"";flex:none;width:.34em;height:.85em;margin-left:.2em;background:var(--accent);transform:skewX(-24deg);box-shadow:.55em 0 0 var(--accent)}
+.big{font-family:"Archivo",Arial,sans-serif;font-weight:800;font-size:4.6em;line-height:1;color:var(--ink)}
+.src{font-size:.55em;color:var(--muted)}
+.slide.title .s-copy{position:absolute;left:5.2%;bottom:4.2%;width:37%;color:#D8D2C4;z-index:1}
+.logo{position:absolute;top:5%;right:5%;height:12%;width:auto}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:4%;align-items:center}
+.scene{position:relative;aspect-ratio:1920/1080;border-radius:12px;overflow:hidden;background:#C9D6DF}
+.scene-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.pairs{list-style:none;padding:0;display:grid;gap:.45em;font-size:.82em}
+.pairs b{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:.78em}
+th,td{text-align:left;padding:.45em .6em;border-bottom:2px solid var(--line)}
+th{color:var(--muted);font-size:.8em}
+td:first-child{font-weight:700;color:var(--ink)}
+.qr-row{display:grid;grid-template-columns:auto 1fr;gap:6%;align-items:center}
+.qr{width:12em;height:12em;display:block}
+.url{font-weight:700;color:var(--ink);font-size:.9em;word-break:break-all}
+.ticks{list-style:none;padding:0;display:grid;gap:.55em}
+.ticks li{position:relative;padding-left:1.4em}
+.ticks li::before{content:"";position:absolute;left:.3em;top:.3em;width:.3em;height:.85em;background:var(--accent);transform:skewX(-24deg)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:10px 16px 14px;color:#EDF0F5;font-size:15px}
+.controls button,.controls a{min-height:42px;padding:8px 16px;border-radius:10px;border:1.5px solid #1C4657;background:transparent;color:#EDF0F5;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+.controls button:hover,.controls a:hover{border-color:#EDF0F5}
+.controls :focus-visible{outline:2.5px solid #FFFFFF;outline-offset:2px}
+/* The slide area can be reached with the Tab key, so it can be scrolled with the arrow keys on a narrow screen */
+.stage:focus{outline:none}
+.stage:focus-visible{outline:3px solid #FFFFFF;outline-offset:-3px;border-radius:6px}
+.count{min-width:5.5em;text-align:center}
+:fullscreen .controls{display:none}
+/* On a phone held upright a slide grows to fit its words, so nothing is cut off. */
+@media screen and (max-width:640px) and (orientation:portrait){.slide{aspect-ratio:auto;min-height:56.25vw;overflow:visible}.stage{place-items:start center;overflow-y:auto}}
+/* The University of Salford slide style: a navy title slide with a red wedge, then white slides with the logo,
+   a red rule and a numbered corner. */
+.slide{padding-bottom:9%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.s-logo{position:absolute;top:5%;right:5%;height:11%;width:auto}
+.s-foot{position:absolute;left:5.2%;right:0;bottom:4.2%;display:flex;align-items:center;gap:.7em;font-size:.5em;font-weight:700;color:var(--muted)}
+.s-foot img{height:2.3em;width:2.3em;display:block}
+.s-foot i{flex:1;height:.12em;min-width:2em;background:var(--accent)}
+.s-foot b{display:grid;place-items:center;min-width:3.6em;height:2.5em;padding:0 .9em 0 1.4em;background:var(--ink);color:#FFFFFF;clip-path:polygon(30% 0,100% 0,100% 100%,0 100%)}
+.slide.title{background:#032A3B;color:#EDF0F5;padding-right:44%;padding-bottom:4.2%}
+.slide.title h1,.slide.title .kicker{color:#FFFFFF}
+.slide.title .kicker::before{background:#D8D2C4;box-shadow:.55em 0 0 #D8D2C4}
+.slide.title::before{content:"";position:absolute;top:-2%;bottom:-2%;left:61%;width:25%;background:#D71A20;transform:skewX(-30deg)}
+.slide.title::after{content:"";position:absolute;bottom:-2%;left:66%;width:8.5%;height:27%;background:#D8D2C4;transform:skewX(-30deg);border-radius:.4em .4em 0 0}
+.slide.title .s-logo{height:17%;z-index:1;border-radius:22%;box-shadow:0 0 0 .12em #FFFFFF}
+.qr{width:13em;height:13em}
+/* On a phone held upright: the gaps are in em, not a share of the height, so the words never spill past the edges
+   or into the footer. The title slide's words run the full width, in order, with a red line instead of the wedge,
+   so no words sit over other words or over the coloured shapes. */
+@media screen and (max-width:640px) and (orientation:portrait){
+  .slide{gap:.8em;align-content:start;padding-bottom:3.2em}
+  .slide.title{padding-right:5.2%;padding-bottom:1.8em;box-shadow:inset 0 -.5em 0 #D71A20}
+  .slide.title::before,.slide.title::after{display:none}
+  .slide.title .s-logo{position:static;justify-self:start;height:3.4em}
+  .slide.title .s-copy{position:static;width:auto}
+}
+
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body{display:block;background:#FFFFFF}
+  .controls{display:none}
+  .stage{display:block;padding:0}
+  .slide{display:grid !important;width:297mm;height:210mm;aspect-ratio:auto;border-radius:0;break-after:page;font-size:20pt}
+}
+
+/* Energy Street training slides */
+.slide h2.t1{font-size:2.7em}
+.slide.title h2.t1{color:#FFFFFF}
+.vh{position:absolute !important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.slide h3{margin:0;color:var(--ink);font-size:.95em;line-height:1.15}
+.two.even{grid-template-columns:1fr 1fr}
+.stack{display:grid;gap:.7em;align-content:center}
+.stack h2{font-size:1.45em}
+.grow{display:flex;align-items:center;gap:1em}
+.grow .big{font-size:3.8em}
+.muted-big{color:var(--muted)}
+.yr{font-weight:700;color:var(--muted);font-size:.8em}
+.arrow{font-size:2.6em;color:var(--accent);font-weight:700}
+.gap{list-style:none;padding:0;display:grid;gap:.6em}
+.gap li{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.8em}
+.chip{display:grid;padding:.45em .8em;border-radius:.4em;background:var(--tint);color:var(--ink);font-weight:700;font-size:.9em;line-height:1.2}
+.chip small{font-size:.65em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.chip.job{background:var(--ink);color:#FFFFFF}
+.chip.job small{color:#D8D2C4}
+.q{display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--accent);color:#FFFFFF;font-weight:800;font-family:"Archivo",Arial,sans-serif}
+.note{font-size:.8em;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;margin:0}
+.stats div{background:var(--tint);border-radius:.4em;padding:.5em .6em;border-top:.18em solid var(--accent)}
+.stats dt{font-size:.6em;font-weight:700;color:var(--muted)}
+.stats dd{margin:0;font-family:"Archivo",Arial,sans-serif;font-weight:800;font-size:1.25em;color:var(--ink);white-space:nowrap}
+.stats small{font-size:.55em}
+.ups{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:3%}
+.ups.col{grid-template-columns:1fr;gap:.45em}
+.up{position:relative;background:var(--tint);border-radius:.45em;padding:.8em .9em .8em 2.9em;display:grid;gap:.25em;align-content:start;border-left:.2em solid var(--accent)}
+.ups.col .up{padding:.4em .6em .4em 2.5em;gap:.1em}
+.up .num{position:absolute;left:.7em;top:.7em;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--ink);color:#FFFFFF;font-weight:800;font-size:.9em}
+.ups.col .num{top:.45em;left:.5em;font-size:.75em}
+.ups.col h3{font-size:.75em}
+.who{font-size:.68em;color:var(--text)}
+.ups.col .who{font-size:.55em}
+.chg{font-size:.7em;color:var(--muted)}
+.ups.col .chg{font-size:.55em;display:inline}
+.chg span:first-child{display:inline-block;min-width:3.6em;font-weight:700}
+.chg i{font-style:normal;color:var(--accent);font-weight:700}
+.chg b{color:var(--ink)}
+.chart{margin:0;display:grid;gap:.5em;align-content:center}
+.chart figcaption{font-size:.6em;color:var(--muted)}
+.chart figcaption b{color:var(--ink)}
+.bars{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(7,1fr);gap:.35em;height:7.5em;align-items:end}
+.bars li{display:grid;grid-template-rows:1fr auto;height:100%;align-items:end;text-align:center}
+.bar{display:flex;align-items:flex-start;justify-content:center;background:var(--muted);border-radius:.2em .2em 0 0;min-height:1.4em}
+.bar.last{background:var(--accent)}
+.bar b{font-size:.45em;color:#FFFFFF;padding-top:.3em}
+.lab{font-size:.5em;font-weight:700;color:var(--muted);padding-top:.3em}
+.bars .b0{height:100.0%}.bars .b1{height:100.0%}.bars .b2{height:75.9%}.bars .b3{height:52.2%}.bars .b4{height:48.9%}.bars .b5{height:19.7%}.bars .b6{height:17.3%}
+.result{font-size:.72em;color:var(--text)}
+.result b{color:var(--ink)}
+.time{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:5fr 10fr 5fr;gap:.4em}
+.time li{display:grid;gap:.2em;padding:.7em .8em;border-radius:.4em;background:var(--tint);color:var(--ink);align-content:start}
+.time li.t10{background:var(--ink);color:#FFFFFF}
+.time b{font-family:"Archivo",Arial,sans-serif;font-size:1.3em}
+.time span{font-weight:700}
+.time small{font-size:.62em;line-height:1.3}
+.small-ticks{font-size:.78em}
+.quote{margin:0;padding:.2em 0 .2em 1em;border-left:.25em solid var(--accent)}
+.quote p{font-size:1.05em;line-height:1.35;color:var(--ink);font-weight:700}
+.qr{width:10em;height:10em}
+.say{display:none}
+.notes-on .say{display:block;position:absolute;left:0;right:0;bottom:0;padding:.6em 5.2%;background:#FFF8D6;color:#1D3542;font-size:.55em;line-height:1.35;border-top:2px solid #E2C74A;z-index:2}
+@media screen and (max-width:640px) and (orientation:portrait){
+  .two,.two.even,.ups,.stats,.time,.qr-row{grid-template-columns:1fr}
+  .slide{padding-bottom:4em}
+  .grow{flex-wrap:wrap;gap:.2em .6em}
+  .grow .big{font-size:2.4em}
+  .arrow{font-size:1.8em}
+  .gap li{grid-template-columns:1fr}
+  .gap .q{justify-self:center}
+  .notes-on .say{position:static}
+}
+@media print{.say{display:none !important}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-live="polite" tabindex="0" aria-label="Current slide. On a phone, scroll to read it all.">
+<h1 class="vh">Energy Street training slides</h1>
+  <section class="slide title" aria-label="Slide 1 of 10: Clean energy jobs start in GCSE lessons">
+    <img class="s-logo" src="../../assets/logo.svg" alt="Clean Energy Skills">
+    <p class="kicker">Energy Street: training for teachers and careers advisers</p>
+    <h2 class="t1">Clean energy jobs start in GCSE lessons</h2>
+    <p>One house, 6 upgrades, 10 jobs and 9 GCSE subjects.</p>
+    <p class="src s-copy">© 2026 Professor Vahid Vahidinasab, University of Salford. All rights reserved. Free to use and share for education, but not for any commercial use.</p>
+    <aside class="say" aria-label="Speaker notes"><b>Say:</b> today we look at a free tool that shows pupils where their GCSE subjects lead, using one house and six upgrades.</aside>
+  </section>
+
+  <section class="slide" aria-label="Slide 2 of 10: The jobs are coming" hidden>
+    <p class="kicker">The jobs are coming</p>
+    <div class="grow"><div><p class="big muted-big">440,000</p><p class="yr">in 2023</p></div><p class="arrow" aria-hidden="true">&#8594;</p><div><p class="big">860,000</p><p class="yr">by 2030</p></div></div>
+    <h2>clean energy jobs in the UK: the workforce is expected to nearly double</h2>
+    <p class="src">Source: Department for Energy Security and Net Zero, Clean Energy Jobs Plan, 19 October 2025</p>
+    <div class="s-foot" aria-hidden="true"><img src="../../assets/logo.svg" alt=""><span>Energy Street training</span><i></i><b>2</b></div>
+    <aside class="say" aria-label="Speaker notes"><b>Say:</b> the plan expects the clean energy workforce to nearly double by 2030. Its priority jobs include plumbers and heating installers, and electricians and electrical engineers.</aside>
+  </section>
+
+  <section class="slide" aria-label="Slide 3 of 10: The gap" hidden>
+    <p class="kicker">The gap</p>
+    <h2>Pupils learn the skills, but rarely see the jobs</h2>
+    <ul class="gap">
+      <li><span class="chip"><small>Science</small>Insulation</span><span class="q" aria-hidden="true">?</span><span class="vh"> is used by a </span><span class="chip job"><small>Clean energy job</small>Cavity insulation installer</span></li>
+      <li><span class="chip"><small>Maths</small>Percentages and growth</span><span class="q" aria-hidden="true">?</span><span class="vh"> is used by a </span><span class="chip job"><small>Clean energy job</small>Domestic energy assessor</span></li>
+      <li><span class="chip"><small>Computer science</small>Networks</span><span class="q" aria-hidden="true">?</span><span class="vh"> is used by a </span><span class="chip job"><small>Clean energy job</small>Smart meter installer</span></li>
+    </ul>
+    <p class="note">Many pupils have never heard of a domestic energy assessor or a heat pump engineer.</p>
+    <div class="s-foot" aria-hidden="true"><img src="../../assets/logo.svg" alt=""><span>Energy Street training</span><i></i><b>3</b></div>
+    <aside class="say" aria-label="Speaker notes"><b>Say:</b> pupils study the knowledge these jobs need, but rarely see the link. Many have never heard of a domestic energy assessor or a heat pump engineer.</aside>
+  </section>
+
+  <section class="slide" aria-label="Slide 4 of 10: The tool" hidden>
+    <p class="kicker">The tool</p>
+    <div class="two">
+      <div class="scene"><img class="scene-photo" src="../../images/energy-street-800.jpg" width="800" height="450" alt="Energy Street: a 3D street with Number 12 opened up like a dolls' house"></div>
+      <ul class="ticks">
+        <li><b>9 GCSE subjects</b> and <b>19 clean energy jobs</b></li>
+        <li>Four quick questions give each pupil a roadmap of matching jobs</li>
+        <li>Pay and ways in from the official careers website for England</li>
+        <li><b>Energy Street:</b> upgrade one house and meet the jobs behind it</li>
+        <li>Free, no sign-up, nothing saved or sent</li>
+      </ul>
+    </div>
+    <div class="s-foot" aria-hidden="true"><img src="../../assets/logo.svg" alt=""><span>Energy Street training</span><i></i><b>4</b></div>
+    <aside class="say" aria-label="Speaker notes"><b>Say:</b> pupils answer four quick questions and get a roadmap of jobs that match their subjects, with pay and ways in from the official careers website for England. Energy Street is a new way in.</aside>
+  </section>
+
+  <section class="slide" aria-label="Slide 5 of 10: Meet Number 12" hidden>
+    <p class="kicker">Meet Number 12</p>
+    <div class="two">
+      <div class="scene"><img class="scene-photo" src="../../images/energy-street-start-1280.jpg" width="1280" height="720" alt="Number 12 opened up at the start: a gas boiler, no insulation and a petrol car on the drive, with heat escaping through the roof and walls"></div>
+      <div class="stack">
+        <h2>A 1930s semi with a gas boiler, no insulation and a petrol car</h2>
+        <dl class="stats">
+          <div><dt>Energy bought</dt><dd>23,800 <small>kWh</small></dd></div>
+          <div><dt>Bills and fuel</dt><dd>£3,850</dd></div>
+          <div><dt>Carbon</dt><dd>4,520 <small>kg</small></dd></div>
+        </dl>
+        <p class="src">A year, home and car together. Estimates for a typical home, from Ofgem, DESNZ, the Energy Saving Trust and PVGIS.</p>
+      </div>
+    </div>
+    <div class="s-foot" aria-hidden="true"><img src="../../assets/logo.svg" alt=""><span>Energy Street training</span><i></i><b>5</b></div>
+    <aside class="say" aria-label="Speaker notes"><b>Say:</b> every number comes from official UK sources (Ofgem, DESNZ, the Energy Saving Trust, PVGIS) and is shown on the &quot;Where the numbers come from&quot; page.</aside>
+  </section>
+
+  <section class="slide" aria-label="Slide 6 of 10: The walk-through: upgrades 1 to 3" hidden>
+    <p class="kicker">The walk-through: upgrades 1 to 3</p>
+    <h2 class="vh">Upgrades 1 to 3, and who does the work</h2>
+    <ol class="ups"><li class="up"><span class="num">1</span><h3>Home energy assessment</h3><p class="who">Domestic energy assessor</p><p class="chg">The plan for everything that follows</p></li><li class="up"><span class="num">2</span><h3>Loft and cavity wall insulation</h3><p class="who">Cavity insulation installer</p><p class="chg"><span>Carbon</span> 4,520 <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>3,430 kg</b></p><p class="chg"><span>Bills</span> £3,850 <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>£3,200</b></p></li><li class="up"><span class="num">3</span><h3>Air source heat pump</h3><p class="who">Heat pump engineer, Plumber, Electrician</p><p class="chg"><span>Carbon</span> 3,430 <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>2,360 kg</b></p><p class="chg"><span>Bills</span> £3,200 <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>£3,080</b></p></li></ol>
+    <div class="s-foot" aria-hidden="true"><img src="../../assets/logo.svg" alt=""><span>Energy Street training</span><i></i><b>6</b></div>
+    <aside class="say" aria-label="Speaker notes"><b>Say:</b> click each number on the house to open its card: what it does, what changes, the jobs, the GCSE subjects and a &quot;Try it&quot; question.</aside>
+  </section>
+
+  <section class="slide" aria-label="Slide 7 of 10: The walk-through: upgrades 4 to 6" hidden>
+    <p class="kicker">The walk-through: upgrades 4 to 6</p>
+    <h2 class="vh">Upgrades 4 to 6, and the carbon at each step</h2>
+    <div class="two even">
+      <ol class="ups col"><li class="up"><span class="num">4</span><h3>Rooftop solar panels</h3><p class="who">Solar panel installer, Electrician</p><p class="chg"><span>Carbon</span> 2,360 <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>2,210 kg</b></p><p class="chg"><span>Bills</span> £3,080 <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>£2,750</b></p></li><li class="up"><span class="num">5</span><h3>Electric car and a two-way charger</h3><p class="who">Electric vehicle technician</p><p class="chg"><span>Carbon</span> 2,210 <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>890 kg</b></p><p class="chg"><span>Bills</span> £2,750 <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>£2,230</b></p></li><li class="up"><span class="num">6</span><h3>Smart meter, smart tariff and a street battery</h3><p class="who">Smart meter installer, Energy data scientist, Electricity network worker</p><p class="chg"><span>Carbon</span> 890 <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>780 kg</b></p><p class="chg"><span>Bills</span> £2,230 <i aria-hidden="true">&#8594;</i><span class="vh"> to </span> <b>£1,700</b></p></li></ol>
+      <figure class="chart">
+        <figcaption><b>Carbon a year (kg)</b>, at the start and after each upgrade</figcaption>
+        <ol class="bars" aria-label="Carbon a year in kg: at the start 4,520, after upgrade 1 4,520, after upgrade 2 3,430, after upgrade 3 2,360, after upgrade 4 2,210, after upgrade 5 890, after upgrade 6 780"><li><span class="bar b0"><b>4,520</b></span><span class="lab">Start</span></li><li><span class="bar b1"><b>4,520</b></span><span class="lab">1</span></li><li><span class="bar b2"><b>3,430</b></span><span class="lab">2</span></li><li><span class="bar b3"><b>2,360</b></span><span class="lab">3</span></li><li><span class="bar b4"><b>2,210</b></span><span class="lab">4</span></li><li><span class="bar b5"><b>890</b></span><span class="lab">5</span></li><li><span class="bar b6 last"><b>780</b></span><span class="lab">6</span></li></ol>
+        <p class="result"><b>83% less carbon</b> and about <b>£2,150 a year</b> less on bills and fuel</p>
+      </figure>
+    </div>
+    <div class="s-foot" aria-hidden="true"><img src="../../assets/logo.svg" alt=""><span>Energy Street training</span><i></i><b>7</b></div>
+    <aside class="say" aria-label="Speaker notes"><b>Say:</b> by the end, carbon is down 83% and bills and fuel are about £2,150 a year lower.</aside>
+  </section>
+
+  <section class="slide" aria-label="Slide 8 of 10: In the classroom" hidden>
+    <p class="kicker">In the classroom</p>
+    <h2>A 20-minute activity</h2>
+    <ol class="time">
+      <li class="t5"><b>5 min</b><span>Starter</span><small>Number 12 on the board: where does it waste energy?</small></li>
+      <li class="t10"><b>10 min</b><span>Upgrade Number 12</span><small>In pairs, upgrades 2 to 6 and two "Try it" questions</small></li>
+      <li class="t5"><b>5 min</b><span>Share</span><small>The end screen, then Build my roadmap</small></li>
+    </ol>
+    <ul class="ticks small-ticks">
+      <li>Teacher guide, worksheet and answers: free in the training pack</li>
+      <li>Works on Chromebooks; without 3D, the same content as a list</li>
+    </ul>
+    <div class="s-foot" aria-hidden="true"><img src="../../assets/logo.svg" alt=""><span>Energy Street training</span><i></i><b>8</b></div>
+    <aside class="say" aria-label="Speaker notes"><b>Say:</b> the teacher guide, worksheet and answers are free. It works on Chromebooks, and devices without 3D get the same content as a list.</aside>
+  </section>
+
+  <section class="slide" aria-label="Slide 9 of 10: Careers education: Gatsby Benchmark 4" hidden>
+    <p class="kicker">Careers education: Gatsby Benchmark 4</p>
+    <blockquote class="quote"><p>"Every year, in every subject, every pupil should have opportunities to learn how the knowledge and skills developed in that subject helps people to gain entry to, and be more effective workers within, a wide range of careers."</p></blockquote>
+    <p class="src">Source: Department for Education, Careers guidance and access for education and training providers</p>
+    <p>Each "Try it" question is a real GCSE maths or science skill, used on a real job's figures.</p>
+    <div class="s-foot" aria-hidden="true"><img src="../../assets/logo.svg" alt=""><span>Energy Street training</span><i></i><b>9</b></div>
+    <aside class="say" aria-label="Speaker notes"><b>Say:</b> each &quot;Try it&quot; question is a real GCSE maths or science skill used in a real job, which is Benchmark 4 in action in a maths or science lesson.</aside>
+  </section>
+
+  <section class="slide" aria-label="Slide 10 of 10: Trust, privacy and next steps" hidden>
+    <p class="kicker">Trust, privacy and next steps</p>
+    <div class="qr-row">
+      <svg class="qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" role="img" aria-label="QR code for Energy Street"><rect width="45" height="45" fill="#FFFFFF"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM37 4h1v1h-1zM38 4h1v1h-1zM39 4h1v1h-1zM40 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM29 5h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM40 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM14 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM37 6h1v1h-1zM38 6h1v1h-1zM40 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM31 7h1v1h-1zM32 7h1v1h-1zM34 7h1v1h-1zM36 7h1v1h-1zM37 7h1v1h-1zM38 7h1v1h-1zM40 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM16 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h1v1h-1zM29 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM37 8h1v1h-1zM38 8h1v1h-1zM40 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM28 9h1v1h-1zM30 9h1v1h-1zM34 9h1v1h-1zM40 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM34 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM37 10h1v1h-1zM38 10h1v1h-1zM39 10h1v1h-1zM40 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM35 12h1v1h-1zM36 12h1v1h-1zM37 12h1v1h-1zM40 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM36 13h1v1h-1zM38 13h1v1h-1zM39 13h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM29 14h1v1h-1zM31 14h1v1h-1zM36 14h1v1h-1zM38 14h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM12 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM32 15h1v1h-1zM33 15h1v1h-1zM34 15h1v1h-1zM35 15h1v1h-1zM36 15h1v1h-1zM38 15h1v1h-1zM39 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM33 16h1v1h-1zM34 16h1v1h-1zM38 16h1v1h-1zM39 16h1v1h-1zM40 16h1v1h-1zM8 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM36 17h1v1h-1zM37 17h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM35 18h1v1h-1zM36 18h1v1h-1zM37 18h1v1h-1zM38 18h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM19 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM35 19h1v1h-1zM36 19h1v1h-1zM38 19h1v1h-1zM40 19h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM33 20h1v1h-1zM34 20h1v1h-1zM35 20h1v1h-1zM37 20h1v1h-1zM38 20h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM32 21h1v1h-1zM33 21h1v1h-1zM36 21h1v1h-1zM37 21h1v1h-1zM38 21h1v1h-1zM39 21h1v1h-1zM5 22h1v1h-1zM7 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM23 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM31 22h1v1h-1zM33 22h1v1h-1zM35 22h1v1h-1zM37 22h1v1h-1zM38 22h1v1h-1zM4 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM35 23h1v1h-1zM38 23h1v1h-1zM39 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM21 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM31 24h1v1h-1zM33 24h1v1h-1zM34 24h1v1h-1zM35 24h1v1h-1zM38 24h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM6 25h1v1h-1zM11 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM35 25h1v1h-1zM36 25h1v1h-1zM7 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM24 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM32 26h1v1h-1zM33 26h1v1h-1zM35 26h1v1h-1zM36 26h1v1h-1zM37 26h1v1h-1zM38 26h1v1h-1zM7 27h1v1h-1zM8 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM33 27h1v1h-1zM34 27h1v1h-1zM35 27h1v1h-1zM36 27h1v1h-1zM38 27h1v1h-1zM40 27h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM17 28h1v1h-1zM19 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM33 28h1v1h-1zM34 28h1v1h-1zM35 28h1v1h-1zM37 28h1v1h-1zM38 28h1v1h-1zM40 28h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM29 29h1v1h-1zM31 29h1v1h-1zM36 29h1v1h-1zM37 29h1v1h-1zM38 29h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM29 30h1v1h-1zM31 30h1v1h-1zM33 30h1v1h-1zM34 30h1v1h-1zM35 30h1v1h-1zM36 30h1v1h-1zM37 30h1v1h-1zM38 30h1v1h-1zM8 31h1v1h-1zM11 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM21 31h1v1h-1zM25 31h1v1h-1zM28 31h1v1h-1zM31 31h1v1h-1zM32 31h1v1h-1zM33 31h1v1h-1zM35 31h1v1h-1zM36 31h1v1h-1zM38 31h1v1h-1zM40 31h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM11 32h1v1h-1zM13 32h1v1h-1zM14 32h1v1h-1zM15 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM26 32h1v1h-1zM27 32h1v1h-1zM28 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM33 32h1v1h-1zM34 32h1v1h-1zM35 32h1v1h-1zM36 32h1v1h-1zM37 32h1v1h-1zM38 32h1v1h-1zM39 32h1v1h-1zM12 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM16 33h1v1h-1zM19 33h1v1h-1zM20 33h1v1h-1zM21 33h1v1h-1zM22 33h1v1h-1zM27 33h1v1h-1zM29 33h1v1h-1zM30 33h1v1h-1zM32 33h1v1h-1zM36 33h1v1h-1zM39 33h1v1h-1zM4 34h1v1h-1zM5 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM9 34h1v1h-1zM10 34h1v1h-1zM12 34h1v1h-1zM16 34h1v1h-1zM17 34h1v1h-1zM19 34h1v1h-1zM20 34h1v1h-1zM22 34h1v1h-1zM24 34h1v1h-1zM25 34h1v1h-1zM26 34h1v1h-1zM27 34h1v1h-1zM28 34h1v1h-1zM30 34h1v1h-1zM32 34h1v1h-1zM34 34h1v1h-1zM36 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM15 35h1v1h-1zM16 35h1v1h-1zM18 35h1v1h-1zM20 35h1v1h-1zM23 35h1v1h-1zM24 35h1v1h-1zM25 35h1v1h-1zM28 35h1v1h-1zM32 35h1v1h-1zM36 35h1v1h-1zM37 35h1v1h-1zM38 35h1v1h-1zM4 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM8 36h1v1h-1zM10 36h1v1h-1zM12 36h1v1h-1zM14 36h1v1h-1zM15 36h1v1h-1zM16 36h1v1h-1zM18 36h1v1h-1zM20 36h1v1h-1zM24 36h1v1h-1zM28 36h1v1h-1zM30 36h1v1h-1zM32 36h1v1h-1zM33 36h1v1h-1zM34 36h1v1h-1zM35 36h1v1h-1zM36 36h1v1h-1zM37 36h1v1h-1zM38 36h1v1h-1zM39 36h1v1h-1zM4 37h1v1h-1zM6 37h1v1h-1zM7 37h1v1h-1zM8 37h1v1h-1zM10 37h1v1h-1zM14 37h1v1h-1zM17 37h1v1h-1zM22 37h1v1h-1zM23 37h1v1h-1zM25 37h1v1h-1zM26 37h1v1h-1zM28 37h1v1h-1zM30 37h1v1h-1zM31 37h1v1h-1zM33 37h1v1h-1zM34 37h1v1h-1zM35 37h1v1h-1zM39 37h1v1h-1zM4 38h1v1h-1zM6 38h1v1h-1zM7 38h1v1h-1zM8 38h1v1h-1zM10 38h1v1h-1zM13 38h1v1h-1zM15 38h1v1h-1zM17 38h1v1h-1zM19 38h1v1h-1zM21 38h1v1h-1zM23 38h1v1h-1zM27 38h1v1h-1zM28 38h1v1h-1zM29 38h1v1h-1zM30 38h1v1h-1zM31 38h1v1h-1zM33 38h1v1h-1zM34 38h1v1h-1zM39 38h1v1h-1zM4 39h1v1h-1zM10 39h1v1h-1zM16 39h1v1h-1zM17 39h1v1h-1zM18 39h1v1h-1zM19 39h1v1h-1zM20 39h1v1h-1zM21 39h1v1h-1zM22 39h1v1h-1zM23 39h1v1h-1zM24 39h1v1h-1zM25 39h1v1h-1zM28 39h1v1h-1zM36 39h1v1h-1zM37 39h1v1h-1zM38 39h1v1h-1zM39 39h1v1h-1zM4 40h1v1h-1zM5 40h1v1h-1zM6 40h1v1h-1zM7 40h1v1h-1zM8 40h1v1h-1zM9 40h1v1h-1zM10 40h1v1h-1zM12 40h1v1h-1zM17 40h1v1h-1zM21 40h1v1h-1zM24 40h1v1h-1zM25 40h1v1h-1zM27 40h1v1h-1zM28 40h1v1h-1zM31 40h1v1h-1zM33 40h1v1h-1zM35 40h1v1h-1zM38 40h1v1h-1zM39 40h1v1h-1zM40 40h1v1h-1z" fill="#032A3B"/></svg>
+      <div class="stack">
+        <h2>Try it with one class this term</h2>
+        <p class="url">vahidinasab.github.io/sustainable-skills/energy-street</p>
+        <ul class="ticks">
+          <li>No accounts, no cookies, nothing saved or sent</li>
+          <li>Every figure has a source and a date</li>
+          <li>The training pack: teacher guide, worksheet, answers and case study</li>
+        </ul>
+      </div>
+    </div>
+    <div class="s-foot" aria-hidden="true"><img src="../../assets/logo.svg" alt=""><span>Energy Street training</span><i></i><b>10</b></div>
+    <aside class="say" aria-label="Speaker notes"><b>Say:</b> try it with one class this term, and tell us how it went.</aside>
+  </section>
+</main>
+
+<nav class="controls" aria-label="Slide controls">
+  <button type="button" id="prev">Previous</button>
+  <span class="count" id="count">1 / 10</span>
+  <button type="button" id="next">Next</button>
+  <button type="button" id="full">Full screen</button>
+  <button type="button" id="notes" aria-pressed="false">Speaker notes</button>
+  <a href="./">Training pack</a>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.hidden = k !== i; });
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = i === slides.length - 1;
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.getElementById('prev').addEventListener('click', function () { show(i - 1); });
+  document.getElementById('next').addEventListener('click', function () { show(i + 1); });
+  document.getElementById('full').addEventListener('click', function () {
+    if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (['ArrowRight', 'PageDown', ' '].indexOf(e.key) !== -1) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'PageUp'].indexOf(e.key) !== -1) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('full').click();
+  });
+  // Printing shows every slide, one per page
+  window.addEventListener('beforeprint', function () { slides.forEach(function (s) { s.hidden = false; }); });
+  window.addEventListener('afterprint', function () { show(i); });
+  var start = parseInt((location.hash || '').slice(1), 10);
+  show(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var b = document.getElementById('notes');
+  function set(on) { document.body.classList.toggle('notes-on', on); b.setAttribute('aria-pressed', String(on)); }
+  b.addEventListener('click', function () { set(!document.body.classList.contains('notes-on')); });
+  document.addEventListener('keydown', function (e) { if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'n' || e.key === 'N')) b.click(); });
+})();
+</script>
+</body>
+</html>
