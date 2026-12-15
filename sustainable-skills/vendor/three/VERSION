@@ -1,0 +1,19 @@
+three.js 0.187.0 (r187), from the npm package "three", MIT licence (see LICENSE in this folder).
+
+Used by Energy Street (energy-street/), loaded through the import map in energy-street/index.html.
+
+The official package no longer includes minified files, so these are a one-off minified copy of the official
+files, made with esbuild 0.25.0 (--minify --format=esm). Nothing else was changed, except that the import of
+./three.core.js in three.module.min.js now points to ./three.core.min.js. The licence header is kept.
+
+  three.core.min.js                  from build/three.core.js
+  three.module.min.js                from build/three.module.js
+  addons/controls/OrbitControls.js   from examples/jsm/controls/OrbitControls.js
+
+SHA-256 of the official files they were made from:
+  613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578  build/three.core.js
+  104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341  build/three.module.js
+  e7fca2fe9e7670a828af9b28084669a5909445b7f36f1f26cee9bf8f2961c32c  examples/jsm/controls/OrbitControls.js
+
+To update: install the new version with npm in a scratch folder (not in this repository), run the same
+esbuild commands, fix the import line, and change this file and the version in the import map.

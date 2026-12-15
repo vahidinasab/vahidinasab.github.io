@@ -85,6 +85,37 @@ Search reads the data files, so new jobs, topics and words are found without any
 
 The answers (`js/ask.js`) also reads only the data files, on the device. It recognises the common kinds of question (pay, ways in, GCSE topics, words, parts of the home, next steps, dates, local help, "jobs that fit me") and copies its facts from the data, so a change to the data changes its answers too. Nothing typed is saved or sent. When it does not understand, it says so and points to the closest pages and to a careers adviser. A question that suggests a pupil is upset or unsafe gets a short, kind reply pointing to a trusted adult and Childline.
 
+## Energy Street
+
+A 3D street at `energy-street/` where pupils take one house, Number 12, from gas heating to near net zero in six upgrades, and meet the jobs and GCSE subjects behind each one. It reuses `data/jobs.js` and `data/subjects.js`, so job and subject names and links always match the rest of the tool.
+
+| What | File |
+| --- | --- |
+| Every figure, with its source, link, date and kind (official, worked out, or example value) | `energy-street/assumptions.json` |
+| The sums for Number 12 after 0 to 6 upgrades. No page code, so it also runs in Node | `energy-street/model.js` |
+| The six upgrades: words, jobs, GCSE topics and the "Try it" questions | `energy-street/upgrades.js` |
+| The page: dashboard, cards, list view and end screen | `energy-street/index.html`, `street.js`, `street.css` |
+| The 3D street, drawn from simple shapes (no model files or pictures). Number 12 is a cutaway house: its front slides down and its roof lifts to show the rooms, pipes and wiring, with coloured dots for gas, heat and electricity | `energy-street/scene.js` |
+| The shared pieces the street is built from: houses, upgrades, the drawing loop and the energy flows | `energy-street/kit.js` |
+| three.js 0.187.0, minified once, with its MIT licence and a note of how it was made | `vendor/three/` |
+| "Where the numbers come from", written from the assumptions | `energy-street/sources.html` (by `_build/build-street.mjs`) |
+| Tests for the numbers, the jobs and topics, and the "Try it" answers | `_build/street-model.test.mjs` |
+| The training pack: case study, teacher guide, worksheet, answers and a 10-slide outline, with every figure from `model.js` | `energy-street/training/` (by `_build/build-training.mjs`) |
+
+**Sources.** Ofgem (typical use and the price cap), DESNZ (greenhouse gas conversion factors, fuel prices, smart meter savings, community batteries), the Energy Saving Trust (insulation, heat pump and solar savings, and the prices behind them), PVGIS (solar yield for Manchester), the Department for Transport (car mileage) and a BEIS storage report (battery efficiency). Where there is no official figure, the value is marked "example value" in the file and on the page.
+
+**Updating the numbers.** Change `assumptions.json` (value, source, link, dates), then:
+
+```bash
+node --test _build/street-model.test.mjs     # the tests say what moved; update the expected values only if the change is right
+node _build/build-street.mjs                  # rewrites sources.html
+node _build/build-training.mjs                # rewrites the training pack
+```
+
+Check the prices at least every three months, when Ofgem changes the price cap. Results are rounded for display (100 kWh, £10, 10 kg) and always called estimates for a typical home.
+
+**No tracking.** Energy Street has no cookies, saves nothing on the device, sends nothing anywhere and does not load the visit counter. Its security line (`Content-Security-Policy` in `energy-street/index.html`) allows only the site's own files. The inline import map is allowed by its sha256 value: if you change the import map, change that value too. Do not add the counter, analytics or files from other websites.
+
 ## Things to keep as they are
 
 - `D.config.toolUrl` and `D.config.statsUrl` in `data/guide.js`: the public address and the visit counter. The counter only runs when the page is open at the public address, so previews and local copies count nothing.
