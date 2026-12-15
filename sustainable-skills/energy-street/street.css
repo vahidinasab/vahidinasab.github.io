@@ -130,7 +130,9 @@
 .es-tag[hidden]{display:none}
 .es-key[hidden]{display:none}
 
-/* The training pack page (training/index.html) */
+/* The link to the training pack under Energy Street, and the training pack page (training/index.html) */
+.es-teach{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+@media print{.es-teach{display:none}}
 .es-pack-table{min-width:520px}
 .es-pack-part{margin-top:40px;padding-top:8px;border-top:1px solid var(--line)}
 .es-pack-part p{margin:0 0 12px}
