@@ -321,7 +321,7 @@ export function createWorld(box, overlay, opts) {
   controls.addEventListener('start', () => { tween = null; });
   world.focus = (i, now) => {
     const [pos, target] = i < 0 ? world.home : world.views[i];
-    const k = box.clientWidth < box.clientHeight ? (i < 0 ? 0.85 : 1.25) : 1;
+    const k = box.clientWidth < box.clientHeight ? (i < 0 ? 0.95 : 1.25) : 1;
     world.moveTo(pos.clone().sub(target).multiplyScalar(k).add(target), target, now);
   };
 
@@ -627,30 +627,51 @@ export function pop(world, obj) {
 // Each flow has a path (or a function that returns one, for paths that move), a colour and a test for when it shows.
 // The dots move for half a minute after anything happens, then rest, so a laptop is not kept busy.
 export const FLOW = { gas: '#4F8BD6', heat: '#FF7A2F', elec: '#FFD23F', stored: '#7FE0A6', loss: '#E0352B' };
+// Energy flows: each one is a faint coloured track with arrows moving along it, pointing the way the energy goes.
+// The arrows have a dark edge so they stand out on light walls and on the sky.
 export function makeFlows(world, gate = () => true) {
   const { scene, reduced } = world;
-  const list = [], m4 = new THREE.Matrix4(), pt = new THREE.Vector3();
+  const list = [], m4 = new THREE.Matrix4(), pt = new THREE.Vector3(), tan = new THREE.Vector3(), q = new THREE.Quaternion();
+  const UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1), EDGE = new THREE.Vector3(1.32, 1.22, 1.32);
   const curveOf = (pts) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+  const tubeOf = (curve) => new THREE.TubeGeometry(curve, Math.max(12, Math.round(curve.getLength() * 3)), 0.065, 6, false);
+  const cone = new THREE.ConeGeometry(0.21, 0.56, 12);
+  const edgeMat = new THREE.MeshBasicMaterial({ color: '#032A3B', side: THREE.BackSide });
   function add(points, colour, when, o = {}) {
     const curve = curveOf(typeof points === 'function' ? points() : points);
-    const count = o.count || Math.max(4, Math.round(curve.getLength() / 0.9));
-    const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(o.size || 0.13, 8, 6), new THREE.MeshBasicMaterial({ color: colour }), count);
-    dots.frustumCulled = false;
-    dots.visible = false;
-    scene.add(dots);
-    list.push({ points, curve, dots, count, when, speed: o.speed || 1.8, t: Math.random() });
+    const count = o.count || Math.max(3, Math.round(curve.getLength() / 1.5));
+    const arrows = new THREE.InstancedMesh(cone, new THREE.MeshBasicMaterial({ color: colour }), count);
+    const edges = new THREE.InstancedMesh(cone, edgeMat, count);
+    const track = new THREE.Mesh(tubeOf(curve), new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.5, depthWrite: false }));
+    for (const m of [arrows, edges, track]) { m.frustumCulled = false; m.visible = false; scene.add(m); }
+    const f = { points, curve, arrows, edges, track, count, when, speed: o.speed || 1.1, t: Math.random() };
+    list.push(f);
+    return f;
   }
-  function rebuild() { for (const f of list) if (typeof f.points === 'function') f.curve = curveOf(f.points()); }
+  function rebuild() {
+    for (const f of list) if (typeof f.points === 'function') {
+      f.curve = curveOf(f.points());
+      f.track.geometry.dispose();
+      f.track.geometry = tubeOf(f.curve);
+    }
+  }
   function place(dt) {
     let any = false;
     for (const f of list) {
       const on = gate() && f.when();
-      f.dots.visible = on;
+      f.arrows.visible = f.edges.visible = f.track.visible = on;
       if (!on) continue;
       any = true;
       f.t = (f.t + dt * f.speed / f.curve.getLength()) % 1;
-      for (let i = 0; i < f.count; i++) { f.curve.getPointAt((f.t + i / f.count) % 1, pt); m4.makeTranslation(pt.x, pt.y, pt.z); f.dots.setMatrixAt(i, m4); }
-      f.dots.instanceMatrix.needsUpdate = true;
+      for (let i = 0; i < f.count; i++) {
+        const u = (f.t + i / f.count) % 1;
+        f.curve.getPointAt(u, pt);
+        f.curve.getTangentAt(u, tan);
+        q.setFromUnitVectors(UP, tan.normalize());
+        f.arrows.setMatrixAt(i, m4.compose(pt, q, ONE));
+        f.edges.setMatrixAt(i, m4.compose(pt, q, EDGE));
+      }
+      f.arrows.instanceMatrix.needsUpdate = f.edges.instanceMatrix.needsUpdate = true;
     }
     return any;
   }

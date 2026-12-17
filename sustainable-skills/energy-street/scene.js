@@ -1,9 +1,10 @@
 // Energy Street's 3D street, with Number 12 as a cutaway house.
 // Number 12 opens like a dolls' house: the front wall slides down and the roof lifts, so pupils can see the rooms,
-// the loft, the boiler, the pipes and the wiring. Coloured dots show where gas, heat and electricity flow.
+// the loft, the boiler, the pipes and the wiring. Coloured arrows show where gas, heat and electricity flow, and a list
+// under the street says in words what each one is.
 import {
   THREE, H12, FRONT, B, createWorld, buildStreet, buildUpgrades, showUpgrades, defaultAnchors, defaultViews,
-  halfHipRoof, hipRoof, worldUV, mk, M, pop, UPGRADE_PARTS, makeFlows, makeKey, FLOW
+  halfHipRoof, hipRoof, worldUV, mk, M, pop, UPGRADE_PARTS, makeFlows, FLOW
 } from './kit.js';
 
 const LIFT = 3.2, SINK = 6.2;
@@ -137,21 +138,21 @@ export function makeScene(box, overlay, opts) {
   // ---------- Where the buttons sit and where the camera goes ----------
   world.anchors = defaultAnchors();
   world.anchors[1].at.set(H12 + 1.6, 5.9, 1.8);
+  world.anchors[0].at.set(H12 + 0.6, 2.7, FRONT + 3.1);     // over the assessor's board in the front garden, clear of the hall
   const solarY = world.anchors[3].at.y;
   world.views = defaultViews();
-  world.views[0] = [new THREE.Vector3(H12 + 5, 5, 16), new THREE.Vector3(H12 + 0.2, 2.4, 1.5)];
+  world.views[0] = [new THREE.Vector3(H12 + 6.5, 7.5, 22), new THREE.Vector3(H12 - 0.4, 4.2, 0.5)];
   world.views[1] = [new THREE.Vector3(H12 + 4, 11.5, 13), new THREE.Vector3(H12 - 0.5, 5.4, 0)];
   world.views[2] = [new THREE.Vector3(-15, 6.5, 10), new THREE.Vector3(H12 - 3, 1.8, -0.5)];
   world.views[3] = [new THREE.Vector3(H12 + 7, 16, 17), new THREE.Vector3(-1.9, 7.4, 1.8)];
-  world.home = [new THREE.Vector3(H12 + 5.5, 5.2, 17), new THREE.Vector3(H12 - 0.3, 3.1, 0.5)];
+  world.home = [new THREE.Vector3(H12 + 5.5, 8, 22.5), new THREE.Vector3(H12 - 1.2, 4.6, 0.5)];
 
   // ---------- Labels inside the house ----------
   const tags = [
     ['Boiler', [-5.5, 2.1, -1.5], () => n < 3],
     ['Hot water tank', [-5.25, 4.3, -2.75], () => n >= 3],
     ['Fuse box', [-0.15, 2.35, 3.0], () => true],
-    ['Loft', [-5.0, 5.75, 1.6], () => true],
-    ['Radiator', [-4.0, 1.05, 3.1], () => true]
+    ['Loft', [-5.0, 5.75, 1.6], () => true]
   ].map(([text, at, when]) => {
     const el = document.createElement('span');
     el.className = 'es-tag';
@@ -164,44 +165,96 @@ export function makeScene(box, overlay, opts) {
   world.afterRender.push(() => {
     const w = box.clientWidth, h = box.clientHeight;
     for (const t of tags) {
+      if (t.flow) t.flow.curve.getPointAt(t.u, t.at);
       v.copy(t.at).project(camera);
       dir.copy(camera.position).sub(t.at).normalize();
-      const off = open < 0.95 || !t.when() || v.z > 1 || dir.z < 0.55 || camera.position.distanceTo(t.at) > 30;
+      const off = open < 0.95 || !t.when() || v.z > 1 || dir.z < 0.55 || camera.position.distanceTo(t.at) > 42;
       t.el.hidden = off;
-      if (!off) t.el.style.transform = 'translate(' + Math.round((v.x + 1) / 2 * w) + 'px,' + Math.round((1 - v.y) / 2 * h) + 'px) translate(-50%, -50%)';
+      if (off) continue;
+      // Keep each label inside the street, so none is cut off at the edge.
+      const half = (t.el.offsetWidth || 0) / 2 + 4;
+      const x = Math.min(w - half, Math.max(half, (v.x + 1) / 2 * w));
+      t.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round((1 - v.y) / 2 * h) + 'px) translate(-50%, -50%)';
     }
   });
 
   // ---------- Energy flows ----------
+  // Each flow is a coloured track with arrows on it. Some have a short label in the street, and the list under the
+  // street says in words what every flow that is showing means.
   const flows = makeFlows(world, () => flowsOn);
   const FUSE = [-0.15, 1.9, 3.0];
   const lift = () => open * LIFT;
-  flows.add([[-2.3, 0.45, 3.0], [-2.45, 0.16, 2.4], [-2.6, 0.16, -1.6], [-5.3, 0.16, -1.6], [-5.5, 1.4, -1.5]], FLOW.gas, () => n < 3);
+  const label = (flow, text, u) => {
+    const el = document.createElement('span');
+    el.className = 'es-tag es-ft';
+    el.style.borderLeftColor = el.style.borderRightColor = flow.arrows.material.color.getStyle();
+    el.textContent = text;
+    el.setAttribute('aria-hidden', 'true');
+    overlay.prepend(el);
+    tags.push({ el, at: new THREE.Vector3(), flow, u, when: () => flowsOn && flow.when() });
+  };
+  const gasIn = flows.add([[-2.3, 0.45, 3.0], [-2.45, 0.16, 2.4], [-2.6, 0.16, -1.6], [-5.3, 0.16, -1.6], [-5.5, 1.4, -1.5]], FLOW.gas, () => n < 3);
+  label(gasIn, 'Gas in', 0);
   const heatLoop = (s) => [s, [-5.55, 0.55, -0.6], [-4.0, 0.3, 3.1], [-4.6, 1.6, 3.1], [-4.0, 3.15, 3.1], [-3.6, 3.15, -3.05], s];
-  flows.add(heatLoop([-5.5, 1.5, -1.5]), FLOW.heat, () => n < 3);
-  flows.add(heatLoop([-5.25, 2.9, -2.75]), FLOW.heat, () => n >= 3);
-  flows.add([FUSE, [-0.3, 0.16, 2.6], [-2.6, 0.16, 0.6], [-5.6, 0.16, -1.2], [-6.45, 0.7, -1.2]], FLOW.elec, () => n >= 3);
+  const boilerHeat = flows.add(heatLoop([-5.5, 1.5, -1.5]), FLOW.heat, () => n < 3);
+  label(boilerHeat, 'Heat to the radiators', 0.6);
+  const tankHeat = flows.add(heatLoop([-5.25, 2.9, -2.75]), FLOW.heat, () => n >= 3);
+  label(tankHeat, 'Heat to the radiators', 0.6);
+  const toPump = flows.add([FUSE, [-0.3, 0.16, 2.6], [-2.6, 0.16, 0.6], [-5.6, 0.16, -1.2], [-6.45, 0.7, -1.2]], FLOW.elec, () => n >= 3);
+  label(toPump, 'Electricity to the heat pump', 0.12);
   flows.add([[-6.3, 0.75, -1.4], [-5.85, 1.2, -2.6], [-5.6, 2.5, -2.8], [-5.25, 3.0, -2.75]], FLOW.heat, () => n >= 3);
-  flows.add(() => [[-1.9, 6.9 + lift(), 2.4], [-1.4, 5.6, 2.6], [-0.2, 4.5, 3.0], FUSE], FLOW.elec, () => n >= 4);
-  flows.add([FUSE, [-0.4, 0.2, 3.2], [-5.5, 0.16, 2.9], [-6.05, 1.2, 2.6], [-7.0, 0.4, 2.9], [-7.6, 0.9, 3.4]], FLOW.elec, () => n >= 5);
-  flows.add([[-12, 0.4, 7.6], [-8, 0.12, 7.9], [-1.4, 0.12, 7.9], [-1.3, 0.16, 4.2], [-0.3, 0.3, 3.2], FUSE], FLOW.stored, () => n >= 6);
+  const solar = flows.add(() => [[-1.9, 6.9 + lift(), 2.4], [-1.4, 5.6, 2.6], [-0.2, 4.5, 3.0], FUSE], FLOW.elec, () => n >= 4);
+  label(solar, 'Solar power', 0.15);
+  const toCar = flows.add([FUSE, [-0.4, 0.2, 3.2], [-5.5, 0.16, 2.9], [-6.05, 1.2, 2.6], [-7.0, 0.4, 2.9], [-7.6, 0.9, 3.4]], FLOW.elec, () => n >= 5);
+  label(toCar, 'Charging the car', 0.9);
+  const battery = flows.add([[-12, 0.4, 7.6], [-8, 0.12, 7.9], [-1.4, 0.12, 7.9], [-1.3, 0.16, 4.2], [-0.3, 0.3, 3.2], FUSE], FLOW.stored, () => n >= 6);
+  label(battery, 'From the street battery', 0.3);
   // Heat escaping through the roof, walls and windows. Insulation stops most of it.
-  flows.add(() => [[-3.5, 5.4, -1], [-3.4, 7.5 + lift() * 0.5, -0.6], [-3.2, 11 + lift(), 0]], FLOW.loss, () => n < 2, { speed: 1.2 });
-  flows.add(() => [[-1.8, 5.4, 1], [-1.8, 7.8 + lift() * 0.5, 1.4], [-1.6, 11.5 + lift(), 2]], FLOW.loss, () => n < 2, { speed: 1.2 });
-  flows.add([[-5.2, 1.6, -2.4], [-6.3, 1.7, -2.4], [-8.4, 2.4, -2.4]], FLOW.loss, () => n < 2, { speed: 1.2 });
-  flows.add([[-4, 3.9, 2.6], [-4, 4.0, 5.0], [-4, 4.8, 7.2]], FLOW.loss, () => true, { speed: 1.0, count: 3 });
-  const key = makeKey(box, [[FLOW.gas, 'Gas'], [FLOW.heat, 'Heat'], [FLOW.elec, 'Electricity'], [FLOW.stored, 'Stored energy'], [FLOW.loss, 'Heat escaping']]);
+  const roofLoss = flows.add(() => [[-3.5, 5.4, -1], [-3.4, 7.5 + lift() * 0.5, -0.6], [-3.2, 11 + lift(), 0]], FLOW.loss, () => n < 2, { speed: 0.9 });
+  label(roofLoss, 'Heat lost through the roof', 0.5);
+  flows.add(() => [[-1.8, 5.4, 1], [-1.8, 7.8 + lift() * 0.5, 1.4], [-1.6, 11.5 + lift(), 2]], FLOW.loss, () => n < 2, { speed: 0.9 });
+  flows.add([[-5.2, 1.6, -2.4], [-6.3, 1.7, -2.4], [-8.4, 2.4, -2.4]], FLOW.loss, () => n < 2, { speed: 0.9 });
+  flows.add([[-4.6, 3.7, 2.9], [-5.2, 4.3, 4.6], [-6.2, 5.6, 5.6]], FLOW.loss, () => true, { speed: 0.8, count: 3 });
+
+  // What the arrows show, in words, under the street. Only the flows that are showing are listed.
+  const SAY = [
+    [FLOW.gas, () => n < 3 && 'Gas comes in from the street to the boiler, which burns it to make heat.'],
+    [FLOW.heat, () => (n < 3 ? 'Hot water carries the heat from the boiler to the radiators, then back to be heated again.'
+      : 'The heat pump takes heat from the outside air and puts it into the hot water tank. Hot water carries it to the radiators.')],
+    [FLOW.elec, () => n >= 3 && 'Electricity from the fuse box runs the heat pump outside.'],
+    [FLOW.elec, () => n >= 4 && 'The solar panels make electricity, which goes to the fuse box and is used in the home.'],
+    [FLOW.elec, () => n >= 5 && 'Electricity charges the car on the drive. A two-way charger can also send it back to the home.'],
+    [FLOW.stored, () => n >= 6 && 'The street battery stores spare solar power and sends it back to the homes in the evening.'],
+    [FLOW.loss, () => (n < 2 ? 'Heat escapes through the roof, walls and windows. Insulation, upgrade 2, stops most of it.'
+      : 'Some heat still escapes through the windows, but the roof and walls now keep it in.')]
+  ];
+  const explain = document.createElement('div');
+  explain.className = 'es-flows';
+  explain.innerHTML = '<p class="es-flows-h"><b>What the arrows show</b> <span>They point the way the energy moves.</span></p><ul></ul>';
+  box.after(explain);
+  function sayFlows() {
+    explain.hidden = !flowsOn;
+    explain.querySelector('ul').replaceChildren(...SAY.map(([c, text]) => [c, text()]).filter(([, t]) => t).map(([c, t]) => {
+      const li = document.createElement('li'), mark = document.createElement('i');
+      mark.className = 'es-arrow';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.style.color = c;
+      li.append(mark, t);
+      return li;
+    }));
+  }
 
   // ---------- Opening and closing the house ----------
   function placeOpen() {
     front.position.y = -SINK * open;
     lid.position.y = LIFT * open;
+    flows.rebuild();
     world.anchors[3].at.y = solarY + LIFT * open;
     world.label12At.y = 10 + 3.2 * open;
   }
   function setOpen(on) {
     const to = on ? 1 : 0;
-    if (reduced) { open = to; placeOpen(); flows.rebuild(); flows.wake(); world.draw(); return; }
+    if (reduced) { open = to; placeOpen(); flows.wake(); world.draw(); return; }
     const from = open;
     let k = 0;
     world.animate((dt) => {
@@ -209,7 +262,7 @@ export function makeScene(box, overlay, opts) {
       const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       open = from + (to - from) * e;
       placeOpen();
-      if (k >= 1) { flows.rebuild(); flows.wake(); }
+      if (k >= 1) flows.wake();
       return k < 1;
     });
   }
@@ -221,7 +274,7 @@ export function makeScene(box, overlay, opts) {
     cavity.visible = n >= 2;
     boiler.visible = gasMeter.visible = n < 3;
     tank.visible = n >= 3;
-    key.hidden = !flowsOn;
+    sayFlows();
   }
   paint();
 
@@ -239,10 +292,10 @@ export function makeScene(box, overlay, opts) {
     },
     focus: (i) => world.focus(i),
     label: world.label,
-    hint: 'Drag to turn the street, and pinch or scroll to zoom. The front of Number 12 is open so you can see inside. The dots show where energy flows.',
+    hint: 'Drag to turn the street, and pinch or scroll to zoom. The front of Number 12 is open so you can see inside.',
     toggles: [
       { label: 'Open the house', on: true, set: (on) => setOpen(on), say: (on) => on ? 'Number 12 is open. You can see the rooms, the loft and the pipes.' : 'Number 12 is closed.' },
-      { label: 'Energy flows', on: true, set: (on) => { flowsOn = on; paint(); flows.place(0); flows.wake(); world.draw(); }, say: (on) => on ? 'Energy flows on. Blue dots are gas, orange is heat, yellow is electricity, green is stored energy and red is heat escaping.' : 'Energy flows off.' }
+      { label: 'Energy flows', on: true, set: (on) => { flowsOn = on; paint(); flows.place(0); flows.wake(); world.draw(); }, say: (on) => on ? 'Energy flows on. Coloured arrows show where energy moves, and the list under the street says what each one is.' : 'Energy flows off.' }
     ]
   };
 }
