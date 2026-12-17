@@ -42,10 +42,11 @@
   .es-app{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
   .es-tools,.es-msg,.es-list,.es-end{grid-column:1 / -1}
   .es-left{grid-column:1;grid-row:2 / span 2;position:sticky;top:76px}
+  .es-end{position:relative;z-index:3}   /* the end screen covers the pinned street as the page scrolls down to it */
   .es-dash{grid-column:2;grid-row:2}
   .es-card{grid-column:2;grid-row:3}
   .es-app.is-list .es-dash{grid-column:1 / -1}
-  .street-scene{aspect-ratio:auto;height:min(620px,calc(100vh - 130px));max-height:none}
+  .street-scene{aspect-ratio:auto;height:min(560px,calc(100vh - 330px));min-height:340px;max-height:none}
   .es-dash .es-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .es-app.is-list .es-dash .es-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
@@ -118,6 +119,17 @@
 .es-kind{display:block;width:max-content;margin-top:4px;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line-strong);color:var(--muted)}
 .es-kind-illustrative{border-color:var(--accent);color:var(--accent-text)}
 .es-kind-worked{border-style:dashed}
+
+/* What the arrows show: the energy flows in words, under the street, and the coloured labels inside it */
+.es-flows{padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+.es-flows[hidden]{display:none}
+.es-flows-h{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.es-flows-h span{color:var(--muted);font-size:14px}
+.es-flows ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px;line-height:1.38}
+.es-flows li{display:grid;grid-template-columns:20px 1fr;align-items:start}
+.es-arrow{display:inline-block;margin-top:4px;width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:13px solid currentColor;filter:drop-shadow(0 0 .6px #032A3B) drop-shadow(0 0 .6px #032A3B)}
+.es-overlay > .es-tag.es-ft{border-left:6px solid;padding-left:7px;font-size:12.5px}
+@media print{.es-flows{display:none}}
 
 /* The Open the house and Energy flows buttons, the colour key for the energy flows, and the labels inside Number 12 */
 .es-extras{display:flex;flex-wrap:wrap;gap:8px}

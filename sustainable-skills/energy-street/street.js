@@ -114,7 +114,7 @@ function draw() {
 function streetLabel() {
   const added = UPGRADES.slice(0, done).map((u) => u.title.toLowerCase());
   return 'A 3D street of six semi-detached houses. Number 12, with a red door, is outlined in red, and its front and roof can open to show the rooms, the loft, the pipes and the wiring. ' +
-    'Coloured dots show where gas, heat and electricity flow. Numbered buttons mark its six upgrades. ' +
+    'Coloured arrows show where gas, heat and electricity flow; the list under the street says what each one is. Numbered buttons mark its six upgrades. ' +
     (added.length ? 'Added so far: ' + added.join(', ') + '.' : 'It still has a gas boiler and a petrol car.');
 }
 
