@@ -168,7 +168,7 @@
   // ---------- About this guide, and sources ----------
   // {checked} is replaced by D.checked above.
   D.about = [
-    "Developed by Professor Vahid Vahidinasab, Chair in Sustainability and Academic Research Lead at the Centre for Sustainable Innovation (CSI), University of Salford. Information checked in {checked} against Department for Education subject content, GOV.UK and the official careers website for England (formerly the National Careers Service).",
+    "Developed by Professor Vahid Vahidinasab, Chair in Sustainable Energy Markets and Systems and Academic Research Lead at the Centre for Sustainable Innovation (CSI), University of Salford. Information checked in {checked} against Department for Education subject content, GOV.UK and the official careers website for England (formerly the National Careers Service).",
     "<strong>This guide is advisory only and is not personal careers advice.</strong> Schools offer different subjects and exam boards, so check your choices with your school and a careers adviser. Pay figures are the typical yearly pay on each job's official profile, from starter to experienced."
   ];
   D.sources = [
