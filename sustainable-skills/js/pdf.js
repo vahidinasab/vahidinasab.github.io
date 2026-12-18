@@ -533,7 +533,7 @@
 
           // About and sources
           heading('About this roadmap');
-          para('Developed by Professor Vahid Vahidinasab, Chair in Sustainability and Academic Research Lead at the Centre for Sustainable Innovation (CSI), University of Salford.', { size: 9.5, after: 2 });
+          para('Developed by Professor Vahid Vahidinasab, Chair in Sustainable Energy Markets and Systems and Academic Research Lead at the Centre for Sustainable Innovation (CSI), University of Salford.', { size: 9.5, after: 2 });
           draw(linkRows([['Staff profile', PROFILE_URL]], { size: 9.5, after: 6 }), M);
           para('Information checked in ' + D.checked + ' against Department for Education subject content, GOV.UK and the official careers website for England (formerly the National Careers Service). Pay figures are the typical yearly pay on each job’s official profile, from starter to experienced. This roadmap is advisory only and is not personal careers advice. Schools offer different subjects and exam boards, so check your choices with your school and a careers adviser.', { size: 9.5, after: 4 });
           para('© 2026 Vahid Vahidinasab. All rights reserved. Schools, teachers and families may print, copy and share this roadmap for non-commercial education.', { size: 8.5, color: C.muted, after: 10 });
