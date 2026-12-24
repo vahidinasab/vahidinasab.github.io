@@ -2078,7 +2078,7 @@
   // the job and the area here, then run node _build/build-pages.mjs. For example:
   //
   //   electrician: { gm: { date: '2027-01' } },
-  //   'heat-pump-engineer': { gm: { date: '2027-01', org: 'Example Careers Service' }, eng: { date: '2027-02' } }
+  //   heatpump: { gm: { date: '2027-01', org: 'Example Careers Service' }, eng: { date: '2027-02' } }
   //
   // date  the month of the check, as year and month.
   // by    who checked, if not "a careers adviser": a role, never a person's name.
