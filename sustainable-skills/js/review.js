@@ -10,6 +10,7 @@
   var OVERALL = ['Yes', 'Yes, once the changes above are made', 'No'];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var slug = function (n) { return n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };   // as in js/core.js
   var money = function (n) { return '£' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
   var day = function (iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? +m[3] + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] : ''; };
   var ext = function (url, text) { return '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + text + '<span class="vh"> (opens in a new tab)</span></a>'; };
@@ -42,7 +43,7 @@
     var signed = D.pathwaySignoff && D.pathwaySignoff[j.id] && D.pathwaySignoff[j.id][a];
     var h = '<h2 id="rv-title" tabindex="-1">' + esc(j.name) + ', ' + esc(areaName(a)) + '</h2>' +
       '<p class="small muted">' + list.length + ' parts to check. ' + (signed ? 'This pathway was last checked in ' + esc(MONTHS[+signed.date.slice(5, 7) - 1] + ' ' + signed.date.slice(0, 4)) + '. ' : 'This pathway has not been checked yet. ') +
-      'See it as pupils do: <a href="./#/route/' + esc(j.id) + '">the route</a> and <a href="./#/job/' + esc(j.id) + '">the job screen</a>.</p>' +
+      'See it as pupils do: <a href="./#/route/' + esc(j.id) + '">the route</a> and <a href="jobs/' + esc(slug(j.name)) + '.html">the job page</a>.</p>' +
       (note ? '<p class="small muted">Pupils also see this note: "' + esc(note) + '"</p>' : '');
     h += list.map(function (it, i) {
       return '<fieldset class="rv-item" data-i="' + i + '"><legend>' + (i + 1) + '. ' + esc(it.label) + '</legend><div class="rv-body">' + it.html + '</div>' +

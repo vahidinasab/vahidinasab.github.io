@@ -183,10 +183,10 @@
     });
     return out;
   }
-  function timelineItems() {
+  function timelineItems(when) {
     var y = state.y;
     if (!y) return [];
-    var now = new Date();
+    var now = when || new Date();
     var a = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
     var exam = a + (11 - y) + 1;
     var nowKey = now.getFullYear() + now.getMonth() / 12;
@@ -206,10 +206,10 @@
       var tNote = 'Your two-year GCSE courses begin.';
       if (ty >= 2029) tNote = 'New technical routes from age 14 are planned from September 2028, and vocational GCSEs in some subjects from as early as September 2029. You could be among the first to take one.';
       else if (ty === 2028) tNote = 'New technical routes from age 14 are planned to start in September 2028, with more links to employers and work experience.';
-      items.push({ key: ty + 0.7, date: 'September ' + ty, title: 'Start your GCSE courses', detail: tNote });
+      items.push({ key: ty + 0.7, id: 'courses', date: 'September ' + ty, title: 'Start your GCSE courses', detail: tNote });
     }
     items.push({ key: exam - 1 + 0.8, date: 'Autumn ' + (exam - 1) + ' to spring ' + exam, title: 'Apply for your next step', detail: (y === 11 ? 'This is happening now. ' : '') + 'Apply to colleges, sixth forms and apprenticeships. Most deadlines fall during Year 11.' });
-    items.push({ key: exam + 0.45, date: 'May to June ' + exam, title: 'GCSE exams', detail: 'Results day is in August. Aim for at least a grade 4 in English and maths, because most T Levels and advanced apprenticeships ask for it.' });
+    items.push({ key: exam + 0.45, id: 'exams', date: 'May to June ' + exam, title: 'GCSE exams', detail: 'Results day is in August. Aim for at least a grade 4 in English and maths, because most T Levels and advanced apprenticeships ask for it.' });
     items.push({ key: exam + 0.7, date: 'September ' + exam, title: 'Your next step at 16', detail: post16Detail(exam) });
     items.push({ key: exam + 2.6, date: String(exam + 2), title: 'Your next step at 18', detail: 'A job, a higher or degree apprenticeship, a higher technical qualification or a degree. Many sustainable energy jobs start with an apprenticeship.' });
     if (nowKey < 2031) items.push({ key: 2030.5, cls: 'ctx', date: 'By 2030', title: 'Clean energy jobs expected to double', detail: 'The government expects the sector to employ 860,000 people.' });
@@ -259,11 +259,15 @@
       lines.push('   Ways in: ' + j.routes.map(function (x) { return x.k + ': ' + x.v; }).join('; '));
       lines.push('   More: ' + j.url);
     });
-    var items = timelineItems();
-    if (items.length) {
-      lines.push('', 'Timeline');
-      items.forEach(function (it) { lines.push('- ' + it.date + ': ' + it.title); });
-    }
+    var home = routeHome(routePick());
+    lines.push('', 'My ' + home.name);
+    home.stops.forEach(function (s) {
+      lines.push('- ' + s.when + ': ' + s.what);
+      if (s.more) lines.push('   ' + s.more);
+      s.ways.forEach(function (w) { lines.push('   ' + w.k + ': ' + w.v); });
+      if (s.wage) lines.push('   ' + wageText(s.wage));
+    });
+    lines.push('   The full route, with local courses and who to ask: ' + home.url);
     if (state.y) {
       lines.push('', 'Next steps');
       NEXT[state.y].forEach(function (t) { lines.push('- ' + plain(t)); });
@@ -275,16 +279,20 @@
   }
   function emailBody() {
     var head = ['My clean energy skills roadmap', summaryText()];
-    var jobsLinked = ['Jobs that fit me:'], jobsPlain = ['Jobs that fit me:'];
+    var jobsTop = 'Jobs that fit me (a year, starting pay to experienced):', jobsLinked = [jobsTop], jobsPlain = [jobsTop];
     currentTop.forEach(function (r, i) {
-      jobsPlain.push((i + 1) + '. ' + r.job.name + ', ' + payText(r.job));
-      jobsLinked.push((i + 1) + '. ' + r.job.name + ', ' + payText(r.job), '   ' + r.job.url);
+      var line = (i + 1) + '. ' + r.job.name + ', ' + money(r.job.pay[0]) + ' to ' + money(r.job.pay[1]);
+      jobsPlain.push(line);
+      jobsLinked.push(line, '   ' + r.job.url);
     });
     var next = state.y ? ['Next steps:'].concat(NEXT[state.y].map(function (t) { return '- ' + plain(t); })) : [];
-    var dates = timelineItems().filter(function (it) { return !it.cls; }).map(function (it) { return '- ' + it.date + ': ' + it.title; });
-    if (dates.length) dates.unshift('Key dates:');
+    var home = routeHome(routePick()), route = ['My ' + home.name + ':'].concat(home.stops.slice(state.y ? 1 : 0, -1).map(function (s) { return '- ' + s.when + ': ' + s.what; }));
     var tail = [['Build or update this roadmap online: ' + roadmapLink(state)], [ADVISORY]];
-    var options = [[head, jobsLinked, next, dates], [head, jobsLinked, next], [head, jobsPlain, next, dates], [head, jobsPlain, next], [head, jobsPlain]];
+    // The fullest version that fits: next steps say what to do now, so the route starts at its second stop, and a long
+    // email loses its last next step first.
+    var options = [[head, jobsLinked, route, next]];
+    for (var n = next.length; n > 1; n--) options.push([head, jobsPlain, route, next.slice(0, n)]);
+    options.push([head, jobsPlain, route], [head, jobsPlain]);
     for (var i = 0; i < options.length; i++) {
       var body = options[i].concat(tail).filter(function (b) { return b.length; }).map(function (b) { return b.join('\n'); }).join('\n\n');
       if (longestLink(body) <= EMAIL_MAX || i === options.length - 1) return body;
@@ -378,6 +386,29 @@
     stops.push({ id: 'job', short: j.name, when: 'The job', title: j.name, lead: j.what, pay: j.pay, links: [] });
     return { job: j, year: y, dated: d, own: own, area: area, exam: exam, stops: stops, vacancy: vac, ads: R.ads ? R.ads[area === 'ni' ? 'ni' : 'gb'] : null, hasLocal: local.length > 0, test: !!(pw && D.pathwayTest && !pathwayCheck(id, area)), checked: pathwayCheck(id, area) };
   }
+  // The route to take home (PDF, email and copied text): one job, picked on the roadmap or opened last, else the best fit.
+  // It holds the stops, the dates and the official ways in. Local courses and contacts stay on the route screen, beside
+  // the note that says whether they have been checked.
+  var routeJob = '';
+  function pickRoute(id) { if (JOB[id]) routeJob = id; }
+  function routePick() { return currentTop.some(function (r) { return r.job.id === routeJob; }) ? routeJob : currentTop[0].job.id; }
+  function aAn(name) { return (/^[aeiou]/i.test(name) ? 'an ' : 'a ') + (/^[A-Z][a-z]/.test(name) ? lower(name) : name); }
+  function routeHome(id, when) {
+    var rt = routeFor(id, when);
+    if (!rt) return null;
+    var stops = rt.stops.map(function (s) {
+      if (s.id === 'job') return { id: s.id, when: s.when, what: s.title + ', ' + payText(rt.job), more: '', ways: [] };
+      return { id: s.id, when: s.when, what: s.short, more: s.routes && s.routes.length ? '' : s.lead, ways: (s.routes || []).map(function (r) { return { k: r.k, v: r.v }; }), wage: s.wage || null };
+    });
+    // Two dates that only the timeline has. The route stands in for the timeline on paper, so they go in too.
+    if (rt.dated) timelineItems(when).forEach(function (it) {
+      if (it.id !== 'courses' && it.id !== 'exams') return;
+      var before = it.id === 'courses' ? 'apply' : 'start', at = stops.map(function (s) { return s.id; }).indexOf(before);
+      stops.splice(at, 0, { id: it.id, when: it.date, what: it.title, more: it.id === 'exams' ? it.detail : '', ways: [] });
+    });
+    return { id: id, name: 'route to becoming ' + aAn(rt.job.name), url: CONFIG.toolUrl + '#/route/' + id, stops: stops };
+  }
+  function wageText(w) { return 'Apprentices are paid while they train. At 16 to 18 the legal minimum is £' + w.rate.toFixed(2) + ' an hour (£' + w.next.toFixed(2) + ' from ' + w.nextFrom + ').'; }
   // A careers adviser's check of one job's pathway in one area (D.pathwaySignoff in data/pathways.js), or null.
   // With no area chosen, a pathway counts as checked only when every area it has links for has been checked.
   var PW_AREAS = ['gm', 'eng', 'sco', 'wal', 'ni'], PW_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -440,7 +471,7 @@
     chosenSubjects: chosenSubjects, activeTopics: activeTopics, subjLabel: subjLabel, rankJobs: rankJobs, jobTopics: jobTopics, topicSubject: topicSubject,
     topicGroups: topicGroups, edges: edges, timelineItems: timelineItems, summaryText: summaryText, routeText: routeText, wordsIn: wordsIn,
     roadmapWords: roadmapWords, storyHtml: storyHtml, cleanState: cleanState, roadmapText: roadmapText, emailBody: emailBody, payText: payText, plain: plain, anchorsIn: anchorsIn, qrRows: qrRows,
-    routeAge: routeAge, routeFor: routeFor, pathwayCheck: pathwayCheck, pathwayNote: pathwayNote, planFor: planFor, planDone: planDone, planTick: planTick,
+    routeAge: routeAge, routeFor: routeFor, routeHome: routeHome, routePick: routePick, pickRoute: pickRoute, wageText: wageText, aAn: aAn, pathwayCheck: pathwayCheck, pathwayNote: pathwayNote, planFor: planFor, planDone: planDone, planTick: planTick,
     track: track, visitSource: visitSource, statsOn: function () { return stats.on; }, statsUrl: function () { return statsBase() + '/stats'; },
     // The current roadmap: whose it is ("mine", "example" or "shared"), the answers behind it and its four jobs.
     get: function () { return { mine: mine, state: state, view: view, top: currentTop, area: area, shared: shared }; },

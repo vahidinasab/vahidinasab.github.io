@@ -87,12 +87,15 @@ The answers (`js/ask.js`) also reads only the data files, on the device. It reco
 
 ## Your route
 
-A screen at `#/route/<job>` that sets out the stops from the pupil's year to one job, with their own dates: find out, choose options (Years 7 to 9), get the grades and apply, start at 16, move up at 18, the job and its pay. The roadmap shows a small version for its four jobs, and each job screen links to it.
+A screen at `#/route/<job>` that sets out the stops from the pupil's year to one job, with their own dates: find out, choose options (Years 7 to 9), get the grades and apply, start at 16, move up at 18, the job and its pay. The roadmap shows a small version for its four jobs, and each job screen shows one for its job. The full route is the only screen with the local courses and contacts, each with its source.
+
+**To take home.** The two-page PDF, the email and the copied text carry the route to one job: the one picked on the roadmap or opened last, else the best fit. It stands in for the timeline there. It holds the stops, the dates and the official ways in, and links to the full route for local courses, so nothing that is still a test version is printed. The large, plain version (`#/print`) shows the whole route for all four jobs, with the test note. The full teacher PDF has the route and the timeline.
 
 | What | Where |
 | --- | --- |
 | The stops, the dates and the short plan (no page code, so the tests run in Node) | `routeFor`, `routeAge` and `planFor` in `js/core.js` |
-| The screen, the small route on the roadmap and the plan ticks | `V.route`, `routeStrip` and `planHtml` in `js/app.js` |
+| The route to take home, and which job it is for | `routeHome` and `routePick` in `js/core.js`; `routeSection` in `js/pdf.js` |
+| The screen, the small routes, the plain version and the plan ticks | `V.route`, `routeStrip`, `jobRoute`, `routePrint` and `planHtml` in `js/app.js` |
 | The apprentice pay rate and the job advert services | `D.route` in `data/guide.js` |
 | Tests | `_build/route.test.mjs` |
 

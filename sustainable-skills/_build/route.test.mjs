@@ -103,6 +103,40 @@ test('Scotland and Northern Ireland get no dates and no English year names', () 
   }
 });
 
+test('the route to take home has every way in, the exam dates, and nothing that is still a test version', () => {
+  const { C, D } = load({ [KEY]: answers(9), [AREA]: 'gm' });
+  for (const j of D.jobs) {
+    const h = C.routeHome(j.id, DEC_2026), text = JSON.stringify(h);
+    for (const r of j.routes) assert.ok(h.stops.some(s => s.ways.some(w => w.k === r.k && w.v === r.v)), `${j.id}: ${r.k}, ${r.v} is missing`);
+    for (const e of D.pathways[j.id].entries) assert.ok(!text.includes(e.url), `${j.id}: ${e.url} is a local link`);
+    assert.deepEqual(Array.from(h.stops, s => s.id), ['now', 'options', 'courses', 'apply', 'exams', 'start', 'up', 'job']);
+    assert.equal(h.stops[4].when, 'May to June 2029');
+  }
+});
+
+test('the route to take home is for the job picked, else the best fit, and is in the email and the copied text', () => {
+  const { C } = load({ [KEY]: answers(10), [AREA]: 'gm' });
+  const top = Array.from(C.get().top, r => r.job);
+  assert.equal(C.routePick(), top[0].id);
+  C.pickRoute(top[2].id); assert.equal(C.routePick(), top[2].id);
+  C.pickRoute('no-such-job'); assert.equal(C.routePick(), top[2].id);
+  const name = C.routeHome(top[2].id).name;
+  for (const t of [C.emailBody(), C.roadmapText()]) { assert.ok(t.includes('My ' + name)); assert.ok(t.includes('Next steps')); assert.ok(/GCSE exams/.test(t)); }
+});
+
+test('nothing taken home shows dates for Scotland and Northern Ireland', () => {
+  for (const a of ['sco', 'ni']) for (const y of [8, 11]) {
+    const { C, D } = load({ [KEY]: answers(y), [AREA]: a });
+    for (const s of C.routeHome('electrician', DEC_2026).stops) assert.ok(!/20\d\d/.test(s.when + s.what), `${a} Year ${y}: ${s.when}`);
+    for (const t of [C.emailBody(), C.roadmapText()]) assert.ok(!/(Spring|Autumn|September|June|From) 20\d\d: /.test(t), `${a} Year ${y}`);
+  }
+});
+
+test('every job has a pathway, so every route has local links', () => {
+  const { D } = load();
+  for (const j of D.jobs) assert.ok(D.pathways[j.id], j.id);
+});
+
 test('with no year chosen the stops have no dates', () => {
   const { C } = load({ [KEY]: JSON.stringify({ interests: ['make'] }) });   // some answers, but no year yet
   const rt = C.routeFor('plumber');

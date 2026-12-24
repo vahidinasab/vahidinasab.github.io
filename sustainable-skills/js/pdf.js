@@ -7,7 +7,8 @@
   var CONFIG = D.config, TOPICS = D.topics, NEXT = D.next, ADVICE = D.advice, NEAR = D.near, NEAR_NAMES = D.nearNames, SOURCES = D.sources, SEPARATE_SRC = D.separateSrc,
     SUBJ = C.SUBJ, JOB = C.JOB, INT = C.INT, ROLES = D.roles, PROFILE_URL = C.PROFILE_URL;
   var anchorsIn = C.anchorsIn, chosenSubjects = C.chosenSubjects, money = C.money, paperUrl = C.paperUrl, plain = C.plain, roadmapWords = C.roadmapWords,
-    shortUrl = C.shortUrl, subjLabel = C.subjLabel, summaryText = C.summaryText, timelineItems = C.timelineItems, topicGroups = C.topicGroups, qrRows = C.qrRows;
+    shortUrl = C.shortUrl, subjLabel = C.subjLabel, summaryText = C.summaryText, timelineItems = C.timelineItems, topicGroups = C.topicGroups, qrRows = C.qrRows,
+    routeHome = C.routeHome, routePick = C.routePick, wageText = C.wageText;
   // A list written as HTML in guide.js, as list items the PDF can read (its text and its links).
   function listItems(list) { return list.map(function (h) { var li = document.createElement('li'); li.innerHTML = h; Array.prototype.forEach.call(li.querySelectorAll('a'), function (a) { a.href = a.getAttribute('href'); }); return li; }); }
   var logoBytes = null;
@@ -218,7 +219,8 @@
           y += 8;
           tagBegin('H2');
           slash(M, y + 2, 5, 15, C.amber);
-          page.drawText(safe(text), { x: M + 16, y: H - (y + 15), size: 15, font: F.bold, color: C.ink });
+          var fit = Math.min(15, 15 * (CW - 16) / textW(F.bold, safe(text), 15));   // a long job name shrinks to stay on one line
+          page.drawText(safe(text), { x: M + 16, y: H - (y + 15), size: fit, font: F.bold, color: C.ink });
           tagEnd();
           y += 27;
         }
@@ -277,6 +279,30 @@
 
           // The two-page summary: the four jobs first, then the timeline, next steps, words, advice and the QR code.
           // "level" tightens the layout (1: timeline without details, 2: no lines for parents, 3: no word list) if a roadmap would run to a third page.
+          // One job's route: a line per stop, then the ways in that start there. The tighter layouts drop the extra sentences.
+          function routeRows(id, size, tight) {
+            var home = routeHome(id), rows = [];
+            home.stops.forEach(function (s) {
+              var runs = [{ t: s.when + ':', f: F.bold, c: C.muted }, { t: s.what, f: F.bold, c: C.ink }];
+              if (tight) s.ways.forEach(function (w, i) { runs.push({ t: (i ? '' : '· ') + w.k + ': ' + w.v + (i < s.ways.length - 1 ? ';' : '') }); });
+              var set = [row(runs, { size: size, indent: 12, bullet: true, after: tight ? 2 : 1 })];
+              if (!tight) {
+                if (s.more) set.push(row(s.more, { size: size - 1, indent: 12, after: 1 }));
+                s.ways.forEach(function (w) { set.push(row([{ t: w.k + ':', f: F.bold }, { t: w.v }], { size: size - 1, indent: 12, after: 1 })); });
+                if (s.wage) set.push(row(wageText(s.wage), { size: size - 1, indent: 12, after: 1 }));
+                set[set.length - 1].after = 4;
+              }
+              rows.push(set);
+            });
+            rows.push([row([{ t: 'Local courses and who to ask:', f: F.bold }, { t: 'see the full route online', u: home.url }], { size: size - 1, indent: 12, after: 3 })]);
+            return rows;
+          }
+          function routeSection(id, size, tight) {
+            var sets = routeRows(id, size, tight);
+            heading('Your ' + routeHome(id).name, height(sets[0]));
+            sets.forEach(keep);
+          }
+
           function summaryPages(logoImg) {
             newPage();
             drawLogo(W - M - 40, y - 4, 40);   // the roadmap's own logo, top right
@@ -317,15 +343,8 @@
               y += ch + GAP;
             }
 
-            var items = timelineItems();
-            if (items.length) {
-              heading('Your timeline');
-              items.forEach(function (it) {
-                var rs = [row([{ t: it.date + ':', f: F.bold, c: C.muted }, { t: it.title, f: F.bold, c: C.ink }], { size: 9.5, indent: 12, bullet: true, after: level >= 1 ? 3 : 1 })];
-                if (level < 1) rs.push(row(it.detail, { size: 8.5, indent: 12, after: 4 }));
-                keep(rs);
-              });
-            }
+            // The route has the pupil's own dates, so it stands in for the timeline here. The full version has both.
+            routeSection(routePick(), 9.5, level >= 1);
             if (state.y) {
               heading('What to do next');
               NEXT[state.y].forEach(function (t) { para(plain(t), { size: 9.5, indent: 12, bullet: true, after: 3 }); });
@@ -340,8 +359,10 @@
               domList(D.parents).forEach(function (it) { pr.push(row(it.text, { size: 8.5, width: CW - 24, indent: 12, bullet: true, after: 2 })); });
               y += 4; card(pr, C.card, C.cardLine, 4);
             }
+            // As many words as fit: all of them, then two thirds, then a third, then none.
             var used = roadmapWords();
-            if (used.length && level < 3) {
+            if (level > 2) used = used.slice(0, Math.round(used.length * (5 - level) / 3));
+            if (used.length) {
               heading('Words explained');
               used.forEach(function (wd) { keep([row([{ t: wd.t + ':', f: F.bold }, { t: wd.d }], { size: 8.5, indent: 12, bullet: true, after: 2.5 })]); });
             }
@@ -430,6 +451,9 @@
             if (right) cardAt(right, M + colW + GAP, colW, ch, C.card, C.cardLine);
             y += ch + GAP;
           }
+
+          // The route to the job picked on the roadmap
+          routeSection(routePick(), 10.5, false);
 
           // Timeline
           var items = timelineItems();
@@ -543,7 +567,7 @@
           }
 
           // A summary that would run to a third page is rebuilt more tightly.
-          if (mode === 'summary' && pages.length > 2 && level < 3) return buildPdf(L, mode, level + 1);
+          if (mode === 'summary' && pages.length > 2 && level < 5) return buildPdf(L, mode, level + 1);
 
           // Footer on every page
           T.art = true;
