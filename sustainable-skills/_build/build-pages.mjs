@@ -222,7 +222,7 @@ ${map}
     <h3 class="pw-local-h">Courses and who to ask where you live</h3>
     <p class="small muted">Open the place where you live. Local links checked ${esc(monthYear(newest))}. Each link goes to the organisation’s own page.</p>
 ${areas.join('\n')}
-    <p class="small muted">In the <a href="../#/job/${esc(j.id)}">roadmap tool</a> you can choose your area once, and it shows only the courses for that area. For help choosing, talk to your school careers leader.</p>
+    <p class="small muted">In the <a href="../#/job/${esc(j.id)}">roadmap tool</a> you can choose your area once, and it shows only the courses for that area. It also shows <a href="../#/route/${esc(j.id)}">your route to this job</a>, with your own dates. For help choosing, talk to your school careers leader.</p>
   </section>
 `;
 }

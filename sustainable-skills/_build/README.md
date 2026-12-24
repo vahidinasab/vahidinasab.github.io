@@ -85,6 +85,29 @@ Search reads the data files, so new jobs, topics and words are found without any
 
 The answers (`js/ask.js`) also reads only the data files, on the device. It recognises the common kinds of question (pay, ways in, GCSE topics, words, parts of the home, next steps, dates, local help, "jobs that fit me") and copies its facts from the data, so a change to the data changes its answers too. Nothing typed is saved or sent. When it does not understand, it says so and points to the closest pages and to a careers adviser. A question that suggests a pupil is upset or unsafe gets a short, kind reply pointing to a trusted adult and Childline.
 
+## Your route
+
+A screen at `#/route/<job>` that sets out the stops from the pupil's year to one job, with their own dates: find out, choose options (Years 7 to 9), get the grades and apply, start at 16, move up at 18, the job and its pay. The roadmap shows a small version for its four jobs, and each job screen links to it.
+
+| What | Where |
+| --- | --- |
+| The stops, the dates and the short plan (no page code, so the tests run in Node) | `routeFor`, `routeAge` and `planFor` in `js/core.js` |
+| The screen, the small route on the roadmap and the plan ticks | `V.route`, `routeStrip` and `planHtml` in `js/app.js` |
+| The apprentice pay rate and the job advert services | `D.route` in `data/guide.js` |
+| Tests | `_build/route.test.mjs` |
+
+It adds no new facts about the jobs. The ways in come from `data/jobs.js`, the entry requirements from `data/entry.js`, and the local links and the apprenticeship search from `data/pathways.js`, so it carries the same test-version note as the pathways. The dates use the same sums as the timeline.
+
+**When a way in starts.** Level 2 and 3 apprenticeships, T Levels, college courses and A levels are shown at 16. Level 4 and above, degrees, degree apprenticeships and routes that need a qualification or experience first are shown at 18. The rule is `routeAge` in `js/core.js`; a test checks every way in of every job falls on one side.
+
+**Every April.** The apprentice minimum wage changes. Check <https://www.gov.uk/national-minimum-wage-rates> and change `rate`, `next` and `nextFrom` in `D.route.wage`.
+
+**The plan ticks** are saved on the device only (key `gcse-clean-energy-roadmap-plan`), are never sent anywhere, and are cleared by Start again. `privacy.html` says so.
+
+```bash
+node --test _build/route.test.mjs
+```
+
 ## Energy Street
 
 A 3D street at `energy-street/` where pupils take one house, Number 12, from gas heating to near net zero in six upgrades, and meet the jobs and GCSE subjects behind each one. It reuses `data/jobs.js` and `data/subjects.js`, so job and subject names and links always match the rest of the tool.

@@ -23,6 +23,17 @@
                     // the location is then used on the device only to suggest an area (data/places.js). Update privacy.html first.
   };
 
+  // Your route: what an apprentice is paid at least, and where real job adverts are. Checked December 2026.
+  // The rate changes every April: check https://www.gov.uk/national-minimum-wage-rates and change both rates here.
+  D.route = {
+    checked: 'December 2026',
+    wage: { rate: 8, next: 8.31, nextFrom: 'April 2027', label: 'GOV.UK: National Minimum Wage rates', url: 'https://www.gov.uk/national-minimum-wage-rates' },
+    ads: {
+      gb: { name: 'Find a job', what: 'The government\u2019s job search for England, Scotland and Wales.', url: 'https://www.gov.uk/find-a-job' },
+      ni: { name: 'JobApplyNI', what: 'The official job search for Northern Ireland.', url: 'https://www.jobapplyni.com/' }
+    }
+  };
+
   // The month the facts were last checked. It is shown on the page, in the PDFs and on the job and subject pages.
   D.checked = "October 2026";
 
