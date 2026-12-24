@@ -85,6 +85,88 @@ Search reads the data files, so new jobs, topics and words are found without any
 
 The answers (`js/ask.js`) also reads only the data files, on the device. It recognises the common kinds of question (pay, ways in, GCSE topics, words, parts of the home, next steps, dates, local help, "jobs that fit me") and copies its facts from the data, so a change to the data changes its answers too. Nothing typed is saved or sent. When it does not understand, it says so and points to the closest pages and to a careers adviser. A question that suggests a pupil is upset or unsafe gets a short, kind reply pointing to a trusted adult and Childline.
 
+## Your route
+
+A screen at `#/route/<job>` that sets out the stops from the pupil's year to one job, with their own dates: find out, choose options (Years 7 to 9), get the grades and apply, start at 16, move up at 18, the job and its pay. The roadmap shows a small version for its four jobs, and each job screen links to it.
+
+| What | Where |
+| --- | --- |
+| The stops, the dates and the short plan (no page code, so the tests run in Node) | `routeFor`, `routeAge` and `planFor` in `js/core.js` |
+| The screen, the small route on the roadmap and the plan ticks | `V.route`, `routeStrip` and `planHtml` in `js/app.js` |
+| The apprentice pay rate and the job advert services | `D.route` in `data/guide.js` |
+| Tests | `_build/route.test.mjs` |
+
+It adds no new facts about the jobs. The ways in come from `data/jobs.js`, the entry requirements from `data/entry.js`, and the local links and the apprenticeship search from `data/pathways.js`, so it carries the same test-version note as the pathways. The dates use the same sums as the timeline.
+
+**When a way in starts.** Level 2 and 3 apprenticeships, T Levels, college courses and A levels are shown at 16. Level 4 and above, degrees, degree apprenticeships and routes that need a qualification or experience first are shown at 18. The rule is `routeAge` in `js/core.js`; a test checks every way in of every job falls on one side.
+
+**Every April.** The apprentice minimum wage changes. Check <https://www.gov.uk/national-minimum-wage-rates> and change `rate`, `next` and `nextFrom` in `D.route.wage`.
+
+**The plan ticks** are saved on the device only (key `gcse-clean-energy-roadmap-plan`), are never sent anywhere, and are cleared by Start again. `privacy.html` says so.
+
+```bash
+node --test _build/route.test.mjs
+```
+
+## Options evening kit
+
+Three pages for GCSE options evening, all written by one script from the data files, so their figures match the tool.
+
+| What | Where |
+|---|---|
+| The kit page for careers leaders | `options-evening.html` |
+| One A4 handout for families | `options-handout.html` |
+| One slide for assembly or the hall screen | `options-slide.html` |
+| The script that writes all three | `_build/build-options.mjs` |
+| Tests | `_build/options.test.mjs` |
+
+- **Do not edit the three pages by hand.** Change the script or the data, then run it.
+- **Once a year**, before options season, change `OPTIONS_YEAR` at the top of the script to the new spring.
+- **After changing jobs, subjects, topics or apprentice pay**, run the script again. The tests fail if the pages are out of date.
+- The table "Where each optional subject is used" counts the jobs with a GCSE topic from each subject in `data/subjects.js`.
+- The handout takes its look from `poster.html` and the slide from `slides.html`, so a change to either style carries over.
+- The kit pages store nothing and load nothing from other sites.
+
+```bash
+node _build/build-options.mjs
+node --test _build/options.test.mjs
+```
+
+## Pathway sign-off
+
+Every pathway shows "Test version: please use with caution" until a careers adviser has checked it. The note comes off one job and one area at a time.
+
+| What | Where |
+|---|---|
+| The record of checks, by job and area | `D.pathwaySignoff` in `data/pathways.js` |
+| The test note's words | `D.pathwayTest` in `data/pathways.js` |
+| Which note a pathway shows | `pathwayCheck` and `pathwayNote` in `js/core.js` |
+| The note on the job screen, the route and Near you | `pathwayNote` and `nearPaths` in `js/app.js` |
+| The note on the static job pages | `_build/build-pages.mjs` |
+| The review sheet for careers advisers | `pathway-review.html` and `js/review.js` |
+| Tests | `_build/signoff.test.mjs` |
+
+**Asking for a check.** Send a careers adviser the link to the review sheet with the job and area on the end, for example `pathway-review.html#/electrician/gm`. They check each part, press "Copy my review" and send you the words. The sheet saves and sends nothing, asks for no names, and counts no visit. It is not in the sitemap and asks search engines not to list it.
+
+**Recording a check.** When a review says every part is right, its last line is the record to add. Put it in `D.pathwaySignoff`, then run the page build:
+
+```js
+D.pathwaySignoff = {
+  electrician: { gm: { date: '2027-01' } }
+};
+```
+
+```bash
+node _build/build-pages.mjs
+node --test _build/signoff.test.mjs
+```
+
+- `date` is the month of the check. `by` is a role if it is not "a careers adviser". `org` is the organisation, only if it agreed to be named.
+- **Never put a person's name in the record.** The site shows the role and the month only.
+- With no area chosen, a pathway counts as checked only when every area has been checked.
+- **If you change a pathway's steps, courses or contacts after a check, remove its record** and ask for a new check.
+- Keep the review you were sent, outside this repository, as the evidence for the check.
+
 ## Energy Street
 
 A 3D street at `energy-street/` where pupils take one house, Number 12, from gas heating to near net zero in six upgrades, and meet the jobs and GCSE subjects behind each one. It reuses `data/jobs.js` and `data/subjects.js`, so job and subject names and links always match the rest of the tool.

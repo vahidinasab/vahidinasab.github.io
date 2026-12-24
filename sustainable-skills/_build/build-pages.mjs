@@ -203,14 +203,22 @@ ${inner}
   const has = (a) => pw.entries.some((e) => e.areas.includes(a));
   const note = (a) => (pw.notes && pw.notes[a] ? `        <p class="small muted">${esc(pw.notes[a]).replace('Near you', '<a href="../#/near">Near you</a> in the roadmap tool')}</p>\n` : '');
   const AREAS = [['gm', 'Greater Manchester'], ['eng', 'Somewhere else in England'], ['sco', 'Scotland'], ['wal', 'Wales'], ['ni', 'Northern Ireland']];
-  const areas = AREAS.filter(([a]) => has(a)).map(([a, name]) => area(name, `${note(a)}        <ol class="pw-steps">
+  // A careers adviser's check of this pathway in one area (D.pathwaySignoff in data/pathways.js). The words match
+  // checkedWords in js/core.js; a test compares the two.
+  const SIGN = (DATA.pathwaySignoff && DATA.pathwaySignoff[j.id]) || {};
+  const t = DATA.pathwayTest;
+  const info = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v5.5M12 7.6v.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const testNote = (pad) => (t ? `${pad}<div class="pw-test" role="note">${info}<p><strong>${esc(t.lead)}</strong> ${esc(t.text)}</p></div>\n` : '');
+  const shown = AREAS.filter(([a]) => has(a));
+  const anyChecked = shown.some(([a]) => SIGN[a]);
+  const checked = (c) => `Checked by ${c.by || 'a careers adviser'}${c.org ? ' at ' + c.org : ''}${monthYear(c.date) ? ' in ' + monthYear(c.date) : ''}.`;
+  // With no checks yet, one test note sits at the top. Once some areas are checked, each area says which it is.
+  const areaNote = (a) => (SIGN[a] ? `        <p class="pw-ok">${tick}<span>${esc(checked(SIGN[a]))}</span></p>\n` : anyChecked ? testNote('        ') : '');
+  const areas = shown.map(([a, name]) => area(name, `${areaNote(a)}${note(a)}        <ol class="pw-steps">
 ${steps(a)}
         </ol>`));
   const missing = AREAS.filter(([a]) => !has(a)).map(([, name]) => name);
-  // While the pathways are being tested: a note at the top (the words are in data/pathways.js)
-  const t = DATA.pathwayTest;
-  const info = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v5.5M12 7.6v.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  const test = t ? `    <div class="pw-test" role="note">${info}<p><strong>${esc(t.lead)}</strong> ${esc(t.text)}</p></div>\n` : '';
+  const test = anyChecked ? '' : testNote('    ');
   if (missing.length) areas.push(area(missing.join(', ').replace(/, ([^,]*)$/, ' or $1'), `        <p>This guide does not have courses there yet. Your school careers adviser can help with each step, and <a href="../#/near">Near you</a> in the roadmap tool lists careers services in each nation.</p>`));
   return `
   <section class="card pathway" aria-labelledby="pw-h">
@@ -222,7 +230,7 @@ ${map}
     <h3 class="pw-local-h">Courses and who to ask where you live</h3>
     <p class="small muted">Open the place where you live. Local links checked ${esc(monthYear(newest))}. Each link goes to the organisation’s own page.</p>
 ${areas.join('\n')}
-    <p class="small muted">In the <a href="../#/job/${esc(j.id)}">roadmap tool</a> you can choose your area once, and it shows only the courses for that area. For help choosing, talk to your school careers leader.</p>
+    <p class="small muted">In the <a href="../#/job/${esc(j.id)}">roadmap tool</a> you can choose your area once, and it shows only the courses for that area. It also shows <a href="../#/route/${esc(j.id)}">your route to this job</a>, with your own dates. For help choosing, talk to your school careers leader.</p>
   </section>
 `;
 }
@@ -450,6 +458,7 @@ function familiesPage() {
   <p class="lead">The pay and ways in for every job in this guide, what to ask the school, and what to know about the years after GCSEs.</p>
   <div class="note"><p><strong>In short.</strong> This is a free guide from the University of Salford. It links GCSE subjects to 19 clean energy jobs, with the pay and the ways in for each. There is no sign-up, and your child's answers stay on their device.</p><p><strong>What to do.</strong> Read "What to ask the school" below, then build a roadmap together. Most pupils choose their GCSE options in Year 9. The dates and courses here are for schools in England.</p></div>
   <p>For a short overview of the tool to read together, <a href="../guide.html">read the user guide</a>.</p>
+  <p>Going to options evening? <a href="../options-handout.html">Print the one-page handout</a>, with five questions to ask the school.</p>
 
   <h2>What to ask the school</h2>
   <ul class="kv">
@@ -510,7 +519,7 @@ for (const p of pages) {
 }
 
 // The sitemap keeps each page's date unless the page changed.
-const STATIC = ['', 'teachers.html', 'slides.html', 'worksheet.html', 'poster.html', 'privacy.html', 'accessibility.html', 'guide.html', 'assets/guide/clean-energy-skills-user-guide.pdf', 'energy-street/', 'energy-street/sources.html', 'energy-street/training/', 'energy-street/training/slides.html'];
+const STATIC = ['', 'teachers.html', 'slides.html', 'worksheet.html', 'poster.html', 'options-evening.html', 'options-handout.html', 'options-slide.html', 'privacy.html', 'accessibility.html', 'guide.html', 'assets/guide/clean-energy-skills-user-guide.pdf', 'energy-street/', 'energy-street/sources.html', 'energy-street/training/', 'energy-street/training/slides.html'];
 const sitemapPath = path.join(ROOT, 'sitemap.xml');
 const oldMap = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf8') : '';
 const oldDates = Object.fromEntries([...oldMap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));

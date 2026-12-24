@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- Clean Energy Skills. © 2026 Vahid Vahidinasab. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Check a job pathway | Clean Energy Skills</title>
+<meta name="description" content="A review sheet for careers advisers: check one job pathway for your area, then copy or print your review.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#032A3B" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem('gcse-clean-energy-roadmap-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%23032A3B%22/%3E%3Cpath%20d=%22M12%2047%2024%2036%2034%2043%2046%2022%22%20fill=%22none%22%20stroke=%22%23FFFFFF%22%20stroke-width=%224.5%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2212%22%20cy=%2247%22%20r=%225%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2224%22%20cy=%2236%22%20r=%225%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2234%22%20cy=%2243%22%20r=%225%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2246%22%20cy=%2221%22%20r=%2211.5%22%20fill=%22%23D71A20%22%20stroke=%22%23FFFFFF%22%20stroke-width=%223%22/%3E%3Cpath%20d=%22M48.2%2012.5%2040.6%2022.6h4.6l-1.6%207%207.8-10.4h-4.7z%22%20fill=%22%23FFFFFF%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+.rv-pick{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));align-items:end}
+.rv-pick label,.rv-lab{display:block;font-weight:700;color:var(--ink);margin-bottom:6px}
+.rv-pick select,.rv-who input[type=text],textarea{width:100%;min-height:44px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--muted);background:var(--surface);color:var(--text);font:inherit}
+textarea{min-height:0;resize:vertical;line-height:1.45}
+.rv-item{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:14px 18px 16px;margin:18px 0 0;min-width:0}
+.rv-item legend{font-family:"Archivo","Arial Narrow",Arial,sans-serif;font-weight:800;color:var(--ink);font-size:1.08rem;padding:0 6px;max-width:100%}
+.rv-body > * + *{margin-top:8px} .rv-body ul,.rv-body ol{padding-left:1.2em} .rv-body p,.rv-body li{max-width:none}
+.rv-body a{overflow-wrap:anywhere}
+.rv-ans{display:flex;flex-wrap:wrap;gap:8px 10px;margin:12px 0}
+.rv-ans label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1.5px solid var(--muted);border-radius:999px;font-weight:600;color:var(--ink);cursor:pointer}
+.rv-ans input{width:18px;height:18px;accent-color:var(--accent)}
+.rv-ans label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.rv-who{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}
+.rv-tick{display:flex;align-items:flex-start;gap:10px;font-weight:600;color:var(--ink)} .rv-tick input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.rv-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rv-act .btn{cursor:pointer;font:inherit;font-weight:700}
+#rv-out{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+#rv-title:focus{outline:none}
+@media print{.rv-pick,.rv-act,.rv-tools{display:none}.rv-item{break-inside:avoid;box-shadow:none}textarea{border:1px solid #999}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="./"><img src="assets/logo.svg" width="28" height="28" alt="">Clean Energy Skills</a>
+    <a class="btn" href="./">Open the roadmap</a>
+  </div>
+</header>
+
+<main id="main" class="wrap page">
+  <p class="eyebrow">For careers advisers and careers leaders</p>
+  <h1>Check a job pathway</h1>
+  <p class="lead">Thank you for helping. Each job in Clean Energy Skills has a pathway: four steps from school into the job, with courses and who to ask where a pupil lives. Until a careers adviser has checked a pathway, pupils see a note that it is a test version.</p>
+  <div class="note"><p><strong>What to do.</strong> Choose a job and your area. Check each part, then copy your review and send it to the person who asked you for it. One job takes about ten minutes.</p><p><strong>Your words stay with you.</strong> Nothing you type here is saved or sent by this page, and it asks for no names. It stays in this tab until you copy or print it, so do that before you close the page.</p></div>
+
+  <section class="card rv-pick" aria-label="Choose a pathway">
+    <div><label for="job">Job</label><select id="job"></select></div>
+    <div><label for="area">Area</label><select id="area"></select></div>
+  </section>
+
+  <form id="rv-form" novalidate></form>
+
+  <h2>About you</h2>
+  <p class="small muted">The site shows the role of the person who checked a pathway and the month, for example "Checked by a careers adviser in January 2027". It never shows a person's name.</p>
+  <div class="rv-who">
+    <div><label class="rv-lab" for="role">Your role</label><input type="text" id="role" value="Careers adviser" autocomplete="organization-title"></div>
+    <div><label class="rv-lab" for="org">Your school or organisation <span class="muted">(if you wish)</span></label><input type="text" id="org" autocomplete="organization"></div>
+  </div>
+  <p><label class="rv-tick"><input type="checkbox" id="org-ok"><span>The site may name my organisation next to this pathway.</span></label></p>
+
+  <h2>Send your review</h2>
+  <p class="small muted" id="rv-count" role="status"></p>
+  <p class="rv-act"><button type="button" class="btn" id="make">Copy my review</button><button type="button" class="btn btn-ghost" id="print">Print it</button></p>
+  <p class="small" id="rv-status" role="status"></p>
+  <label class="rv-lab" for="rv-out" id="rv-out-lab" hidden>Your review, as plain words</label>
+  <textarea id="rv-out" rows="14" readonly hidden></textarea>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <nav aria-label="About this tool"><a href="./">The roadmap</a><a href="teachers.html">For teachers</a><a href="privacy.html">Privacy</a><a href="accessibility.html">Accessibility</a></nav>
+    <p>© 2026 <a href="https://www.salford.ac.uk/our-staff/vahid-vahidinasab" target="_blank" rel="noopener">Professor Vahid Vahidinasab</a>. All rights reserved. Free for pupils, families and teachers to use, print and share for education, but not for any commercial use.</p>
+  </div>
+</footer>
+<script src="data/guide.js"></script>
+<script src="data/subjects.js"></script>
+<script src="data/jobs.js"></script>
+<script src="data/entry.js"></script>
+<script src="data/pathways.js"></script>
+<script src="js/review.js"></script>
+</body>
+</html>

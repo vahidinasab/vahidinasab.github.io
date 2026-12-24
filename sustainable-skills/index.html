@@ -10,7 +10,7 @@
 <script>try{var t=localStorage.getItem('gcse-clean-energy-roadmap-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>GCSEs to clean energy jobs: free roadmap for Years 7 to 11</title>
 <meta name="description" content="Free for pupils in Years 7 to 11, parents and teachers. Answer four questions to see clean energy jobs that fit you, their pay and the GCSE topics they use.">
-<meta name="sles-build" content="2026-12-07.6">
+<meta name="sles-build" content="2026-12-24">
 <link rel="canonical" href="https://vahidinasab.github.io/sustainable-skills/">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#032A3B" media="(prefers-color-scheme: dark)">
@@ -469,6 +469,10 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 .pw-test{display:flex;align-items:flex-start;gap:.65rem;padding:.8rem 1rem;border-radius:var(--r-s);border-left:5px solid var(--accent);background:var(--tint);color:var(--ink);font-size:.9375rem;line-height:1.45}
 .pw-test .ic{flex:none;width:1.35rem;height:1.35rem;margin-top:.05rem;color:var(--accent-d)}
 .pw-test p{margin:0} .pw-test strong{font-weight:700}
+.pw-ok{display:flex;align-items:flex-start;gap:.5rem;margin:0;padding:.6rem .9rem;border-radius:var(--r-s);border-left:5px solid var(--ink);background:var(--tint);color:var(--ink);font-size:.9375rem;font-weight:600;line-height:1.45}
+.pw-ok .ic{flex:none;width:1.2rem;height:1.2rem;margin-top:.1rem}
+.pw-note:empty{display:none}
+.near-ok{display:inline-flex;vertical-align:-.15em;margin-left:.4rem} .near-ok .ic{width:1.05rem;height:1.05rem;color:var(--ink)}
 .pw-map{list-style:none;margin:1rem 0 0;padding:0;display:grid}
 .pw-stop{position:relative;display:grid;grid-template-columns:2.75rem minmax(0,1fr);align-content:start;gap:.85rem;padding-bottom:1.1rem}
 .pw-stop::before{content:"";position:absolute;left:calc(1.375rem - 2px);top:2.75rem;bottom:0;width:4px;border-radius:2px;background:var(--accent)}
@@ -497,6 +501,60 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 .pw-item p{margin-bottom:0}
 .pw-meta{display:flex;flex-wrap:wrap;gap:.35rem}
 .tag-type{background:transparent;border:1px solid var(--line-2);color:var(--muted)}
+/* Your route: dated stops from the pupil's year to one job */
+.rt{list-style:none;margin:1.25rem 0 0;padding:0;display:grid}
+.rt-stop{position:relative;display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.85rem;padding-bottom:1.6rem}
+.rt-stop::before{content:"";position:absolute;left:calc(1rem - 2px);top:1.9rem;bottom:-.1rem;width:4px;border-radius:2px;background:var(--line)}
+.rt-stop:last-child{padding-bottom:0} .rt-stop:last-child::before{display:none}
+.rt-dot{position:relative;z-index:1;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--surface);border:4px solid var(--line-2)}
+.rt-stop.is-now .rt-dot{background:var(--accent);border-color:var(--bg);box-shadow:0 0 0 3px var(--accent)}
+.rt-stop.is-goal .rt-dot{background:var(--ink);border-color:var(--ink);color:var(--bg)} .rt-dot .ic{width:1rem;height:1rem}
+.rt-body{min-width:0} .rt-body > *{margin:0} .rt-body > * + *{margin-top:.55rem}
+.rt-when{display:inline-block;padding:.15rem .65rem;border-radius:99px;background:var(--tint);color:var(--ink);font-size:.875rem;font-weight:700;line-height:1.4}
+.is-now > .rt-when,.is-now .rt-body > .rt-when{background:var(--accent);color:var(--on-accent)}
+.is-goal > .rt-when,.is-goal .rt-body > .rt-when{background:var(--ink);color:var(--bg)}
+.rt-body h2{font-size:1.1875rem}
+.rt-need{padding:.75rem .9rem;border-radius:var(--r-s);background:var(--surface);border:1.5px solid var(--line)} .rt-need > * + *{margin-top:.4rem} .rt-need ul{padding-left:1.2rem}
+.rt-ways{list-style:none;padding:0;display:grid;gap:.5rem}
+.rt-ways li{display:grid;gap:.3rem;justify-items:start;padding:.65rem .8rem;border-radius:var(--r-s);background:var(--surface);border:1.5px solid var(--line);font-weight:600;color:var(--ink)}
+.rt-wage{display:flex;gap:.5rem;align-items:flex-start;padding:.65rem .8rem;border-radius:var(--r-s);background:var(--tint);color:var(--ink);font-size:.9375rem;line-height:1.45}
+.rt-wage .ic{flex:none;width:1.1rem;height:1.1rem;margin-top:.15rem;color:var(--accent-d)}
+.rt-pay{font-family:var(--display);font-size:1.3125rem;color:var(--ink)}
+.rt-more{border:1.5px solid var(--line);border-radius:var(--r-s);background:var(--surface)}
+.rt-more summary{display:flex;align-items:center;min-height:2.75rem;padding:.4rem .9rem;font-weight:700;color:var(--ink);cursor:pointer}
+.rt-links{list-style:none;margin:0;padding:.3rem .9rem .9rem;display:grid;gap:1rem} .rt-links li > * + *{margin-top:.3rem} .rt-links p{margin-bottom:0;font-size:.9375rem}
+.rt-jobs .chip{display:inline-flex;align-items:center;text-decoration:none}
+.rt-jobs .chip[aria-current]{background:var(--tint);border-color:var(--accent-d);box-shadow:inset 0 0 0 1px var(--accent-d)}
+.rt-where.is-first{padding:1rem;border:1.5px dashed var(--line-2);border-radius:var(--r-s)} .rt-where h2,.rt-open h2,.rt-plan h2{font-size:1.25rem} .rt-open > * + *,.rt-plan > * + *{margin-top:.6rem}
+.near-card.is-off{border-style:dashed} .near-card.is-off b{text-decoration:none}
+.plan{list-style:none;padding:0;display:grid;gap:.5rem}
+.plan li{display:flex;align-items:flex-start;gap:.6rem;padding:.35rem .8rem;border-radius:var(--r-s);background:var(--surface);border:1.5px solid var(--line)}
+.plan-i{display:flex;gap:.7rem;align-items:flex-start;flex:1;min-width:0;min-height:2.75rem;padding:.5rem 0;cursor:pointer}
+.plan-i input{flex:none;width:1.35rem;height:1.35rem;margin:.1rem 0 0;accent-color:var(--accent-d)}
+.plan-i input:checked + span{color:var(--muted)}
+.plan-go{flex:none;align-self:center;font-weight:700}
+.plan-n{font-weight:700;color:var(--ink)}
+.rt-cta .btn{gap:.5rem}
+/* The small route on the roadmap */
+.rt-card{display:grid;gap:.8rem;margin-top:1.25rem;padding:1.1rem;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--line)} .rt-card > *{margin:0}
+.rt-mini{list-style:none;padding:0;display:grid}
+.rt-mini li{position:relative;display:grid;gap:.25rem;justify-items:start;align-content:start;padding:0 0 .9rem 1.9rem}
+.rt-mini li::before{content:"";position:absolute;left:.15rem;top:.2rem;width:.95rem;height:.95rem;border-radius:50%;background:var(--surface);border:3px solid var(--line-2)}
+.rt-mini li::after{content:"";position:absolute;left:.56rem;top:1.25rem;bottom:-.15rem;width:2px;background:var(--line)}
+.rt-mini li:last-child{padding-bottom:0} .rt-mini li:last-child::after{display:none}
+.rt-mini li.is-now::before{background:var(--accent);border-color:var(--surface);box-shadow:0 0 0 2px var(--accent)}
+.rt-mini li.is-goal::before{background:var(--ink);border-color:var(--ink)}
+.rt-what{font-weight:700;color:var(--ink)} .rt-sub{display:block;font-weight:400;color:var(--muted);font-size:.9375rem}
+.rt-card > .btn{justify-self:start}
+@media (min-width:900px){
+  .rt-mini{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1rem}
+  .rt-mini li{padding:1.6rem 0 0}
+  .rt-mini .rt-when{border-radius:.6rem}
+  .rt-mini li::before{left:0;top:0}
+  .rt-mini li::after{left:1.2rem;right:-1rem;top:.42rem;bottom:auto;width:auto;height:2px}
+  .rt-links{grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:1.1rem 1.5rem}
+  .route .rt{max-width:52rem}
+}
 /* Wide screens: the four steps run across, and each step's courses and contacts sit under it */
 @media (min-width:900px){
   .pw-map{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
@@ -609,6 +667,7 @@ html:not(.js-ready) .slow-note{display:block;visibility:hidden;max-height:0;over
   .print-job{break-inside:avoid;padding-top:.75rem;border-top:1px solid var(--line)} .print-job > * + *{margin-top:.5rem}
   .print-only .scene,.print-only .print-job .fold{display:none}
   .pw-where{display:none !important} .pw-stop,.pw-step{break-inside:avoid}
+  .rt-jobs,.rt-actions,.rt-card,.rt-cta{display:none !important} .rt-stop,.plan li{break-inside:avoid} .rt-more summary{min-height:0}
   h1,h2,h3{break-after:avoid} .topics li,.dates li{break-inside:avoid}
   .job-hero{background:none;border:0;padding:0 1rem} .job-hero::after{display:none}
 }

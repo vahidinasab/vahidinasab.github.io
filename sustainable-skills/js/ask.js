@@ -83,7 +83,7 @@
   function findYear(q) { var m = / (?:year|yr|y) ?(7|8|9|10|11) /.exec(q); return m ? Number(m[1]) : null; }
 
   // ---------- Pieces of answers, always copied from the data ----------
-  function jobLinks(j) { return [{ href: '#/job/' + j.id, label: 'See ' + j.name }, { href: j.url, label: 'Official job profile', ext: true }]; }
+  function jobLinks(j) { return [{ href: '#/job/' + j.id, label: 'See ' + j.name }, { href: '#/route/' + j.id, label: 'Your route, with dates' }, { href: j.url, label: 'Official job profile', ext: true }]; }
   var NO_UNI = ['Apprenticeship', 'T Level', 'College', 'Qualification', 'Experience', 'Work'];   // ways in that do not need a university place
   function payLine(j) { return j.name + ': ' + C.payText(j) + '.'; }
   function topicsOfJob(j, subj) { return D.topics.filter(function (t) { return t.jobs.indexOf(j.id) !== -1 && (!subj || t.s === subj.id); }); }

@@ -334,6 +334,95 @@
     return v.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32);
   }
 
+  // ---------- Your route: from the pupil's year to the job, with dates ----------
+  // When a way in usually starts. Level 2 and 3 apprenticeships, T Levels, college courses and A levels start at 16.
+  // Higher and degree apprenticeships, degrees and routes that need work experience come at 18 or later.
+  function routeAge(r) {
+    var lv = /\(level (\d)\)/.exec(r.v);
+    if (r.k === 'Apprenticeship') return lv && Number(lv[1]) >= 4 ? 18 : 16;
+    if (r.k === 'T Level' || r.k === 'College' || r.k === 'Entry') return 16;
+    return 18;
+  }
+  // The school year that started last September, and the summer of this pupil's GCSE exams.
+  function schoolYears(y, when) {
+    var d = when || new Date(), a = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
+    return { start: a, exam: y ? a + (11 - y) + 1 : null };
+  }
+  var VACANCY = /^Search apprenticeship/;
+  // The stops on the way to one job. With no year chosen the stops have no dates; with no area, no local links.
+  // The dates and year names follow schools in England and Wales, so Scotland and Northern Ireland get none (own: true).
+  function routeFor(id, when) {
+    var j = JOB[id];
+    if (!j) return null;
+    var own = area === 'sco' || area === 'ni', y = state.y, d = !!y && !own, sy = schoolYears(y, when), exam = d ? sy.exam : null, R = D.route || {};
+    var pw = D.pathways && D.pathways[id];
+    var local = pw && area ? pw.entries.filter(function (e) { return e.areas.indexOf(area) !== -1; }) : [];
+    var links = function (steps) { return local.filter(function (e) { return steps.indexOf(e.step) !== -1 && !VACANCY.test(e.title); }); };
+    var vac = local.filter(function (e) { return VACANCY.test(e.title); })[0] || null;
+    var from16 = j.routes.filter(function (r) { return routeAge(r) === 16; }), from18 = j.routes.filter(function (r) { return routeAge(r) === 18; });
+    var optional = [], seen = {};
+    TOPICS.forEach(function (t) { if (t.jobs.indexOf(id) !== -1 && !SUBJ[t.s].core && !seen[t.s]) { seen[t.s] = 1; optional.push(SUBJ[t.s].name); } });
+    var entry = (D.entry && D.entry[id] && D.entry[id].routes) || [];
+    var stops = [];
+    stops.push({ id: 'now', short: 'Find out about the job', when: y ? 'Now' : 'First', title: d ? 'Year ' + y + ': find out about the job' : 'Find out about the job',
+      lead: 'Read what the job involves, and ask your school about meeting people who do it.', links: links([1, 2]) });
+    if (y && y <= 9) stops.push({ id: 'options', short: 'Choose your GCSE options', when: d ? 'Spring ' + (sy.start + (9 - y) + 1) : 'Next', title: 'Choose your GCSE options',
+      lead: optional.length ? 'This job uses topics from ' + joinList(optional) + ', as well as maths and science. Ask if your school offers ' + (optional.length === 1 ? 'it' : 'them') + '.' : 'This job mostly uses maths and science, which everyone takes.', links: [] });
+    stops.push({ id: 'apply', short: 'Get your grades and apply', when: d ? 'Autumn ' + (exam - 1) + ' to spring ' + exam : own ? 'In your exam year' : 'In Year 11', title: own ? 'Get your grades and apply' : 'Year 11: get your grades and apply',
+      lead: own ? 'Apply to colleges and apprenticeships. Ask your school when the deadlines are.' : (y === 11 ? 'This is happening now. ' : '') + 'Apply to colleges, sixth forms and apprenticeships. Most deadlines fall during Year 11.', entry: entry, links: links([3]) });
+    stops.push({ id: 'start', short: from16.length ? 'Start training' : 'Stay in education or training', when: d ? 'September ' + exam : 'At 16', title: from16.length ? 'Start training at 16' : 'Your next step at 16', routes: from16,
+      lead: from16.length ? 'These ways into the job start at 16.' : own ? 'The ways into this job start at 18. Look at what the ways in below ask for, then ask your careers adviser what to study from 16 to 18.' : 'The ways into this job start at 18. From 16 to 18 you stay in education or training: A levels, a T Level, V Levels or an apprenticeship. Look at what the ways in below ask for, then ask your careers adviser which fits.',
+      wage: from16.some(function (r) { return r.k === 'Apprenticeship'; }) && R.wage ? R.wage : null, links: links([4]), vacancy: vac });
+    stops.push({ id: 'up', short: from18.length ? (from16.length ? 'Move up' : 'Start training for the job') : 'Work, or keep training', when: d ? 'From ' + (exam + 2) : 'At 18', title: from18.length ? (from16.length ? 'Move up at 18' : 'Start training for the job at 18') : 'Your next step at 18', routes: from18,
+      lead: from18.length ? 'These ways in usually come after A levels, a T Level or a level 3 apprenticeship.' : 'A job, a higher or degree apprenticeship, a higher technical qualification or a degree.', links: [] });
+    stops.push({ id: 'job', short: j.name, when: 'The job', title: j.name, lead: j.what, pay: j.pay, links: [] });
+    return { job: j, year: y, dated: d, own: own, area: area, exam: exam, stops: stops, vacancy: vac, ads: R.ads ? R.ads[area === 'ni' ? 'ni' : 'gb'] : null, hasLocal: local.length > 0, test: !!(pw && D.pathwayTest && !pathwayCheck(id, area)), checked: pathwayCheck(id, area) };
+  }
+  // A careers adviser's check of one job's pathway in one area (D.pathwaySignoff in data/pathways.js), or null.
+  // With no area chosen, a pathway counts as checked only when every area it has links for has been checked.
+  var PW_AREAS = ['gm', 'eng', 'sco', 'wal', 'ni'], PW_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function pathwayCheck(id, a) {
+    var pw = D.pathways && D.pathways[id], S = (D.pathwaySignoff && D.pathwaySignoff[id]) || {};
+    if (!pw) return null;
+    if (a) return S[a] || null;
+    var has = PW_AREAS.filter(function (x) { return pw.entries.some(function (e) { return e.areas.indexOf(x) !== -1; }); });
+    if (!has.length || has.some(function (x) { return !S[x]; })) return null;
+    return has.map(function (x) { return S[x]; }).sort(function (x, y) { return x.date < y.date ? -1 : 1; })[0];   // the oldest check
+  }
+  function checkedWords(c) {
+    var m = /^(\d{4})-(\d{2})/.exec(c.date || '');
+    return 'Checked by ' + (c.by || 'a careers adviser') + (c.org ? ' at ' + c.org : '') + (m ? ' in ' + PW_MONTHS[+m[2] - 1] + ' ' + m[1] : '') + '.';
+  }
+  // What to say above a pathway: { ok: words } once it is checked, { test: the test note } until then, or null.
+  function pathwayNote(id, a) {
+    var c = pathwayCheck(id, a);
+    if (c) return { ok: checkedWords(c) };
+    return D.pathways && D.pathways[id] && D.pathwayTest ? { test: D.pathwayTest } : null;
+  }
+  // A short plan for this term: things a pupil can do now for one job. Ticks are saved on this device only.
+  function planFor(id) {
+    var rt = routeFor(id);
+    if (!rt) return [];
+    var j = rt.job, first = j.routes[0], items = [];
+    items.push({ id: 'profile', text: 'Read the official job profile for ' + lower(j.name), url: j.url });
+    if (state.y) items.push({ id: 'year', html: NEXT[state.y][0] });
+    if (TOPICS.some(function (t) { return t.jobs.indexOf(id) !== -1; })) items.push({ id: 'topic', text: 'Spot one GCSE topic this job uses in a lesson this term', href: '#/job/' + id });
+    if (rt.vacancy) items.push({ id: 'vacancy', text: 'Look at apprenticeship vacancies to see what employers ask for', url: rt.vacancy.url });
+    if (first) items.push({ id: 'adviser', text: 'Ask your school careers adviser about this way in: ' + first.k + ', ' + first.v });
+    items.push({ id: 'home', text: 'Show this route to someone at home' });
+    return items;
+  }
+  var PLAN_KEY = 'gcse-clean-energy-roadmap-plan';
+  var plan = (function () { try { var p = JSON.parse(window.localStorage.getItem(PLAN_KEY) || '{}'); return p && typeof p === 'object' ? p : {}; } catch (e) { return {}; } })();
+  function planDone(id) { return plan[id] || {}; }
+  function planTick(id, item, on) {
+    if (!JOB[id]) return;
+    if (!plan[id]) plan[id] = {};
+    if (on) plan[id][item] = 1; else delete plan[id][item];
+    try { window.localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (e) { /* not saved, still shown */ }
+  }
+  function planClear() { plan = {}; try { window.localStorage.removeItem(PLAN_KEY); } catch (e) { /* nothing was saved */ } }
+
   // ---------- What the screens and the PDF use ----------
   function compute() { currentTop = pickTop(rankJobs(), 4); return currentTop; }
   function setView(v) {
@@ -351,12 +440,13 @@
     chosenSubjects: chosenSubjects, activeTopics: activeTopics, subjLabel: subjLabel, rankJobs: rankJobs, jobTopics: jobTopics, topicSubject: topicSubject,
     topicGroups: topicGroups, edges: edges, timelineItems: timelineItems, summaryText: summaryText, routeText: routeText, wordsIn: wordsIn,
     roadmapWords: roadmapWords, storyHtml: storyHtml, cleanState: cleanState, roadmapText: roadmapText, emailBody: emailBody, payText: payText, plain: plain, anchorsIn: anchorsIn, qrRows: qrRows,
+    routeAge: routeAge, routeFor: routeFor, pathwayCheck: pathwayCheck, pathwayNote: pathwayNote, planFor: planFor, planDone: planDone, planTick: planTick,
     track: track, visitSource: visitSource, statsOn: function () { return stats.on; }, statsUrl: function () { return statsBase() + '/stats'; },
     // The current roadmap: whose it is ("mine", "example" or "shared"), the answers behind it and its four jobs.
     get: function () { return { mine: mine, state: state, view: view, top: currentTop, area: area, shared: shared }; },
     setView: setView,
     answer: function (patch) { Object.keys(patch).forEach(function (k) { mine[k] = patch[k]; }); saveMine(); setView('mine'); },
-    reset: function () { mine = cleanState({}); saveMine(); setView('mine'); area = ''; try { window.localStorage.removeItem(AREA_KEY); } catch (e) { /* nothing was saved */ } },   // Start again clears the answers and the area, as the privacy page says
+    reset: function () { mine = cleanState({}); saveMine(); setView('mine'); area = ''; planClear(); try { window.localStorage.removeItem(AREA_KEY); } catch (e) { /* nothing was saved */ } },   // Start again clears the answers, the area and the plan ticks, as the privacy page says
     useShared: function () { if (!shared) return; mine = cleanState(JSON.parse(JSON.stringify(shared))); saveMine(); setView('mine'); },
     saveFailed: function () { return saveBroken; },
     readShared: function () { var st = sharedFromAddress(); if (st) { shared = st; setView('shared'); } return !!st; },
