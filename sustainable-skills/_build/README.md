@@ -108,6 +108,30 @@ It adds no new facts about the jobs. The ways in come from `data/jobs.js`, the e
 node --test _build/route.test.mjs
 ```
 
+## Options evening kit
+
+Three pages for GCSE options evening, all written by one script from the data files, so their figures match the tool.
+
+| What | Where |
+|---|---|
+| The kit page for careers leaders | `options-evening.html` |
+| One A4 handout for families | `options-handout.html` |
+| One slide for assembly or the hall screen | `options-slide.html` |
+| The script that writes all three | `_build/build-options.mjs` |
+| Tests | `_build/options.test.mjs` |
+
+- **Do not edit the three pages by hand.** Change the script or the data, then run it.
+- **Once a year**, before options season, change `OPTIONS_YEAR` at the top of the script to the new spring.
+- **After changing jobs, subjects, topics or apprentice pay**, run the script again. The tests fail if the pages are out of date.
+- The table "Where each optional subject is used" counts the jobs with a GCSE topic from each subject in `data/subjects.js`.
+- The handout takes its look from `poster.html` and the slide from `slides.html`, so a change to either style carries over.
+- The kit pages store nothing and load nothing from other sites.
+
+```bash
+node _build/build-options.mjs
+node --test _build/options.test.mjs
+```
+
 ## Energy Street
 
 A 3D street at `energy-street/` where pupils take one house, Number 12, from gas heating to near net zero in six upgrades, and meet the jobs and GCSE subjects behind each one. It reuses `data/jobs.js` and `data/subjects.js`, so job and subject names and links always match the rest of the tool.

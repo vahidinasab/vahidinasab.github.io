@@ -450,6 +450,7 @@ function familiesPage() {
   <p class="lead">The pay and ways in for every job in this guide, what to ask the school, and what to know about the years after GCSEs.</p>
   <div class="note"><p><strong>In short.</strong> This is a free guide from the University of Salford. It links GCSE subjects to 19 clean energy jobs, with the pay and the ways in for each. There is no sign-up, and your child's answers stay on their device.</p><p><strong>What to do.</strong> Read "What to ask the school" below, then build a roadmap together. Most pupils choose their GCSE options in Year 9. The dates and courses here are for schools in England.</p></div>
   <p>For a short overview of the tool to read together, <a href="../guide.html">read the user guide</a>.</p>
+  <p>Going to options evening? <a href="../options-handout.html">Print the one-page handout</a>, with five questions to ask the school.</p>
 
   <h2>What to ask the school</h2>
   <ul class="kv">
@@ -510,7 +511,7 @@ for (const p of pages) {
 }
 
 // The sitemap keeps each page's date unless the page changed.
-const STATIC = ['', 'teachers.html', 'slides.html', 'worksheet.html', 'poster.html', 'privacy.html', 'accessibility.html', 'guide.html', 'assets/guide/clean-energy-skills-user-guide.pdf', 'energy-street/', 'energy-street/sources.html', 'energy-street/training/', 'energy-street/training/slides.html'];
+const STATIC = ['', 'teachers.html', 'slides.html', 'worksheet.html', 'poster.html', 'options-evening.html', 'options-handout.html', 'options-slide.html', 'privacy.html', 'accessibility.html', 'guide.html', 'assets/guide/clean-energy-skills-user-guide.pdf', 'energy-street/', 'energy-street/sources.html', 'energy-street/training/', 'energy-street/training/slides.html'];
 const sitemapPath = path.join(ROOT, 'sitemap.xml');
 const oldMap = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf8') : '';
 const oldDates = Object.fromEntries([...oldMap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));
