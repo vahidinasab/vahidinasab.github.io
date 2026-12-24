@@ -333,7 +333,7 @@
     }).join('') + '</ul></details>';
   }
   function routeStop(s, rt) {
-    var here = s.id === 'now' || (s.id === 'apply' && rt.year === 11), h = '';
+    var here = s.id === 'now' || (s.id === 'apply' && rt.dated && rt.year === 11), h = '';
     if (s.id === 'job') h = '<p class="rt-pay"><b>' + pay(rt.job) + '</b> a year</p><p class="small muted">From starting pay to experienced.</p><p>' + esc(s.lead) + '</p>';
     else h = '<p>' + esc(s.lead) + '</p>';
     if (s.entry && s.entry.length) h += '<div class="rt-need"><p class="label">What you usually need</p>' + s.entry.map(function (r) {
@@ -348,7 +348,7 @@
   // Live openings: real apprenticeship vacancies and job adverts, on the official services.
   function openings(rt) {
     var j = rt.job, v = rt.vacancy, a = rt.ads;
-    return '<section class="rt-open" aria-labelledby="rt-open-h"><h2 id="rt-open-h">See what is out there now</h2><p>Real adverts show what employers ask for and what they pay. ' + (rt.year === 11 ? 'Year 11 is the year to apply for apprenticeships that start after your GCSEs.' : 'Most people apply in Year 11, but looking now tells you what to aim for.') + '</p><div class="near-list">' +
+    return '<section class="rt-open" aria-labelledby="rt-open-h"><h2 id="rt-open-h">See what is out there now</h2><p>Real adverts show what employers ask for and what they pay. ' + (rt.own ? 'Most people apply in their exam year, but looking now tells you what to aim for.' : rt.year === 11 ? 'Year 11 is the year to apply for apprenticeships that start after your GCSEs.' : 'Most people apply in Year 11, but looking now tells you what to aim for.') + '</p><div class="near-list">' +
       (v ? '<a class="near-card" href="' + esc(v.url) + '" target="_blank" rel="noopener"><span class="kicker">Apprenticeships</span><b>' + esc(v.title) + '<span class="vh"> (opens in a new tab)</span></b><span>' + esc(v.desc) + '</span></a>'
          : '<div class="near-card is-off"><span class="kicker">Apprenticeships</span><b>Choose where you live</b><span>Pick your area above to get the official apprenticeship search for your part of the UK.</span></div>') +
       (a ? '<a class="near-card" href="' + esc(a.url) + '" target="_blank" rel="noopener"><span class="kicker">Jobs</span><b>' + esc(a.name) + '<span class="vh"> (opens in a new tab)</span></b><span>' + esc(a.what) + ' Search for “' + esc(C.lower(j.name)) + '” to see adverts near you.</span></a>' : '') +
@@ -374,9 +374,9 @@
   // The small route on the roadmap: one line per stop, for one of the four jobs.
   function routeStrip() {
     var top = now().top, id = top.some(function (r) { return r.job.id === ui.routeJob; }) ? ui.routeJob : top[0].job.id, rt = C.routeFor(id);
-    return '<section class="rt-card" aria-labelledby="rt-card-h"><h2 id="rt-card-h">' + (demo() ? 'This pupil’s route to a job' : 'Your route to a job') + '</h2><p class="muted small">' + (rt.year ? 'The steps from Year ' + rt.year + ' to the job, with ' + (demo() ? 'the' : 'your') + ' dates.' : 'Choose your year group in question 1 to see your dates.') + ' Pick a job to see its route.</p>' + routeJobs(id, true) +
+    return '<section class="rt-card" aria-labelledby="rt-card-h"><h2 id="rt-card-h">' + (demo() ? 'This pupil’s route to a job' : 'Your route to a job') + '</h2><p class="muted small">' + (rt.dated ? 'The steps from Year ' + rt.year + ' to the job, with ' + (demo() ? 'the' : 'your') + ' dates.' : rt.own ? 'The steps to the job. Ask your school for your own dates.' : 'Choose your year group in question 1 to see your dates.') + ' Pick a job to see its route.</p>' + routeJobs(id, true) +
       '<ol class="rt-mini">' + rt.stops.map(function (s) {
-        return '<li class="' + (s.id === 'now' || (s.id === 'apply' && rt.year === 11) ? 'is-now' : '') + (s.id === 'job' ? ' is-goal' : '') + '"><span class="rt-when">' + esc(s.when) + '</span><span class="rt-what">' + esc(s.short) + (s.id === 'job' ? '<span class="rt-sub">' + pay(rt.job) + ' a year</span>' : '') + '</span></li>';
+        return '<li class="' + (s.id === 'now' || (s.id === 'apply' && rt.dated && rt.year === 11) ? 'is-now' : '') + (s.id === 'job' ? ' is-goal' : '') + '"><span class="rt-when">' + esc(s.when) + '</span><span class="rt-what">' + esc(s.short) + (s.id === 'job' ? '<span class="rt-sub">' + pay(rt.job) + ' a year</span>' : '') + '</span></li>';
       }).join('') + '</ol><a class="btn" href="#/route/' + id + '">See the full route<span class="vh"> to ' + esc(rt.job.name) + '</span></a></section>';
   }
   // Job pathways for the chosen area, on Near you: a short list of links, A to Z
@@ -606,9 +606,9 @@
       var r = ranked(id) || now().top[0], j = r.job, rt = C.routeFor(j.id), start = rt.stops.filter(function (s) { return s.id === 'start'; })[0];
       var back = ui.last === 'job' ? '#/job/' + j.id : '#/roadmap';
       var where = '<div class="pw-where rt-where' + (rt.area ? '' : ' is-first') + '"><h2 id="rt-where-h">Where do you live?</h2><p class="small muted">' + (rt.area ? 'The local links above are ' + esc(areaIn(rt.area)) + '. Change your area to see others.' : 'Choose your area to add courses, contacts and the apprenticeship search for where you live.') + ' It is saved on this device only.</p>' + areaChooser('rt-where-h') + '</div>';
-      var sum = (rt.year ? 'Year ' + rt.year + ' now · ' + (start.routes.length ? 'training could start in ' + start.when : 'next step in ' + start.when) + ' · ' : '') + pay(j) + ' a year in the job';
+      var sum = (rt.dated ? 'Year ' + rt.year + ' now · ' + (start.routes.length ? 'training could start in ' + start.when : 'next step in ' + start.when) + ' · ' : '') + pay(j) + ' a year in the job';
       return { t: 'Route: ' + j.name, tab: 'roadmap', back: back, html: '<div class="pad flow route"><p class="kicker">' + (demo() ? (now().view === 'example' ? 'Example route' : 'A route shared with you') : 'Your route') + '</p><h1 tabindex="-1">' + (demo() ? 'A route' : 'Your route') + ' to becoming ' + esc(aAn(j.name)) + '</h1>' +
-        '<p class="sum">' + esc(sum) + '</p>' + (rt.year ? '' : '<p class="note">Choose your year group to see your own dates. <a href="#/q/1">Answer question 1</a></p>') +
+        '<p class="sum">' + esc(sum) + '</p>' + (rt.own ? '<p class="note" id="rt-own">Dates are not shown for ' + (rt.area === 'sco' ? 'Scotland' : 'Northern Ireland') + ', because school years and exams are different there. Ask your school for your own dates.</p>' : rt.year ? '' : '<p class="note">Choose your year group to see your own dates. <a href="#/q/1">Answer question 1</a></p>') +
         routeJobs(j.id) +
         pathwayNote(j.id, rt.area) +
         (rt.area ? '' : where) + '<ol class="rt">' + rt.stops.map(function (s) { return routeStop(s, rt); }).join('') + '</ol>' + (rt.area ? where : '') +

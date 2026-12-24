@@ -350,10 +350,11 @@
   }
   var VACANCY = /^Search apprenticeship/;
   // The stops on the way to one job. With no year chosen the stops have no dates; with no area, no local links.
+  // The dates and year names follow schools in England and Wales, so Scotland and Northern Ireland get none (own: true).
   function routeFor(id, when) {
     var j = JOB[id];
     if (!j) return null;
-    var y = state.y, sy = schoolYears(y, when), exam = sy.exam, R = D.route || {};
+    var own = area === 'sco' || area === 'ni', y = state.y, d = !!y && !own, sy = schoolYears(y, when), exam = d ? sy.exam : null, R = D.route || {};
     var pw = D.pathways && D.pathways[id];
     var local = pw && area ? pw.entries.filter(function (e) { return e.areas.indexOf(area) !== -1; }) : [];
     var links = function (steps) { return local.filter(function (e) { return steps.indexOf(e.step) !== -1 && !VACANCY.test(e.title); }); };
@@ -363,19 +364,19 @@
     TOPICS.forEach(function (t) { if (t.jobs.indexOf(id) !== -1 && !SUBJ[t.s].core && !seen[t.s]) { seen[t.s] = 1; optional.push(SUBJ[t.s].name); } });
     var entry = (D.entry && D.entry[id] && D.entry[id].routes) || [];
     var stops = [];
-    stops.push({ id: 'now', short: 'Find out about the job', when: y ? 'Now' : 'First', title: y ? 'Year ' + y + ': find out about the job' : 'Find out about the job',
+    stops.push({ id: 'now', short: 'Find out about the job', when: y ? 'Now' : 'First', title: d ? 'Year ' + y + ': find out about the job' : 'Find out about the job',
       lead: 'Read what the job involves, and ask your school about meeting people who do it.', links: links([1, 2]) });
-    if (y && y <= 9) stops.push({ id: 'options', short: 'Choose your GCSE options', when: 'Spring ' + (sy.start + (9 - y) + 1), title: 'Choose your GCSE options',
+    if (y && y <= 9) stops.push({ id: 'options', short: 'Choose your GCSE options', when: d ? 'Spring ' + (sy.start + (9 - y) + 1) : 'Next', title: 'Choose your GCSE options',
       lead: optional.length ? 'This job uses topics from ' + joinList(optional) + ', as well as maths and science. Ask if your school offers ' + (optional.length === 1 ? 'it' : 'them') + '.' : 'This job mostly uses maths and science, which everyone takes.', links: [] });
-    stops.push({ id: 'apply', short: 'Get your grades and apply', when: y ? 'Autumn ' + (exam - 1) + ' to spring ' + exam : 'In Year 11', title: 'Year 11: get your grades and apply',
-      lead: (y === 11 ? 'This is happening now. ' : '') + 'Apply to colleges, sixth forms and apprenticeships. Most deadlines fall during Year 11.', entry: entry, links: links([3]) });
-    stops.push({ id: 'start', short: from16.length ? 'Start training' : 'Stay in education or training', when: y ? 'September ' + exam : 'At 16', title: from16.length ? 'Start training at 16' : 'Your next step at 16', routes: from16,
-      lead: from16.length ? 'These ways into the job start at 16.' : 'The ways into this job start at 18. From 16 to 18 you stay in education or training: A levels, a T Level, V Levels or an apprenticeship. Look at what the ways in below ask for, then ask your careers adviser which fits.',
+    stops.push({ id: 'apply', short: 'Get your grades and apply', when: d ? 'Autumn ' + (exam - 1) + ' to spring ' + exam : own ? 'In your exam year' : 'In Year 11', title: own ? 'Get your grades and apply' : 'Year 11: get your grades and apply',
+      lead: own ? 'Apply to colleges and apprenticeships. Ask your school when the deadlines are.' : (y === 11 ? 'This is happening now. ' : '') + 'Apply to colleges, sixth forms and apprenticeships. Most deadlines fall during Year 11.', entry: entry, links: links([3]) });
+    stops.push({ id: 'start', short: from16.length ? 'Start training' : 'Stay in education or training', when: d ? 'September ' + exam : 'At 16', title: from16.length ? 'Start training at 16' : 'Your next step at 16', routes: from16,
+      lead: from16.length ? 'These ways into the job start at 16.' : own ? 'The ways into this job start at 18. Look at what the ways in below ask for, then ask your careers adviser what to study from 16 to 18.' : 'The ways into this job start at 18. From 16 to 18 you stay in education or training: A levels, a T Level, V Levels or an apprenticeship. Look at what the ways in below ask for, then ask your careers adviser which fits.',
       wage: from16.some(function (r) { return r.k === 'Apprenticeship'; }) && R.wage ? R.wage : null, links: links([4]), vacancy: vac });
-    stops.push({ id: 'up', short: from18.length ? (from16.length ? 'Move up' : 'Start training for the job') : 'Work, or keep training', when: y ? 'From ' + (exam + 2) : 'At 18', title: from18.length ? (from16.length ? 'Move up at 18' : 'Start training for the job at 18') : 'Your next step at 18', routes: from18,
+    stops.push({ id: 'up', short: from18.length ? (from16.length ? 'Move up' : 'Start training for the job') : 'Work, or keep training', when: d ? 'From ' + (exam + 2) : 'At 18', title: from18.length ? (from16.length ? 'Move up at 18' : 'Start training for the job at 18') : 'Your next step at 18', routes: from18,
       lead: from18.length ? 'These ways in usually come after A levels, a T Level or a level 3 apprenticeship.' : 'A job, a higher or degree apprenticeship, a higher technical qualification or a degree.', links: [] });
     stops.push({ id: 'job', short: j.name, when: 'The job', title: j.name, lead: j.what, pay: j.pay, links: [] });
-    return { job: j, year: y, area: area, exam: exam, stops: stops, vacancy: vac, ads: R.ads ? R.ads[area === 'ni' ? 'ni' : 'gb'] : null, hasLocal: local.length > 0, test: !!(pw && D.pathwayTest && !pathwayCheck(id, area)), checked: pathwayCheck(id, area) };
+    return { job: j, year: y, dated: d, own: own, area: area, exam: exam, stops: stops, vacancy: vac, ads: R.ads ? R.ads[area === 'ni' ? 'ni' : 'gb'] : null, hasLocal: local.length > 0, test: !!(pw && D.pathwayTest && !pathwayCheck(id, area)), checked: pathwayCheck(id, area) };
   }
   // A careers adviser's check of one job's pathway in one area (D.pathwaySignoff in data/pathways.js), or null.
   // With no area chosen, a pathway counts as checked only when every area it has links for has been checked.

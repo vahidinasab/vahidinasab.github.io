@@ -85,6 +85,24 @@ test('apprentice pay shows only where a route from 16 is an apprenticeship', () 
   assert.equal(wage('assessor'), null);   // no route straight from school
 });
 
+test('Scotland and Northern Ireland get no dates and no English year names', () => {
+  for (const a of ['sco', 'ni']) for (const y of [7, 9, 10, 11]) {
+    const { C } = load({ [KEY]: answers(y), [AREA]: a });
+    for (const id of ['electrician', 'data']) {
+      const rt = C.routeFor(id, DEC_2026), text = JSON.stringify(rt.stops.map(s => [s.when, s.title, s.lead]));
+      assert.equal(rt.dated, false); assert.equal(rt.own, true); assert.equal(rt.exam, null);
+      assert.ok(!/20\d\d/.test(JSON.stringify(rt.stops.map(s => [s.when, s.title]))), `${a} Year ${y}: a date is shown`);
+      assert.ok(!/Year \d|sixth form|V Levels|This is happening now/.test(text), `${a} Year ${y} ${id}: ${text}`);
+      assert.deepEqual(Array.from(rt.stops, s => s.when), y <= 9 ? ['Now', 'Next', 'In your exam year', 'At 16', 'At 18', 'The job'] : ['Now', 'In your exam year', 'At 16', 'At 18', 'The job']);
+    }
+  }
+  for (const a of ['gm', 'eng', 'wal', null]) {
+    const { C } = load(a ? { [KEY]: answers(10), [AREA]: a } : { [KEY]: answers(10) });
+    const rt = C.routeFor('electrician', DEC_2026);
+    assert.equal(rt.dated, true); assert.equal(rt.stops.find(s => s.id === 'start').when, 'September 2028');
+  }
+});
+
 test('with no year chosen the stops have no dates', () => {
   const { C } = load({ [KEY]: JSON.stringify({ interests: ['make'] }) });   // some answers, but no year yet
   const rt = C.routeFor('plumber');
