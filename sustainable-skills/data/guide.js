@@ -19,7 +19,7 @@
     articleTitle: 'Vocational GCSEs won\u2019t arrive until 2029, but clean energy skills can be found in the curriculum now',   // its headline, shown on the welcome screen and in About
     feedbackUrl: '',   // a feedback form (for example a Microsoft Form); used for Send feedback when set
     contactEmail: '',   // otherwise an email address for Send feedback; with neither, it links to the staff profile
-    locate: false   // false hides "Use my location" (the default for now). true shows it under Near you and on job pathways;
+    locate: false   // false hides "Use my location" (the default for now). true shows it under Near you and on the route to a job;
                     // the location is then used on the device only to suggest an area (data/places.js). Update privacy.html first.
   };
 

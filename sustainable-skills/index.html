@@ -10,7 +10,7 @@
 <script>try{var t=localStorage.getItem('gcse-clean-energy-roadmap-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <title>GCSEs to clean energy jobs: free roadmap for Years 7 to 11</title>
 <meta name="description" content="Free for pupils in Years 7 to 11, parents and teachers. Answer four questions to see clean energy jobs that fit you, their pay and the GCSE topics they use.">
-<meta name="sles-build" content="2026-12-24">
+<meta name="sles-build" content="2026-12-24.2">
 <link rel="canonical" href="https://vahidinasab.github.io/sustainable-skills/">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#032A3B" media="(prefers-color-scheme: dark)">
@@ -403,7 +403,7 @@ html.immersive-on{scroll-padding-top:1rem;scroll-padding-bottom:9rem}
 .email-note{padding:.6rem .85rem;border-left:4px solid var(--line-2);border-radius:var(--r-s);background:var(--sunk);color:var(--text);font-size:.9375rem}
 /* Print or save as PDF (#/print): plain headings and lists, in reading order */
 .print-view h4{font-size:1rem} .print-view h5{font-size:.9375rem}
-.print-view ul:not(.ticks):not(.pw-steps):not(.pw-list){padding-left:1.25rem} .print-view li + li{margin-top:.25rem}
+.print-view ul:not(.ticks):not(.rt-links){padding-left:1.25rem} .print-view li + li{margin-top:.25rem}
 .pr-job{padding-top:.9rem;border-top:1px solid var(--line)} .pr-job > * + *{margin-top:.5rem}
 .flow > .pr-job{margin-top:1rem}
 
@@ -461,44 +461,20 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 .dm-item.is-dim .dm-label{color:var(--muted)} .dm-item.is-dim .dm-dot{opacity:.45}
 .road-grid{display:grid;gap:.875rem}
 .job-b,.job-c{margin-top:.875rem}
-/* The pathway on a job page: a picture of the four steps, the pupil's area, then courses and contacts for that area */
+/* The note above a route: a test version, or checked by a careers adviser. Then the area chooser. */
 .lead-s{max-width:46rem}
-.flow > .pathway{margin-top:1.25rem}
-.pathway{padding:1.1rem;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--line)}
-.pathway > * + *{margin-top:.6rem}
 .pw-test{display:flex;align-items:flex-start;gap:.65rem;padding:.8rem 1rem;border-radius:var(--r-s);border-left:5px solid var(--accent);background:var(--tint);color:var(--ink);font-size:.9375rem;line-height:1.45}
 .pw-test .ic{flex:none;width:1.35rem;height:1.35rem;margin-top:.05rem;color:var(--accent-d)}
 .pw-test p{margin:0} .pw-test strong{font-weight:700}
 .pw-ok{display:flex;align-items:flex-start;gap:.5rem;margin:0;padding:.6rem .9rem;border-radius:var(--r-s);border-left:5px solid var(--ink);background:var(--tint);color:var(--ink);font-size:.9375rem;font-weight:600;line-height:1.45}
 .pw-ok .ic{flex:none;width:1.2rem;height:1.2rem;margin-top:.1rem}
-.pw-note:empty{display:none}
 .near-ok{display:inline-flex;vertical-align:-.15em;margin-left:.4rem} .near-ok .ic{width:1.05rem;height:1.05rem;color:var(--ink)}
-.pw-map{list-style:none;margin:1rem 0 0;padding:0;display:grid}
-.pw-stop{position:relative;display:grid;grid-template-columns:2.75rem minmax(0,1fr);align-content:start;gap:.85rem;padding-bottom:1.1rem}
-.pw-stop::before{content:"";position:absolute;left:calc(1.375rem - 2px);top:2.75rem;bottom:0;width:4px;border-radius:2px;background:var(--accent)}
-.pw-dot{position:relative;z-index:1;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--display);font-weight:800;font-size:1.25rem;box-shadow:0 0 0 4px var(--surface)}
-.pw-stop-t > *{margin:0} .pw-stop-t > * + *{margin-top:.3rem}
-.pw-name{padding-top:.5rem;font-family:var(--display);font-weight:800;font-size:1.1875rem;line-height:1.15;color:var(--ink)}
-.pw-get{display:flex;align-items:flex-start;gap:.45rem;padding:.5rem .7rem;border-radius:var(--r-s);background:var(--tint);color:var(--ink);font-weight:600;font-size:.9375rem;line-height:1.35}
-.pw-get .ic{flex:none;width:1.1rem;height:1.1rem;margin-top:.1rem;color:var(--accent-d)}
-.pathway .pw-goal{display:flex;align-items:center;gap:.5rem;width:max-content;max-width:100%;margin-top:0;padding:.55rem 1rem;border-radius:999px;background:var(--ink);color:var(--surface);font-weight:700}
-.pw-goal .ic{flex:none;width:1.15rem;height:1.15rem}
 .pw-where{padding-top:1rem;border-top:1px solid var(--line)}
-.pathway .pw-where{margin-top:1.1rem} .pw-where > * + *{margin-top:.5rem}
-.pw-where h3,.pw-local-h{font-size:1.125rem}
+.pw-where > * + *{margin-top:.5rem}
+.pw-where h3{font-size:1.125rem}
 .area-choices{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr))}
 .area-choices .choice{display:grid} .area-choices .c-body{min-height:2.9rem;font-size:1rem}
-.pathway .pw-local{margin-top:1.1rem}
 .loc-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
-.pw-local > * + *{margin-top:.5rem}
-.pw-empty{padding:.8rem 1rem;border:1.5px dashed var(--line-2);border-radius:var(--r-s)}
-.pw-steps{list-style:none;padding:0;margin-bottom:0;display:grid;gap:1.1rem}
-.pw-step h4,.pw-step h6{display:flex;align-items:center;gap:.55rem;font-size:1.0625rem}
-.pw-n{flex:none;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--body);font-size:.9375rem;font-weight:700;letter-spacing:0}
-.pw-list{list-style:none;margin:.5rem 0 0 .85rem;padding:0 0 0 1.05rem;border-left:2px solid var(--line);display:grid;gap:.9rem}
-.pw-none{display:block;color:var(--muted)}
-.pw-item > * + *{margin-top:.3rem}
-.pw-item p{margin-bottom:0}
 .pw-meta{display:flex;flex-wrap:wrap;gap:.35rem}
 .tag-type{background:transparent;border:1px solid var(--line-2);color:var(--muted)}
 /* Your route: dated stops from the pupil's year to one job */
@@ -534,7 +510,6 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 .plan-i input:checked + span{color:var(--muted)}
 .plan-go{flex:none;align-self:center;font-weight:700}
 .plan-n{font-weight:700;color:var(--ink)}
-.rt-cta .btn{gap:.5rem}
 /* The small route on the roadmap */
 .rt-card{display:grid;gap:.8rem;margin-top:1.25rem;padding:1.1rem;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--line)} .rt-card > *{margin:0}
 .rt-mini{list-style:none;padding:0;display:grid}
@@ -545,7 +520,9 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 .rt-mini li.is-now::before{background:var(--accent);border-color:var(--surface);box-shadow:0 0 0 2px var(--accent)}
 .rt-mini li.is-goal::before{background:var(--ink);border-color:var(--ink)}
 .rt-what{font-weight:700;color:var(--ink)} .rt-sub{display:block;font-weight:400;color:var(--muted);font-size:.9375rem}
-.rt-card > .btn{justify-self:start}
+.rt-card > .btn{justify-self:start} .job-route .btn{gap:.5rem}
+.rt-src{font-size:.875rem !important}
+.pr-route{display:grid;gap:.9rem} .pr-route > li > * + *{margin-top:.35rem} .pr-route .rt-links{padding:0} .print-view .pr-route .rt-links > li{margin-top:0}
 @media (min-width:900px){
   .rt-mini{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1rem}
   .rt-mini li{padding:1.6rem 0 0}
@@ -557,19 +534,6 @@ mark{padding:0 .1em;border-radius:3px;background:var(--tint);color:inherit;font-
 }
 /* Wide screens: the four steps run across, and each step's courses and contacts sit under it */
 @media (min-width:900px){
-  .pw-map{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
-  .pw-stop{grid-template-columns:1fr;gap:.6rem;padding-bottom:0}
-  .pw-stop::before{left:2.75rem;right:-1rem;top:calc(1.375rem - 2px);bottom:auto;width:auto;height:4px}
-  .pw-stop:last-child::before{display:none}
-  .pw-name{padding-top:0}
-  .pathway .pw-goal{margin-left:auto;margin-top:.9rem}
-  .pw-steps{gap:0;margin-top:.9rem}
-  .pw-step{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:1.25rem;padding:1.1rem 0;border-top:1px solid var(--line)}
-  .pw-step:first-child{border-top:0;padding-top:.3rem}
-  .pw-step h4,.pw-step h6{align-self:start;margin:0}
-  .pw-list{margin:0;padding:0;border-left:0;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:1.1rem 1.5rem}
-  .pw-item{padding-left:.9rem;border-left:2px solid var(--line)}
-  .pw-none{margin:0}
 }
 
 /* ---------- Tablets held upright, and large phones on their side ---------- */
@@ -666,8 +630,8 @@ html:not(.js-ready) .slow-note{display:block;visibility:hidden;max-height:0;over
   .print-only{display:block;padding:0 1rem} .print-only > * + *{margin-top:.75rem} .print-only h2{margin-top:1.5rem}
   .print-job{break-inside:avoid;padding-top:.75rem;border-top:1px solid var(--line)} .print-job > * + *{margin-top:.5rem}
   .print-only .scene,.print-only .print-job .fold{display:none}
-  .pw-where{display:none !important} .pw-stop,.pw-step{break-inside:avoid}
-  .rt-jobs,.rt-actions,.rt-card,.rt-cta{display:none !important} .rt-stop,.plan li{break-inside:avoid} .rt-more summary{min-height:0}
+  .pw-where{display:none !important}
+  .rt-jobs,.rt-actions,.rt-card:not(.job-route),.job-route .btn{display:none !important} .rt-stop,.plan li{break-inside:avoid} .rt-more summary{min-height:0}
   h1,h2,h3{break-after:avoid} .topics li,.dates li{break-inside:avoid}
   .job-hero{background:none;border:0;padding:0 1rem} .job-hero::after{display:none}
 }
