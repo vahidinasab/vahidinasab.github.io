@@ -2064,11 +2064,25 @@
   Object.keys(JOBS).forEach(function (id) { PATHWAYS[id] = build(id, JOBS[id]); });
   D.pathways = PATHWAYS;
 
-  // Shown at the top of every pathway, in the tool, on the job pages and in print, while the pathways are being
-  // tested. Once they have been confirmed, delete these lines and run node _build/build-pages.mjs.
+  // Shown at the top of a pathway, in the tool, on the job pages and in print, until a careers adviser has checked
+  // that pathway (see D.pathwaySignoff below). It comes off one job and one area at a time, so these lines stay.
   D.pathwayTest = {
     lead: 'Test version: please use with caution.',
     text: 'We are still adding and testing these job pathways, so the steps, courses and contacts here have not yet been confirmed or validated. Check with the organisation or your school careers adviser before you decide anything.',
-    near: 'These pathways are a test version and have not yet been confirmed, so please use them with caution.'
+    near: 'These pathways are a test version and have not yet been confirmed, so please use them with caution.',
+    nearSome: 'The pathways without a tick are a test version and have not yet been confirmed, so please use them with caution.'
   };
+
+  // Pathways a careers adviser has checked, by job and then by area (gm, eng, sco, wal, ni). A checked pathway
+  // loses the test note and says "Checked by a careers adviser in January 2027" instead. To record a check, add
+  // the job and the area here, then run node _build/build-pages.mjs. For example:
+  //
+  //   electrician: { gm: { date: '2027-01' } },
+  //   'heat-pump-engineer': { gm: { date: '2027-01', org: 'Example Careers Service' }, eng: { date: '2027-02' } }
+  //
+  // date  the month of the check, as year and month.
+  // by    who checked, if not "a careers adviser": a role, never a person's name.
+  // org   the organisation, only if it has agreed to be named on the site.
+  // Use pathway-review.html to collect a check. See "Pathway sign-off" in _build/README.md.
+  D.pathwaySignoff = {};
 })(window.SLES);

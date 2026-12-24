@@ -132,6 +132,41 @@ node _build/build-options.mjs
 node --test _build/options.test.mjs
 ```
 
+## Pathway sign-off
+
+Every pathway shows "Test version: please use with caution" until a careers adviser has checked it. The note comes off one job and one area at a time.
+
+| What | Where |
+|---|---|
+| The record of checks, by job and area | `D.pathwaySignoff` in `data/pathways.js` |
+| The test note's words | `D.pathwayTest` in `data/pathways.js` |
+| Which note a pathway shows | `pathwayCheck` and `pathwayNote` in `js/core.js` |
+| The note on the job screen, the route and Near you | `pathwayNote` and `nearPaths` in `js/app.js` |
+| The note on the static job pages | `_build/build-pages.mjs` |
+| The review sheet for careers advisers | `pathway-review.html` and `js/review.js` |
+| Tests | `_build/signoff.test.mjs` |
+
+**Asking for a check.** Send a careers adviser the link to the review sheet with the job and area on the end, for example `pathway-review.html#/electrician/gm`. They check each part, press "Copy my review" and send you the words. The sheet saves and sends nothing, asks for no names, and counts no visit. It is not in the sitemap and asks search engines not to list it.
+
+**Recording a check.** When a review says every part is right, its last line is the record to add. Put it in `D.pathwaySignoff`, then run the page build:
+
+```js
+D.pathwaySignoff = {
+  electrician: { gm: { date: '2027-01' } }
+};
+```
+
+```bash
+node _build/build-pages.mjs
+node --test _build/signoff.test.mjs
+```
+
+- `date` is the month of the check. `by` is a role if it is not "a careers adviser". `org` is the organisation, only if it agreed to be named.
+- **Never put a person's name in the record.** The site shows the role and the month only.
+- With no area chosen, a pathway counts as checked only when every area has been checked.
+- **If you change a pathway's steps, courses or contacts after a check, remove its record** and ask for a new check.
+- Keep the review you were sent, outside this repository, as the evidence for the check.
+
 ## Energy Street
 
 A 3D street at `energy-street/` where pupils take one house, Number 12, from gas heating to near net zero in six upgrades, and meet the jobs and GCSE subjects behind each one. It reuses `data/jobs.js` and `data/subjects.js`, so job and subject names and links always match the rest of the tool.

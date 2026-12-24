@@ -306,12 +306,18 @@
     return '<h3 class="pw-local-h">Courses and who to ask ' + esc(areaIn(area)) + '</h3><p class="small muted">Local links checked ' + esc(monthYear(newest)) + '. Each link goes to the organisation’s own page.' +
       (pw.notes && pw.notes[area] ? ' ' + esc(pw.notes[area]).replace('Near you', near) : '') + '</p><ol class="pw-steps">' + steps + '</ol>';
   }
+  // Above a pathway: the test note until a careers adviser has checked it for this area, then who checked it and when.
+  function pathwayNote(id, a) {
+    var n = C.pathwayNote(id, a);
+    if (!n) return '';
+    return n.ok ? '<p class="pw-ok">' + ic('check') + '<span>' + esc(n.ok) + '</span></p>' :
+      '<div class="pw-test" role="note">' + ic('info') + '<p><strong>' + esc(n.test.lead) + '</strong> ' + esc(n.test.text) + '</p></div>';
+  }
   function pathwayHtml(j, print) {
     var pw = D.pathways && D.pathways[j.id];
     if (!pw) return print ? '' : '<section class="pathway" aria-labelledby="pw-h"><h2 id="pw-h">Help near you</h2><div class="pw-where"><h3 id="pw-where-h">Where do you live?</h3><p class="small muted">Choose your area to see who can help. It is saved on this device only.</p>' + areaChooser('pw-where-h') + '</div><div class="pw-local" id="pw-local" data-job="' + j.id + '">' + thinLocal(j, now().area) + '</div></section>';
-    var t = D.pathwayTest;   // while the pathways are being tested: a note at the top (see data/pathways.js)
     return '<section class="pathway" aria-labelledby="pw-h"><h2 id="pw-h">Your pathway into this job</h2>' +
-      (t ? '<div class="pw-test" role="note">' + ic('info') + '<p><strong>' + esc(t.lead) + '</strong> ' + esc(t.text) + '</p></div>' : '') + '<p class="small muted">' + pw.steps.length + ' steps from school into the job, and what each one gets you.</p>' + pathwayMap(pw, j) +
+      '<div class="pw-note"' + (print ? '' : ' id="pw-note"') + '>' + pathwayNote(j.id, now().area) + '</div><p class="small muted">' + pw.steps.length + ' steps from school into the job, and what each one gets you.</p>' + pathwayMap(pw, j) +
       (print ? '' : '<div class="pw-where"><h3 id="pw-where-h">Where do you live?</h3><p class="small muted">Choose your area to see courses and who to ask for each step. It is saved on this device only.</p>' + areaChooser('pw-where-h') + '</div>') +
       '<div class="pw-local" id="pw-local" data-job="' + j.id + '">' + pathwayLocal(j, now().area, print) + '</div>' +
       (print ? '' : '<p class="small muted">For help choosing, talk to your school careers leader.</p>') + '</section>';
@@ -380,9 +386,12 @@
     var jobs = Object.keys(D.pathways).filter(function (id) { return C.JOB[id] && D.pathways[id].entries.some(function (e) { return e.areas.indexOf(a) !== -1; }); })
       .map(function (id) { return C.JOB[id]; }).sort(function (x, y) { return x.name < y.name ? -1 : 1; });
     if (!jobs.length) return '';
+    var t = D.pathwayTest, open = jobs.filter(function (j) { return !C.pathwayCheck(j.id, a); });
     return '<h2 class="label">Job pathways ' + esc(areaIn(a)) + '</h2><p class="small muted">' + (jobs.length === 1 ? 'This job has' : 'Each of these ' + jobs.length + ' jobs has') +
-      ' four steps from school into the job, with courses and who to ask ' + esc(areaIn(a)) + '.' + (D.pathwayTest ? ' ' + esc(D.pathwayTest.near) : '') + '</p><ul class="near-paths">' + jobs.map(function (j) {
-      return '<li><a href="#/job/' + j.id + '"><span>' + esc(j.name) + '</span>' + ic('next') + '</a></li>';
+      ' four steps from school into the job, with courses and who to ask ' + esc(areaIn(a)) + '.' + (t && open.length ? ' ' + esc(open.length === jobs.length ? t.near : t.nearSome) : '') +
+      (open.length < jobs.length ? ' A tick means a careers adviser has checked the pathway ' + esc(areaIn(a)) + '.' : '') + '</p><ul class="near-paths">' + jobs.map(function (j) {
+      var ok = C.pathwayCheck(j.id, a);
+      return '<li><a href="#/job/' + j.id + '"><span>' + esc(j.name) + (ok ? '<span class="near-ok">' + ic('check') + '<span class="vh">, checked by a careers adviser</span></span>' : '') + '</span>' + ic('next') + '</a></li>';
     }).join('') + '</ul>';
   }
   // After the area changes: tick it everywhere, and redraw what depends on it
@@ -392,6 +401,7 @@
     var nl = document.getElementById('near-list'); if (nl) nl.innerHTML = nearList();
     var np = document.getElementById('near-paths'); if (np) np.innerHTML = nearPaths();
     var pl = document.getElementById('pw-local'); if (pl && C.JOB[pl.getAttribute('data-job')]) pl.innerHTML = pathwayLocal(C.JOB[pl.getAttribute('data-job')], a);
+    var pn = document.getElementById('pw-note'); if (pn && pl) pn.innerHTML = pathwayNote(pl.getAttribute('data-job'), a);
   }
   // Use my location: the device's location picks the nearest town in data/places.js (loaded only now) and so an area.
   // The location is used here and then thrown away: it is never saved or sent anywhere. Only the area is saved.
@@ -593,14 +603,14 @@
       return { t: j.name, tab: 'roadmap', back: back, html: '<div class="job-hero"><div class="tags">' + roleTags(j) + '</div><h1 tabindex="-1">' + esc(j.name) + '</h1><p class="jh-pay"><b>' + pay(j) + '</b> a year</p><p class="jh-note">From starting pay to experienced</p></div><div class="pad flow">' + jobBody(r) + '<button type="button" class="btn btn-line" data-act="sharejob" data-arg="' + j.id + '">' + ic(navigator.share ? 'share' : 'link') + (navigator.share ? 'Share this job' : 'Copy a link to this job') + '</button><p class="status" id="job-status" role="status"></p>' + GUIDE + '</div>' };
     },
     route: function (id) {
-      var r = ranked(id) || now().top[0], j = r.job, rt = C.routeFor(j.id), t = D.pathwayTest, start = rt.stops.filter(function (s) { return s.id === 'start'; })[0];
+      var r = ranked(id) || now().top[0], j = r.job, rt = C.routeFor(j.id), start = rt.stops.filter(function (s) { return s.id === 'start'; })[0];
       var back = ui.last === 'job' ? '#/job/' + j.id : '#/roadmap';
       var where = '<div class="pw-where rt-where' + (rt.area ? '' : ' is-first') + '"><h2 id="rt-where-h">Where do you live?</h2><p class="small muted">' + (rt.area ? 'The local links above are ' + esc(areaIn(rt.area)) + '. Change your area to see others.' : 'Choose your area to add courses, contacts and the apprenticeship search for where you live.') + ' It is saved on this device only.</p>' + areaChooser('rt-where-h') + '</div>';
       var sum = (rt.year ? 'Year ' + rt.year + ' now · ' + (start.routes.length ? 'training could start in ' + start.when : 'next step in ' + start.when) + ' · ' : '') + pay(j) + ' a year in the job';
       return { t: 'Route: ' + j.name, tab: 'roadmap', back: back, html: '<div class="pad flow route"><p class="kicker">' + (demo() ? (now().view === 'example' ? 'Example route' : 'A route shared with you') : 'Your route') + '</p><h1 tabindex="-1">' + (demo() ? 'A route' : 'Your route') + ' to becoming ' + esc(aAn(j.name)) + '</h1>' +
         '<p class="sum">' + esc(sum) + '</p>' + (rt.year ? '' : '<p class="note">Choose your year group to see your own dates. <a href="#/q/1">Answer question 1</a></p>') +
         routeJobs(j.id) +
-        (rt.test && t ? '<div class="pw-test" role="note">' + ic('info') + '<p><strong>' + esc(t.lead) + '</strong> ' + esc(t.text) + '</p></div>' : '') +
+        pathwayNote(j.id, rt.area) +
         (rt.area ? '' : where) + '<ol class="rt">' + rt.stops.map(function (s) { return routeStop(s, rt); }).join('') + '</ol>' + (rt.area ? where : '') +
         openings(rt) + (demo() ? '' : planHtml(j.id)) +
         '<div class="btn-row rt-actions"><button type="button" class="btn btn-line" data-act="print">' + ic('down') + 'Print this route</button><a class="btn btn-line" href="#/job/' + j.id + '">More about this job</a></div>' + GUIDE + '</div>' };

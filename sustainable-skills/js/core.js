@@ -375,7 +375,28 @@
     stops.push({ id: 'up', short: from18.length ? (from16.length ? 'Move up' : 'Start training for the job') : 'Work, or keep training', when: y ? 'From ' + (exam + 2) : 'At 18', title: from18.length ? (from16.length ? 'Move up at 18' : 'Start training for the job at 18') : 'Your next step at 18', routes: from18,
       lead: from18.length ? 'These ways in usually come after A levels, a T Level or a level 3 apprenticeship.' : 'A job, a higher or degree apprenticeship, a higher technical qualification or a degree.', links: [] });
     stops.push({ id: 'job', short: j.name, when: 'The job', title: j.name, lead: j.what, pay: j.pay, links: [] });
-    return { job: j, year: y, area: area, exam: exam, stops: stops, vacancy: vac, ads: R.ads ? R.ads[area === 'ni' ? 'ni' : 'gb'] : null, hasLocal: local.length > 0, test: !!(pw && D.pathwayTest) };
+    return { job: j, year: y, area: area, exam: exam, stops: stops, vacancy: vac, ads: R.ads ? R.ads[area === 'ni' ? 'ni' : 'gb'] : null, hasLocal: local.length > 0, test: !!(pw && D.pathwayTest && !pathwayCheck(id, area)), checked: pathwayCheck(id, area) };
+  }
+  // A careers adviser's check of one job's pathway in one area (D.pathwaySignoff in data/pathways.js), or null.
+  // With no area chosen, a pathway counts as checked only when every area it has links for has been checked.
+  var PW_AREAS = ['gm', 'eng', 'sco', 'wal', 'ni'], PW_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function pathwayCheck(id, a) {
+    var pw = D.pathways && D.pathways[id], S = (D.pathwaySignoff && D.pathwaySignoff[id]) || {};
+    if (!pw) return null;
+    if (a) return S[a] || null;
+    var has = PW_AREAS.filter(function (x) { return pw.entries.some(function (e) { return e.areas.indexOf(x) !== -1; }); });
+    if (!has.length || has.some(function (x) { return !S[x]; })) return null;
+    return has.map(function (x) { return S[x]; }).sort(function (x, y) { return x.date < y.date ? -1 : 1; })[0];   // the oldest check
+  }
+  function checkedWords(c) {
+    var m = /^(\d{4})-(\d{2})/.exec(c.date || '');
+    return 'Checked by ' + (c.by || 'a careers adviser') + (c.org ? ' at ' + c.org : '') + (m ? ' in ' + PW_MONTHS[+m[2] - 1] + ' ' + m[1] : '') + '.';
+  }
+  // What to say above a pathway: { ok: words } once it is checked, { test: the test note } until then, or null.
+  function pathwayNote(id, a) {
+    var c = pathwayCheck(id, a);
+    if (c) return { ok: checkedWords(c) };
+    return D.pathways && D.pathways[id] && D.pathwayTest ? { test: D.pathwayTest } : null;
   }
   // A short plan for this term: things a pupil can do now for one job. Ticks are saved on this device only.
   function planFor(id) {
@@ -418,7 +439,7 @@
     chosenSubjects: chosenSubjects, activeTopics: activeTopics, subjLabel: subjLabel, rankJobs: rankJobs, jobTopics: jobTopics, topicSubject: topicSubject,
     topicGroups: topicGroups, edges: edges, timelineItems: timelineItems, summaryText: summaryText, routeText: routeText, wordsIn: wordsIn,
     roadmapWords: roadmapWords, storyHtml: storyHtml, cleanState: cleanState, roadmapText: roadmapText, emailBody: emailBody, payText: payText, plain: plain, anchorsIn: anchorsIn, qrRows: qrRows,
-    routeAge: routeAge, routeFor: routeFor, planFor: planFor, planDone: planDone, planTick: planTick,
+    routeAge: routeAge, routeFor: routeFor, pathwayCheck: pathwayCheck, pathwayNote: pathwayNote, planFor: planFor, planDone: planDone, planTick: planTick,
     track: track, visitSource: visitSource, statsOn: function () { return stats.on; }, statsUrl: function () { return statsBase() + '/stats'; },
     // The current roadmap: whose it is ("mine", "example" or "shared"), the answers behind it and its four jobs.
     get: function () { return { mine: mine, state: state, view: view, top: currentTop, area: area, shared: shared }; },

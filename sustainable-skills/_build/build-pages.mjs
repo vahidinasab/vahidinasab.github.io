@@ -203,14 +203,22 @@ ${inner}
   const has = (a) => pw.entries.some((e) => e.areas.includes(a));
   const note = (a) => (pw.notes && pw.notes[a] ? `        <p class="small muted">${esc(pw.notes[a]).replace('Near you', '<a href="../#/near">Near you</a> in the roadmap tool')}</p>\n` : '');
   const AREAS = [['gm', 'Greater Manchester'], ['eng', 'Somewhere else in England'], ['sco', 'Scotland'], ['wal', 'Wales'], ['ni', 'Northern Ireland']];
-  const areas = AREAS.filter(([a]) => has(a)).map(([a, name]) => area(name, `${note(a)}        <ol class="pw-steps">
+  // A careers adviser's check of this pathway in one area (D.pathwaySignoff in data/pathways.js). The words match
+  // checkedWords in js/core.js; a test compares the two.
+  const SIGN = (DATA.pathwaySignoff && DATA.pathwaySignoff[j.id]) || {};
+  const t = DATA.pathwayTest;
+  const info = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v5.5M12 7.6v.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const testNote = (pad) => (t ? `${pad}<div class="pw-test" role="note">${info}<p><strong>${esc(t.lead)}</strong> ${esc(t.text)}</p></div>\n` : '');
+  const shown = AREAS.filter(([a]) => has(a));
+  const anyChecked = shown.some(([a]) => SIGN[a]);
+  const checked = (c) => `Checked by ${c.by || 'a careers adviser'}${c.org ? ' at ' + c.org : ''}${monthYear(c.date) ? ' in ' + monthYear(c.date) : ''}.`;
+  // With no checks yet, one test note sits at the top. Once some areas are checked, each area says which it is.
+  const areaNote = (a) => (SIGN[a] ? `        <p class="pw-ok">${tick}<span>${esc(checked(SIGN[a]))}</span></p>\n` : anyChecked ? testNote('        ') : '');
+  const areas = shown.map(([a, name]) => area(name, `${areaNote(a)}${note(a)}        <ol class="pw-steps">
 ${steps(a)}
         </ol>`));
   const missing = AREAS.filter(([a]) => !has(a)).map(([, name]) => name);
-  // While the pathways are being tested: a note at the top (the words are in data/pathways.js)
-  const t = DATA.pathwayTest;
-  const info = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v5.5M12 7.6v.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  const test = t ? `    <div class="pw-test" role="note">${info}<p><strong>${esc(t.lead)}</strong> ${esc(t.text)}</p></div>\n` : '';
+  const test = anyChecked ? '' : testNote('    ');
   if (missing.length) areas.push(area(missing.join(', ').replace(/, ([^,]*)$/, ' or $1'), `        <p>This guide does not have courses there yet. Your school careers adviser can help with each step, and <a href="../#/near">Near you</a> in the roadmap tool lists careers services in each nation.</p>`));
   return `
   <section class="card pathway" aria-labelledby="pw-h">
