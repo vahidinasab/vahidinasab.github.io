@@ -167,7 +167,7 @@ ${bar}<main id="main" class="wrap page">
   <ol>
     <li>The pupil scans the QR code, or you hand them the tablet.</li>
     <li>They answer the four questions. It takes about two minutes.</li>
-    <li>They open the job at the top of their roadmap and choose "See your route into this job".</li>
+    <li>They open the job at the top of their roadmap and choose "See your full route".</li>
     <li>Read the route together. For Years 7 to 9 it has a step for choosing GCSE options, which names the optional subjects that job uses.</li>
     <li>Hand the family the handout, and point to the five questions on it.</li>
   </ol>

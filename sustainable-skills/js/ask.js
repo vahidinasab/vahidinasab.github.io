@@ -300,7 +300,7 @@
         return out;
       }
       if (I.next && D.next[year]) out.blocks.push(p('Next steps for Year ' + year + ':'), list(D.next[year].map(C.plain)));
-      if (I.dates && mine.y === year) out.blocks.push(p('Your key dates:'), list(C.timelineItems().filter(function (t) { return !t.cls; }).map(function (t) { return t.date + ': ' + t.title; })));
+      if (I.dates && mine.y === year) out.blocks.push(p(C.noDatesNote() || 'Your key dates:'), list(C.timelineItems().filter(function (t) { return !t.cls; }).map(function (t) { return t.date + ': ' + t.title; })));
       else if (I.dates) out.blocks.push(p('Your key dates depend on your year. Choose Year ' + year + ' in the roadmap to see them.'));
       out.links = [{ href: '#/next', label: 'What to do next' }, { href: '#/dates', label: 'Your timeline' }];
       return out;
