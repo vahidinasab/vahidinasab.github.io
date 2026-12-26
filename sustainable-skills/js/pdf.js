@@ -7,7 +7,7 @@
   var CONFIG = D.config, TOPICS = D.topics, NEXT = D.next, ADVICE = D.advice, NEAR = D.near, NEAR_NAMES = D.nearNames, SOURCES = D.sources, SEPARATE_SRC = D.separateSrc,
     SUBJ = C.SUBJ, JOB = C.JOB, INT = C.INT, ROLES = D.roles, PROFILE_URL = C.PROFILE_URL;
   var anchorsIn = C.anchorsIn, chosenSubjects = C.chosenSubjects, money = C.money, paperUrl = C.paperUrl, plain = C.plain, roadmapWords = C.roadmapWords,
-    shortUrl = C.shortUrl, subjLabel = C.subjLabel, summaryText = C.summaryText, timelineItems = C.timelineItems, topicGroups = C.topicGroups, qrRows = C.qrRows,
+    shortUrl = C.shortUrl, subjLabel = C.subjLabel, summaryText = C.summaryText, timelineItems = C.timelineItems, noDatesNote = C.noDatesNote, topicGroups = C.topicGroups, qrRows = C.qrRows,
     routeHome = C.routeHome, routePick = C.routePick, wageText = C.wageText;
   // A list written as HTML in guide.js, as list items the PDF can read (its text and its links).
   function listItems(list) { return list.map(function (h) { var li = document.createElement('li'); li.innerHTML = h; Array.prototype.forEach.call(li.querySelectorAll('a'), function (a) { a.href = a.getAttribute('href'); }); return li; }); }
@@ -459,6 +459,7 @@
           var items = timelineItems();
           if (items.length) {
             heading('Your timeline');
+            if (noDatesNote()) { var noDates = [row(noDatesNote(), { size: 9.5, after: 10 })]; ensure(height(noDates)); draw(noDates, M); }
             var dots = [];
             items.forEach(function (it) {
               var rows = [

@@ -5,7 +5,7 @@
   'use strict';
   var D = S.data, C = S.core, esc = C.esc, money = C.money;
   // The version of these files. Change it, and the sles-build line in index.html, whenever data/ or js/ changes (see js/fresh.js).
-  S.build = '2026-12-24.2';
+  S.build = '2026-12-26';
   var TOOL = 'Clean Energy Skills';
   var HOME_TITLE = document.title;
   var view = document.getElementById('view'), welcome = document.getElementById('welcome');
@@ -295,7 +295,6 @@
     return (last ? 'Local links checked ' + esc(monthYear(last)) + '. Each link goes to the organisation’s own page.' : '') +
       (n ? ' ' + esc(n).replace('Near you.', print ? 'Near you, in the tool.' : '<a href="#/near">Near you</a>.') : '');
   }
-  function ownDates(rt) { return 'Dates are not shown for ' + (rt.area === 'sco' ? 'Scotland' : 'Northern Ireland') + ', because school years and exams are different there. Ask your school for your own dates.'; }
   function isNow(s, rt) { return s.id === 'now' || (s.id === 'apply' && rt.dated && rt.year === 11); }
   // One line per stop, for the roadmap and the job screen
   function miniRoute(rt) {
@@ -307,14 +306,14 @@
   function jobRoute(j) {
     var rt = C.routeFor(j.id);
     return '<section class="rt-card job-route" aria-labelledby="jr-h"><h2 id="jr-h">' + (demo() ? 'The route into this job' : 'Your route into this job') + '</h2>' + pathwayNote(j.id, rt.area) + miniRoute(rt) +
-      '<p class="small muted">' + (rt.own ? ownDates(rt) + ' ' : rt.year ? '' : 'Choose your year group in question 1 to see your own dates. ') +
+      '<p class="small muted">' + (rt.own ? C.noDatesNote() + ' ' : rt.year ? '' : 'Choose your year group in question 1 to see your own dates. ') +
       (rt.area ? 'The full route has courses, links and who to ask ' + esc(areaIn(rt.area)) + ' for each step.' : 'Open the full route and choose where you live to see courses and who to ask for each step.') + '</p>' +
       '<a class="btn" href="#/route/' + j.id + '">' + ic('route') + (demo() ? 'See the full route' : 'See your full route') + '<span class="vh"> to becoming ' + esc(aAn(j.name)) + '</span></a></section>';
   }
   // In the large, plain version: the same route as headings and lists, with every link shown
   function routePrint(j) {
     var rt = C.routeFor(j.id);
-    return '<h4>' + (demo() ? 'The route into this job' : 'Your route into this job') + '</h4>' + pathwayNote(j.id, rt.area) + (rt.own ? '<p>' + ownDates(rt) + '</p>' : '') +
+    return '<h4>' + (demo() ? 'The route into this job' : 'Your route into this job') + '</h4>' + pathwayNote(j.id, rt.area) + (rt.own ? '<p>' + C.noDatesNote() + '</p>' : '') +
       '<ol class="pr-route">' + rt.stops.map(function (s) {
         if (s.id === 'job') return '<li><b>' + esc(s.title) + ':</b> ' + pay(j) + ' a year</li>';
         return '<li><b>' + esc(s.when) + ': ' + esc(s.short) + '</b><p>' + esc(s.lead) + '</p>' +
@@ -422,7 +421,7 @@
   function datesList() {
     var items = C.timelineItems();
     if (!items.length) return '<p class="muted">Choose your year group in question 1 to see your dates.</p>';
-    return '<ol class="dates">' + items.map(function (it) { return '<li class="' + (it.cls || '') + '"><span class="d-when">' + esc(it.date) + '</span><span class="d-what">' + esc(it.title) + '</span><span class="d-more">' + esc(it.detail) + '</span></li>'; }).join('') + '</ol>';
+    return (C.noDatesNote() ? '<p class="note">' + C.noDatesNote() + '</p>' : '') + '<ol class="dates">' + items.map(function (it) { return '<li class="' + (it.cls || '') + '"><span class="d-when">' + esc(it.date) + '</span><span class="d-what">' + esc(it.title) + '</span><span class="d-more">' + esc(it.detail) + '</span></li>'; }).join('') + '</ol>';
   }
   function nextList() {
     var st = now().state, list = st.y ? D.next[st.y] : ['Choose your year group in question 1 to see steps for this year.'];
@@ -594,7 +593,7 @@
       var where = '<div class="pw-where rt-where' + (rt.area ? '' : ' is-first') + '"><h2 id="rt-where-h">Where do you live?</h2><p class="small muted">' + (rt.area ? 'The local links above are ' + esc(areaIn(rt.area)) + '. ' + linksNote(rt) + ' Change your area to see others.' : 'Choose your area to add courses, contacts and the apprenticeship search for where you live.') + ' It is saved on this device only.</p>' + areaChooser('rt-where-h') + '</div>';
       var sum = (rt.dated ? 'Year ' + rt.year + ' now · ' + (start.routes.length ? 'training could start in ' + start.when : 'next step in ' + start.when) + ' · ' : '') + pay(j) + ' a year in the job';
       return { t: 'Route: ' + j.name, tab: 'roadmap', back: back, html: '<div class="pad flow route"><p class="kicker">' + (demo() ? (now().view === 'example' ? 'Example route' : 'A route shared with you') : 'Your route') + '</p><h1 tabindex="-1">' + (demo() ? 'A route' : 'Your route') + ' to becoming ' + esc(aAn(j.name)) + '</h1>' +
-        '<p class="sum">' + esc(sum) + '</p>' + (rt.own ? '<p class="note" id="rt-own">' + ownDates(rt) + '</p>' : rt.year ? '' : '<p class="note">Choose your year group to see your own dates. <a href="#/q/1">Answer question 1</a></p>') +
+        '<p class="sum">' + esc(sum) + '</p>' + (rt.own ? '<p class="note" id="rt-own">' + C.noDatesNote() + '</p>' : rt.year ? '' : '<p class="note">Choose your year group to see your own dates. <a href="#/q/1">Answer question 1</a></p>') +
         routeJobs(j.id) +
         pathwayNote(j.id, rt.area) +
         (rt.area ? '' : where) + '<ol class="rt">' + rt.stops.map(function (s) { return routeStop(s, rt); }).join('') + '</ol>' + (rt.area ? where : '') +
@@ -627,7 +626,7 @@
     near: function () {
       return { t: 'Near you', tab: 'near', html: '<div class="pad flow"><h1 tabindex="-1">Near you</h1><p class="muted" id="near-hint">Where do you live? This is saved on this device only, like your answers.</p>' + areaChooser('near-hint') + '<div class="near-list" id="near-list" aria-live="polite">' + nearList() + '</div><div class="flow" id="near-paths" aria-live="polite">' + nearPaths() + '</div></div>' };
     },
-    dates: function () { return page(demo() ? 'Timeline for this pupil' : 'Your timeline', ENGLAND_NOTE + datesList()); },
+    dates: function () { return page(demo() ? 'Timeline for this pupil' : 'Your timeline', (C.noDatesNote() ? '' : ENGLAND_NOTE) + datesList()); },
     next: function () { return page('What to do next', nextList() + '<h2>For parents and carers</h2>' + parentsList()); },
     topics: function () { return page('GCSE topics to look out for', '<p class="muted small">From the Department for Education\'s subject content for each GCSE in England. Exam boards add detail, so your course may cover more.</p>' + topicsBlock()); },
     links: function () {

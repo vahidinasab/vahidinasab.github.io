@@ -183,10 +183,20 @@
     });
     return out;
   }
+  // School years and exams are different in Scotland and Northern Ireland, so no screen, PDF or email gives dates there.
+  function ownYears() { return area === 'sco' || area === 'ni'; }
+  function noDatesNote() { return ownYears() ? 'Dates are not shown for ' + (area === 'sco' ? 'Scotland' : 'Northern Ireland') + ', because school years and exams are different there. Ask your school for your own dates.' : ''; }
+  function by2030(now) { return now.getFullYear() < 2031 ? [{ key: 2030.5, cls: 'ctx', date: 'By 2030', title: 'Clean energy jobs expected to double', detail: 'The government expects the sector to employ 860,000 people.' }] : []; }
+  var AT_18 = 'A job, a higher or degree apprenticeship, a higher technical qualification or a degree. Many sustainable energy jobs start with an apprenticeship.';
   function timelineItems(when) {
     var y = state.y;
     if (!y) return [];
     var now = when || new Date();
+    if (ownYears()) return [{ cls: 'now', date: 'Now', title: 'Find out about the jobs', detail: 'Read what each job involves, and ask your school about meeting people who do it.' }]
+      .concat(y <= 9 ? [{ date: 'Next', title: 'Choose your subjects', detail: 'Ask your school when you choose, and which subjects can include an energy project.' }] : [])
+      .concat([{ date: 'In your exam year', title: 'Apply for your next step', detail: 'Apply to colleges and apprenticeships. Ask your school when the deadlines are.' },
+        { date: 'At 16', title: 'Your next step at 16', detail: 'An apprenticeship, a college course, or more study at school. Ask your careers adviser which fits.' },
+        { date: 'At 18', title: 'Your next step at 18', detail: AT_18 }], by2030(now));
     var a = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
     var exam = a + (11 - y) + 1;
     var nowKey = now.getFullYear() + now.getMonth() / 12;
@@ -211,8 +221,8 @@
     items.push({ key: exam - 1 + 0.8, date: 'Autumn ' + (exam - 1) + ' to spring ' + exam, title: 'Apply for your next step', detail: (y === 11 ? 'This is happening now. ' : '') + 'Apply to colleges, sixth forms and apprenticeships. Most deadlines fall during Year 11.' });
     items.push({ key: exam + 0.45, id: 'exams', date: 'May to June ' + exam, title: 'GCSE exams', detail: 'Results day is in August. Aim for at least a grade 4 in English and maths, because most T Levels and advanced apprenticeships ask for it.' });
     items.push({ key: exam + 0.7, date: 'September ' + exam, title: 'Your next step at 16', detail: post16Detail(exam) });
-    items.push({ key: exam + 2.6, date: String(exam + 2), title: 'Your next step at 18', detail: 'A job, a higher or degree apprenticeship, a higher technical qualification or a degree. Many sustainable energy jobs start with an apprenticeship.' });
-    if (nowKey < 2031) items.push({ key: 2030.5, cls: 'ctx', date: 'By 2030', title: 'Clean energy jobs expected to double', detail: 'The government expects the sector to employ 860,000 people.' });
+    items.push({ key: exam + 2.6, date: String(exam + 2), title: 'Your next step at 18', detail: AT_18 });
+    items = items.concat(by2030(now));
     items.sort(function (p, q) { return p.key - q.key; });
     return items;
   }
@@ -362,7 +372,7 @@
   function routeFor(id, when) {
     var j = JOB[id];
     if (!j) return null;
-    var own = area === 'sco' || area === 'ni', y = state.y, d = !!y && !own, sy = schoolYears(y, when), exam = d ? sy.exam : null, R = D.route || {};
+    var own = ownYears(), y = state.y, d = !!y && !own, sy = schoolYears(y, when), exam = d ? sy.exam : null, R = D.route || {};
     var pw = D.pathways && D.pathways[id];
     var local = pw && area ? pw.entries.filter(function (e) { return e.areas.indexOf(area) !== -1; }) : [];
     var links = function (steps) { return local.filter(function (e) { return steps.indexOf(e.step) !== -1 && !VACANCY.test(e.title); }); };
@@ -469,7 +479,7 @@
     esc: esc, money: money, slug: slug, joinList: joinList, lower: lower, reducedMotion: reducedMotion, shortUrl: shortUrl, paperUrl: paperUrl,
     hasAnswers: hasAnswers, answeredCount: answeredCount, encodeState: encodeState, roadmapLink: roadmapLink,
     chosenSubjects: chosenSubjects, activeTopics: activeTopics, subjLabel: subjLabel, rankJobs: rankJobs, jobTopics: jobTopics, topicSubject: topicSubject,
-    topicGroups: topicGroups, edges: edges, timelineItems: timelineItems, summaryText: summaryText, routeText: routeText, wordsIn: wordsIn,
+    topicGroups: topicGroups, edges: edges, timelineItems: timelineItems, noDatesNote: noDatesNote, summaryText: summaryText, routeText: routeText, wordsIn: wordsIn,
     roadmapWords: roadmapWords, storyHtml: storyHtml, cleanState: cleanState, roadmapText: roadmapText, emailBody: emailBody, payText: payText, plain: plain, anchorsIn: anchorsIn, qrRows: qrRows,
     routeAge: routeAge, routeFor: routeFor, routeHome: routeHome, routePick: routePick, pickRoute: pickRoute, wageText: wageText, aAn: aAn, pathwayCheck: pathwayCheck, pathwayNote: pathwayNote, planFor: planFor, planDone: planDone, planTick: planTick,
     track: track, visitSource: visitSource, statsOn: function () { return stats.on; }, statsUrl: function () { return statsBase() + '/stats'; },

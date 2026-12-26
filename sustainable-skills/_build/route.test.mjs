@@ -132,6 +132,22 @@ test('nothing taken home shows dates for Scotland and Northern Ireland', () => {
   }
 });
 
+test('the timeline shows no dates or year names for Scotland and Northern Ireland, and still does elsewhere', () => {
+  for (const y of [7, 8, 9, 10, 11]) {
+    for (const a of ['sco', 'ni']) {
+      const { C } = load({ [KEY]: answers(y), [AREA]: a }), items = C.timelineItems(DEC_2026);
+      for (const t of items.filter(t => t.cls !== 'ctx')) assert.ok(!/20\d\d|Year \d|GCSE|T Level|sixth form/.test(t.date + t.title + t.detail), `${a} Year ${y}: ${t.date}, ${t.title}`);
+      assert.equal(items.length, y <= 9 ? 6 : 5);
+      assert.ok(C.noDatesNote().includes(a === 'sco' ? 'Scotland' : 'Northern Ireland'));
+    }
+    for (const a of ['', 'gm', 'eng', 'wal']) {
+      const { C } = load({ [KEY]: answers(y), [AREA]: a });
+      assert.ok(C.timelineItems(DEC_2026).some(t => t.title === 'GCSE exams' && t.date === 'May to June ' + (2027 + 11 - y)));
+      assert.equal(C.noDatesNote(), '');
+    }
+  }
+});
+
 test('every job has a pathway, so every route has local links', () => {
   const { D } = load();
   for (const j of D.jobs) assert.ok(D.pathways[j.id], j.id);

@@ -91,6 +91,8 @@ A screen at `#/route/<job>` that sets out the stops from the pupil's year to one
 
 **To take home.** The two-page PDF, the email and the copied text carry the route to one job: the one picked on the roadmap or opened last, else the best fit. It stands in for the timeline there. It holds the stops, the dates and the official ways in, and links to the full route for local courses, so nothing that is still a test version is printed. The large, plain version (`#/print`) shows the whole route for all four jobs, with the test note. The full teacher PDF has the route and the timeline.
 
+**Scotland and Northern Ireland.** School years and exams are different there, so no screen, PDF, email or answer gives those pupils dates or year names in a route or timeline. `ownYears` and `noDatesNote` in `js/core.js` decide this and hold the sentence shown instead.
+
 | What | Where |
 | --- | --- |
 | The stops, the dates and the short plan (no page code, so the tests run in Node) | `routeFor`, `routeAge` and `planFor` in `js/core.js` |
