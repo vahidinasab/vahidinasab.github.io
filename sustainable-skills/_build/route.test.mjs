@@ -148,6 +148,16 @@ test('the timeline shows no dates or year names for Scotland and Northern Irelan
   }
 });
 
+test('every link says what it is: a search, a PDF or a page, never just a resource', () => {
+  const { D } = load(), TYPES = ['course', 'apprenticeship', 'contact route', 'search tool', 'information page', 'PDF report'];
+  for (const j of D.jobs) for (const e of D.pathways[j.id].entries) {
+    assert.ok(TYPES.includes(e.type), `${j.id}: ${e.title} is "${e.type}"`);
+    assert.equal(e.type === 'search tool', /^Search apprenticeship/.test(e.title), `${j.id}: ${e.title}`);
+    if (e.type === 'information page') assert.ok(!/\.pdf($|[?#])/i.test(e.url), `${j.id}: ${e.title} is a PDF`);
+    if (e.type === 'PDF report') assert.ok(/\.pdf($|[?#])/i.test(e.url), `${j.id}: ${e.title} is not a PDF`);
+  }
+});
+
 test('every job has a pathway, so every route has local links', () => {
   const { D } = load();
   for (const j of D.jobs) assert.ok(D.pathways[j.id], j.id);
